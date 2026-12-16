@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="1_sequence"]
+[ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://dialogue/speakers/husband.tres" id="sp_husband"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "No."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "No, no, no. Hey. Wake up. Please, wake up."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "She's cold..."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "What are these marks?"
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "There's something in her hand."
+
+[resource]
+script = ExtResource("1_sequence")
+id = "act1_body"
+is_draft = true
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])

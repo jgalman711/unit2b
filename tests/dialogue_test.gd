@@ -18,7 +18,8 @@ func frames(n: int) -> void:
 
 func _run() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
-	main.play_intro = false
+	main.start_act = 1
+	main.play_story = false
 	root.add_child(main)
 	main._show_previews(true)
 	var dialogue = root.get_node("Dialogue")
@@ -91,8 +92,9 @@ func _run() -> void:
 	check(shown.size() == 1, "E goes to the next line")
 	player._unhandled_input(key)
 	check(dialogue.is_playing(), "a double press does not skip it")
-	await frames(30)
-	dialogue.advance()
+	for i in wife.dialogues[0].lines.size() - 1:
+		await frames(30)
+		dialogue.advance()
 	check(finished == ["wife_warned"], "after the last line it ends, once")
 	check(not hud._subtitle_panel.visible and hud._dot.visible, "the subtitle clears")
 	await frames(5)

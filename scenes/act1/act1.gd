@@ -1,0 +1,59 @@
+class_name Act1
+extends Node
+## Act 1, the present: he comes home to a dark unit, calls out, and finds his
+## wife dead in the living room (flag "body_found"). The letter in her hand
+## tells him about the mirror ("letter_read"); looking into it ends the act.
+
+signal finished
+
+const FOUND_FLAG := "body_found"
+
+@export var data: Act1Data
+
+var _player: Player
+var _face: Node3D
+
+
+## `face` is the point on her body the camera turns to.
+func begin(player: Player, face: Node3D) -> void:
+	_player = player
+	_face = face
+	Events.letter_closed.connect(_on_letter_closed)
+	Events.mirror_used.connect(_on_mirror_used)
+	Events.dialogue_finished.connect(_on_dialogue_finished)
+	Objectives.set_objective(data.home_objective)
+	get_tree().create_timer(data.home_delay, false).timeout.connect(_call_out)
+
+
+func _physics_process(_delta: float) -> void:
+	if _player != null and _player.can_act() and _notices_her():
+		set_physics_process(false)
+		Dialogue.converse(data.body_lines, _face)
+
+
+func _call_out() -> void:
+	if not Dialogue.is_playing() and is_physics_processing():
+		Dialogue.play(data.home_lines)
+
+
+func _notices_her() -> bool:
+	return _player.sees(_face.global_position, data.notice_distance, data.notice_angle, data.touch_distance)
+
+
+func _on_dialogue_finished(id: String) -> void:
+	if id == data.home_lines.id:
+		Events.message_shown.emit(data.flashlight_hint)
+	elif id == data.body_lines.id:
+		GameState.set_flag(FOUND_FLAG, true)
+		Objectives.set_objective(data.body_objective)
+
+
+func _on_letter_closed(id: String) -> void:
+	if id == data.letter.id and not GameState.get_flag(AncientMirror.LETTER_FLAG, false):
+		GameState.set_flag(AncientMirror.LETTER_FLAG, true)
+		Objectives.set_objective(data.mirror_objective)
+
+
+func _on_mirror_used() -> void:
+	finished.emit()
+	queue_free()

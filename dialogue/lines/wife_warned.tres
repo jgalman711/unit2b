@@ -8,15 +8,60 @@
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "Listen to me. Someone is coming here to kill you."
+text = "You're alive. Oh God, you're alive."
 
 [sub_resource type="Resource" id="line_2"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_wife")
+text = "(laughs) What are you talking about?"
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "Listen to me! Someone is coming here. He's going to kill you."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
 text = "Very funny. Go finish packing."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "I'm not joking! I saw you on the couch. There was blood, and a circle on the floor..."
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "...What circle?"
+
+[sub_resource type="Resource" id="line_7"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "Why did you look at the nursery? Where's the key?"
+
+[sub_resource type="Resource" id="line_8"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Okay, calm down. It's in the nightstand, in a little box. The bottom is a false drawer."
+
+[sub_resource type="Resource" id="line_9"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "We'll go in there together when you get back. Okay?"
+
+[sub_resource type="Resource" id="line_10"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "Just lock the door. Please. Don't let anyone in."
+
+[sub_resource type="Resource" id="line_11"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "You're being so weird right now."
 
 [resource]
 script = ExtResource("1_sequence")
 id = "wife_warned"
 is_draft = true
-lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2")])
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7"), SubResource("line_8"), SubResource("line_9"), SubResource("line_10"), SubResource("line_11")])

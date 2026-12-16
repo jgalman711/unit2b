@@ -92,6 +92,9 @@ const RAILING_HEIGHT := 1.1
 ## Furniture and props.
 ## kind: "structure" (grey), "interact" (blue), "hide" (yellow), "entry" (red).
 ## rect is [x, y, width, depth]; h is height; base lifts it off the floor.
+## scene is a scene placed at the middle of rect instead of a box; script replaces
+## the prop's own script.
+## shape "sofa" gives it a seat, arms and a back (on its south side).
 ## msg is what interacting shows (placeholder until the milestone that builds it).
 const FURNITURE := [
 	# Nursery
@@ -115,12 +118,11 @@ const FURNITURE := [
 	# Master bedroom
 	{"name": "Dresser", "rect": [8.5, 0.4, 0.5, 1.0], "h": 0.8, "kind": "structure"},
 	{"name": "Ancient mirror", "rect": [8.64, 0.75, 0.08, 0.3], "base": 0.8, "h": 0.5, "kind": "interact",
-		"gone_flag": "mirror_taken",
-		"msg": "The ancient mirror. (Mirror travel: M2)"},
+		"gone_flag": "mirror_taken", "script": "res://props/ancient_mirror.gd"},
 	{"name": "Master bed", "rect": [8.6, 2.38, 2.0, 1.5], "h": 0.55, "kind": "hide",
 		"msg": "Hiding spot: under the master bed. (Hiding: M5)"},
-	{"name": "Nightstand (key spot)", "rect": [11.42, 4.3, 0.45, 0.4], "h": 0.6, "kind": "interact",
-		"msg": "Where the nursery key is hidden in the past. (M4)"},
+	{"name": "Nightstand", "rect": [11.42, 4.3, 0.45, 0.4], "h": 0.6, "kind": "interact",
+		"scene": "res://props/nightstand.tscn"},
 	# Hallway
 	{"name": "Linen cabinet", "rect": [0.1, 3.7, 0.9, 0.4], "h": 2.0, "kind": "hide",
 		"msg": "Hiding spot: hallway linen cabinet. (Hiding: M5)"},
@@ -129,7 +131,7 @@ const FURNITURE := [
 		"msg": "Hiding spot: foyer coat closet. (Hiding: M5)"},
 	# Living and dining
 	{"name": "TV console", "rect": [4.2, 4.9, 2.4, 0.3], "h": 0.5, "kind": "structure"},
-	{"name": "Sofa", "rect": [4.4, 7.6, 2.4, 0.8], "h": 0.85, "kind": "hide",
+	{"name": "Sofa", "rect": [4.4, 6.9, 2.4, 0.8], "h": 0.85, "kind": "hide", "shape": "sofa",
 		"msg": "Hiding spot: behind the sofa. (Hiding: M5)"},
 	{"name": "Dining table", "rect": [8.6, 6.0, 1.6, 1.0], "h": 0.75, "kind": "structure"},
 	{"name": "Water dispenser", "rect": [8.0, 4.9, 0.38, 0.38], "h": 1.1, "kind": "interact",
@@ -151,6 +153,9 @@ const MARKERS := [
 	["Killer entry: front door", 1.1, 8.55, "entry", "Killer entry 1: front door, or lockpick if both are locked. (M5)"],
 	["Killer entry: balcony", 12.6, 6.9, "entry", "Killer entry 2: balcony slider, if only the front is locked. (M5)"],
 ]
+
+## The sofa's parts: seat height, back depth, arm width, arm height.
+const SOFA := [0.42, 0.22, 0.2, 0.55]
 
 ## Ritual circle decal in the nursery: x, y, radius.
 const RITUAL_CIRCLE := [1.7, 1.3, 0.75]

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Act3Data" format=3]
+
+[ext_resource type="Script" path="res://scenes/act3/act3_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_body.tres" id="2_body"]
+
+[resource]
+script = ExtResource("1_data")
+check_objective = "See if she's alive"
+body_lines = ExtResource("2_body")
+key_objective = "Get the nursery key from the nightstand"
+nursery_objective = "Open the nursery"
+notice_distance = 3.0
+notice_angle = 32.0
+touch_distance = 1.2

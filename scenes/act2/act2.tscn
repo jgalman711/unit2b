@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/act2.gd" id="1_act2"]
+[ext_resource type="Resource" path="res://scenes/act2/act2_data.tres" id="2_data"]
+
+[node name="Act2" type="Node"]
+script = ExtResource("1_act2")
+data = ExtResource("2_data")

@@ -19,5 +19,10 @@ signal subtitle_changed(line: DialogueLine)
 ## A conversation holds the player still, looking at `face`, until it ends.
 signal conversation_started(face: Node3D)
 signal conversation_ended
+## A letter fills the screen and holds the player until he puts it down.
+signal letter_opened(letter: LetterText)
+signal letter_closed(id: String)
+## He looked into the mirror: it takes him to the other timeline.
+signal mirror_used
 ## A dialogue sequence played to its end (not when it was cut off).
 signal dialogue_finished(id: String)

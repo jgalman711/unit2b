@@ -195,6 +195,12 @@ func _build_slider(o: Array) -> void:
 func _build_furniture() -> void:
 	for f in Layout.FURNITURE:
 		var r: Array = f["rect"]
+		if f.has("scene"):
+			var piece: Node3D = load(f["scene"]).instantiate()
+			piece.name = f["name"]
+			piece.position = _rect_centre(r[0], r[1], r[2], r[3], 0.0, 0.0)
+			add_child(piece)
+			continue
 		var base: float = f.get("base", 0.0)
 		var h: float = f["h"]
 		var kind: String = f["kind"]
@@ -205,7 +211,8 @@ func _build_furniture() -> void:
 			_label(f["name"], centre + Vector3(0, h / 2.0 + 0.15, 0), 24, Color(1, 1, 1, 0.6))
 		else:
 			var prop := _prop(f["name"], f.get("msg", ""), centre, size, kind, LAYER_WORLD | LAYER_INTERACT,
-					f.get("gone_flag", ""))
+					f.get("gone_flag", ""), _sofa_parts(size) if f.get("shape", "") == "sofa" else [],
+					load(f["script"]) if f.has("script") else PropScript)
 			# A child of its prop, so it is hidden with it.
 			_label(f["name"], Vector3(0, h / 2.0 + 0.2, 0), 32, COLOURS[kind].lightened(0.3), prop)
 	var rc: Array = Layout.RITUAL_CIRCLE
@@ -267,19 +274,40 @@ func _box(node_name: String, centre: Vector3, size: Vector3, colour: String, lay
 
 
 func _prop(label: String, message: String, centre: Vector3, size: Vector3, colour: String, layer: int,
-		gone_flag := "") -> StaticBody3D:
+		gone_flag := "", parts := [], script: Script = PropScript) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = label
 	body.position = centre
 	body.collision_layer = layer
 	body.collision_mask = 0
-	body.set_script(PropScript)
+	body.set_script(script)
 	body.set("label", label)
 	body.set("message", message)
 	body.set("gone_flag", gone_flag)
 	add_child(body)
-	_attach_box(body, Vector3.ZERO, size, colour)
+	if parts.is_empty():
+		_attach_box(body, Vector3.ZERO, size, colour)
+	for part in parts:
+		_attach_box(body, part[0], part[1], colour)
 	return body
+
+
+## Seat, back (south side) and two arms as [centre offset, size], within `size`.
+func _sofa_parts(size: Vector3) -> Array:
+	var seat_h: float = Layout.SOFA[0]
+	var back_d: float = Layout.SOFA[1]
+	var arm_w: float = Layout.SOFA[2]
+	var arm_h: float = Layout.SOFA[3]
+	var floor_y := -size.y / 2.0
+	var front_d := size.z - back_d
+	var front_z := -back_d / 2.0
+	var arm_x := (size.x - arm_w) / 2.0
+	return [
+		[Vector3(0, floor_y + seat_h / 2.0, front_z), Vector3(size.x - arm_w * 2.0, seat_h, front_d)],
+		[Vector3(0, 0, (size.z - back_d) / 2.0), Vector3(size.x, size.y, back_d)],
+		[Vector3(-arm_x, floor_y + arm_h / 2.0, front_z), Vector3(arm_w, arm_h, front_d)],
+		[Vector3(arm_x, floor_y + arm_h / 2.0, front_z), Vector3(arm_w, arm_h, front_d)],
+	]
 
 
 func _attach_box(parent: Node3D, offset: Vector3, size: Vector3, colour: String) -> void:
@@ -288,6 +316,8 @@ func _attach_box(parent: Node3D, offset: Vector3, size: Vector3, colour: String)
 	box.size = size
 	box.material = _material(colour)
 	mesh.mesh = box
+	if COLOURS[colour].a < 1.0:
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # moonlight comes through glass
 	mesh.position = offset
 	parent.add_child(mesh)
 	var shape := CollisionShape3D.new()

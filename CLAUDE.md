@@ -30,6 +30,7 @@ The lore bible has open questions (cult symbol, box password, phone location, na
 
 - `GameState` (autoload) owns every lasting flag, the current timeline and the save. `Events` is the signal bus. `Objectives` drives the HUD objective list. `Dialogue` plays subtitles.
 - Every interactable reads its state from `GameState` in `_ready()`, writes changes with `GameState.set_flag()`, and never stores lasting state on itself.
+- **Past and present flags:** what is set in the past shows in the present, never the other way round. `set_flag()` in the present writes to `present_flags`. Always read with `get_flag()`. Changing timeline, or loading a checkpoint, emits `flag_changed` for every flag that differs, so props only need to listen. What he must remember in both is `GameState.learn()`.
 - Flag and knowledge keys are `String`s. Values must survive a JSON round trip (`user://checkpoint.json`): bools, numbers, strings, arrays, dictionaries. JSON loads all numbers as floats, and Vector2 etc. must be stored as plain arrays.
 - Time model: the past is one continuous night that **pauses** while the player is in the present; it is never reset. Each trip resumes where the player left. Saving is **checkpoints at story beats only**; mirror travel never saves. Never save a checkpoint while the killer is chasing the player.
 - The game is linear: no countdown timers. Story beats trigger the next step. The only timed wait is the police siren.
@@ -37,7 +38,14 @@ The lore bible has open questions (cult symbol, box password, phone location, na
 - Communicate across scenes through `Events`, not direct node paths.
 - **Dialogue:** each conversation is a `DialogueSequence` in `dialogue/lines/<id>.tres` (`is_draft` = wording not settled), each character a `DialogueSpeaker` in `dialogue/speakers/` (names are set there). `Dialogue.converse(sequence, face)` is a conversation: the player is held, the camera turns to `face`, E or a click goes to the next line. `Dialogue.play(sequence)` is for lines said in passing: timed, the player stays in control. Wait for `Events.dialogue_finished(id)`. A new sequence cuts off the one playing, and a cut-off one sends no `dialogue_finished`.
 - **Wife and killer** (`scenes/npc/`) are placeholder figures, under `Previews` in `main.tscn` (hidden; F11) until M2 makes the past overlay. Swap their `Figure` node for the real model. Talking to the wife plays her dialogues in turn, for previewing only.
-- **Intro** (`scenes/intro/`): runs first (`play_intro` on `main.tscn`'s root turns it off; tests do). Timings, texts and its dialogue are in `intro_data.tres`. While flag `intro_playing` is on, `LabelledProp`s have no label, prompt or message: **nothing may comment on the mirror**. It ends with `GameState.clear_flags()`.
+- **Present overlay** (`scenes/condo/present_overlay.tscn`): what is only in the present (her body on the sofa, the occult circle under it, `occult_circle.svg`: placeholders). `main.gd` turns the power off there (group `house_lights`, `env_power_off.tres`); the moon (`Moon` in `main.tscn`) shines in through the balcony sliders and is aimed to light her body, so check it after moving either slider, the dining table, the sofa or the body.
+- **Act 1** (`scenes/act1/`): his homecoming: he finds her (`body_found`), reads the letter in her hand (`letter_read`) and looks into the mirror. Texts, timings and distances in `act1_data.tres`.
+- **Act 2** (`scenes/act2/`): the first trip. He warns his wife in the kitchen, then goes back through the mirror on the bedroom dresser.
+- **Act 3** (`scenes/act3/`): back in the present, she is still dead. Built up to taking the nursery key; the nursery comes next.
+- **Start act:** `game_config.cfg`, `[start] act` = 0 intro, 1 Act 1, 2 Act 2, 3 Act 3. `main.gd` runs the acts; when adding one, raise `LAST_ACT` and set there what the act before it leaves behind. Tests set `start_act` on `main.tscn`'s root instead, and `play_story = false` for the unit without its story.
+- **Letters** are `LetterText` resources in `dialogue/letters/`, read full screen (`LetterView`); wait for `Events.letter_closed(id)`.
+- **The nursery key** is in the false drawer of `props/nightstand.tscn`, which has no prompt until `GameState.knows("key_spot_known")`.
+- **Intro** (`scenes/intro/`): runs first (start act 0). Timings, texts and its dialogue are in `intro_data.tres`. While flag `intro_playing` is on, `LabelledProp`s have no label, prompt or message: **nothing may comment on the mirror**. It ends with `GameState.clear_flags()`.
 
 ## Level building
 

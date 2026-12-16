@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/drawer.gd" id="1_drawer"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_front"]
+albedo_color = Color(0.22, 0.42, 0.95, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_inside"]
+albedo_color = Color(0.36, 0.34, 0.32, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_front"]
+material = SubResource("Mat_front")
+size = Vector3(0.025, 0.17, 0.38)
+
+[sub_resource type="BoxMesh" id="Mesh_bottom"]
+material = SubResource("Mat_inside")
+size = Vector3(0.24, 0.01, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh_side"]
+material = SubResource("Mat_inside")
+size = Vector3(0.24, 0.1, 0.01)
+
+[sub_resource type="BoxShape3D" id="Shape_front"]
+size = Vector3(0.025, 0.17, 0.38)
+
+[sub_resource type="BoxShape3D" id="Shape_bottom"]
+size = Vector3(0.24, 0.01, 0.34)
+
+[node name="Drawer" type="AnimatableBody3D"]
+editor_description = "Origin: middle of the bottom edge of its front. Pulls out along -x."
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_drawer")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+mesh = SubResource("Mesh_front")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.015, 0)
+mesh = SubResource("Mesh_bottom")
+
+[node name="SideN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.06, -0.165)
+mesh = SubResource("Mesh_side")
+
+[node name="SideS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.06, 0.165)
+mesh = SubResource("Mesh_side")
+
+[node name="FrontShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+shape = SubResource("Shape_front")
+
+[node name="BottomShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.015, 0)
+shape = SubResource("Shape_bottom")

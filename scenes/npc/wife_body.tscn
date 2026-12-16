@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/letter.gd" id="1_letter"]
+[ext_resource type="Resource" path="res://dialogue/letters/wife_letter.tres" id="3_text"]
+[ext_resource type="PackedScene" path="res://scenes/npc/wife_figure.tscn" id="2_figure"]
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(0.6, 0.35, 1.7)
+
+[sub_resource type="StandardMaterial3D" id="Mat_blood"]
+albedo_color = Color(0.2, 0.01, 0.01, 1)
+roughness = 0.25
+
+[sub_resource type="CylinderMesh" id="Mesh_blood"]
+material = SubResource("Mat_blood")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.008
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.93, 0.9, 0.82, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_paper"]
+material = SubResource("Mat_paper")
+size = Vector3(0.15, 0.004, 0.21)
+
+[sub_resource type="BoxShape3D" id="Shape_letter"]
+size = Vector3(0.3, 0.2, 0.36)
+
+[node name="WifeBody" type="StaticBody3D"]
+editor_description = "Lies on her back, head towards +Z, one arm hanging 0.42 m down off the seat she is placed on."
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("Shape_body")
+
+[node name="Figure" parent="." instance=ExtResource("2_figure")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.14, -0.81)
+
+[node name="ArmL" parent="Figure" index="3"]
+transform = Transform3D(0.98, 0.2, 0, 0.051, -0.25, 0.967, 0.193, -0.947, -0.255, -0.365, 1.381, 0.227)
+
+[node name="ArmR" parent="Figure" index="4"]
+transform = Transform3D(0.85, 0.53, 0, -0.53, 0.85, 0, 0, 0, 1, 0.05, 1.03, -0.18)
+
+[node name="Blood" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.9, 0.02, 0.004, 0.25)
+mesh = SubResource("Mesh_blood")
+
+[node name="Letter" type="StaticBody3D" parent="."]
+transform = Transform3D(0.94, 0.342, 0, -0.342, 0.94, 0, 0, 0, 1, -0.21, 0.3, -0.06)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_letter")
+letter = ExtResource("3_text")
+editor_description = "In the hand that lies on her stomach."
+
+[node name="Paper" type="MeshInstance3D" parent="Letter"]
+mesh = SubResource("Mesh_paper")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Letter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("Shape_letter")
+
+[node name="Face" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.69)
+
+[node name="Label" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(0.86, 0.72, 0.64, 1)
+text = "Wife's body (placeholder)"
+font_size = 28
+outline_size = 8
+
+[editable path="Figure"]

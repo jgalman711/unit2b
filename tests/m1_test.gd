@@ -19,7 +19,8 @@ func frames(n: int) -> void:
 
 func _run() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
-	main.play_intro = false
+	main.start_act = 1
+	main.play_story = false
 	root.add_child(main)
 	var gs = root.get_node("GameState")
 	var player: CharacterBody3D = main.get_node("Player")
@@ -75,6 +76,7 @@ func _run() -> void:
 	check(not player.test_move(Transform3D(Basis(), Vector3(5.85, 0.05, 3.5)), Vector3(0, 0, -1.4)), "the island can be passed on the west")
 	check(not player.test_move(Transform3D(Basis(), Vector3(7.91, 0.05, 3.5)), Vector3(0, 0, -1.6)), "the island can be passed on the east")
 
+	gs.set_flag("letter_read", true)
 	# Interact ray: stand in front of the mirror, look at it.
 	player.global_position = Vector3(9.6, 0.0, 0.9)
 	player.rotation = Vector3(0, deg_to_rad(90), 0)  # face -x (west)
@@ -82,7 +84,7 @@ func _run() -> void:
 	var prompt := [""]
 	root.get_node("Events").interact_prompt_changed.connect(func(t): prompt[0] = t)
 	await frames(10)
-	check(prompt[0] == "Ancient mirror", "looking at the mirror shows its prompt (got '%s')" % prompt[0])
+	check(prompt[0] == "Look into the mirror", "looking at the mirror shows its prompt (got '%s')" % prompt[0])
 
 	# Crouch under nothing, stand back up.
 	Input.action_press("crouch")

@@ -1,0 +1,159 @@
+extends SceneTree
+## Act 1: he comes home in the dark and finds his wife's body.
+## Run from the repo root: godot --headless -s tests/act1_test.gd
+
+var fails := 0
+var player: CharacterBody3D
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(cond: bool, what: String) -> void:
+	print(("PASS  " if cond else "FAIL  ") + what)
+	if not cond: fails += 1
+
+func frames(n: int) -> void:
+	for i in n: await physics_frame
+
+## Walks toward a plan point until there, held, or out of time.
+func walk_to(x: float, z: float) -> void:
+	Input.action_press("move_forward")
+	for i in 400:
+		var to := Vector3(x, 0, z) - player.global_position
+		to.y = 0
+		if to.length() < 0.15 or not player.can_act(): break
+		player.rotation.y = atan2(-to.x, -to.z)
+		await physics_frame
+	Input.action_release("move_forward")
+
+## Stands him somewhere, looking at a point.
+func aim(from: Vector3, at: Vector3) -> void:
+	var to := at - (from + Vector3.UP * 1.6)
+	player.place(from, atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+	await frames(20)
+
+func _run() -> void:
+	var gs = root.get_node("GameState")
+	var objectives = root.get_node("Objectives")
+	var dialogue = root.get_node("Dialogue")
+	var said := []
+	root.get_node("Events").subtitle_changed.connect(func(l): if l != null: said.append(l.text))
+	var hints := []
+	root.get_node("Events").message_shown.connect(func(t): hints.append(t))
+	var main = load("res://scenes/main.tscn").instantiate()
+	main.start_act = 1
+	root.add_child(main)
+	player = main.get_node("Player")
+	var body = main.get_node("PresentOverlay/WifeBody")
+	await frames(10)
+
+	# Coming home.
+	check(gs.timeline == gs.Timeline.PRESENT, "it is the present")
+	check(get_nodes_in_group("house_lights").all(func(l): return not l.visible), "the power is out")
+	check(objectives.current == "Find your wife", "he looks for his wife")
+	check(body.is_visible_in_tree() and body.collision_layer & 1 == 0, "her body is there and does not block the way")
+	var down := PhysicsRayQueryParameters3D.create(body.global_position + Vector3.UP, body.global_position - Vector3.UP, 1)
+	var hit: Dictionary = body.get_world_3d().direct_space_state.intersect_ray(down)
+	check(hit and hit.collider.name == "Sofa" and absf(hit.position.y - body.global_position.y) < 0.02, "she lies on the sofa's seat")
+	var circle: Vector3 = main.get_node("PresentOverlay/OccultCircle").global_position
+	check(Vector2(circle.x, circle.z).distance_to(Vector2(body.global_position.x, body.global_position.z)) < 0.3, "the circle is on the floor under her")
+	await frames(200)
+	check(said == ["I'm home!"], "he calls out (got %s)" % [said])
+	check(player.can_act(), "he can walk while he calls")
+	for i in 3: dialogue._process(60.0)
+	check(hints == ["[F]  Flashlight"], "then the flashlight hint shows (got %s)" % [hints])
+
+	# Not through the wall between the foyer and the living room.
+	player.global_position = Vector3(2.5, 0, 5.7)
+	player.rotation.y = deg_to_rad(-121)
+	await frames(10)
+	check(player.can_act(), "he does not notice her through a wall")
+
+	# Walking in.
+	player.global_position = Vector3(2.2, 0, 7.4)
+	player.rotation.y = 0.0
+	await frames(5)
+	check(player.can_act(), "nor with his back to the room")
+	await walk_to(4.6, 7.0)
+	check(not player.can_act() and dialogue.in_conversation(), "walking in, he finds her")
+	var noticed := player.global_position.distance_to(body.global_position)
+	check(noticed > 1.5, "from a few steps away (%.1f m)" % noticed)
+	await frames(90)
+	var to: Vector3 = body.get_node("Face").global_position - player.get_camera().global_position
+	check((-player.get_camera().global_basis.z).angle_to(to) < deg_to_rad(1.5), "the camera is on her")
+	check(not gs.get_flag("body_found"), "not found until he has taken it in")
+	var clicks := 0
+	while dialogue.in_conversation() and clicks < 20:
+		await frames(20)
+		dialogue.advance()
+		clicks += 1
+	check(gs.get_flag("body_found") == true, "then body_found is set")
+	check(objectives.current == "Find out what happened", "and he wants to know what happened")
+	check(player.can_act(), "he can move again")
+	await frames(60)
+	check(not dialogue.is_playing(), "it happens once")
+
+	# The nightstand's false drawer looks like its base.
+	var stand = main.get_node("CondoShell/Nightstand")
+	var false_drawer = stand.get_node("FalseDrawer")
+	await aim(Vector3(10.95, 0, 4.4), stand.global_position + Vector3(-0.22, 0.49, 0))
+	check(player._focused == stand.get_node("TopDrawer") and player._prompt == "Open drawer", "he can check the drawers")
+	player._focused.interact(player)
+	await frames(30)
+	check(gs.get_flag("nightstand_top_open") and stand.get_node("TopDrawer").position.x < -0.4, "a drawer opens")
+	stand.get_node("TopDrawer").interact(player)
+	await frames(30)
+	await aim(Vector3(10.95, 0, 4.4), false_drawer.global_position + Vector3(0, 0.08, 0))
+	check(player._prompt == "", "nothing gives the false drawer away")
+	false_drawer.interact(player)
+	check(not false_drawer.is_open(), "and it does not open")
+
+	# The letter in her hand, then the mirror.
+	var mirror = main.get_node("CondoShell/Ancient mirror")
+	await aim(Vector3(9.6, 0, 0.9), mirror.global_position)
+	check(player._prompt == "", "the mirror means nothing to him yet")
+	mirror.interact(player)
+	check(gs.timeline == gs.Timeline.PRESENT and player.can_act(), "and does nothing")
+	var letter = body.get_node("Letter")
+	for spot in [Vector3(5.6, 0, 6.3), Vector3(4.9, 0, 6.3), Vector3(6.3, 0, 6.4)]:
+		await aim(spot, letter.global_position)
+		check(player._prompt == "Read the letter", "he can reach the letter from %s" % spot)
+	player._focused.interact(player)
+	var view = main.get_node("HUD").find_child("LetterView", true, false)
+	check(view.visible and not player.can_act(), "the letter opens and holds him")
+	await frames(60)
+	var key := InputEventAction.new()
+	key.action = "interact"
+	key.pressed = true
+	Input.parse_input_event(key)
+	await frames(5)
+	check(not view.visible and player.can_act(), "E puts it down, and does not pick it up again")
+	check(gs.get_flag("letter_read") and objectives.current == "Find the mirror in the bedroom", "it sends him to the mirror")
+
+	# A change of the present stays in the present.
+	gs.set_flag("bathroom_door_open", true)
+	gs.learn("key_spot_known")  # his wife tells him, later
+	await aim(Vector3(10.95, 0, 4.4), false_drawer.global_position + Vector3(0, 0.08, 0))
+	check(player._prompt == "Open false drawer", "once she has told him, the false drawer opens")
+	false_drawer.interact(player)
+	await frames(30)
+	await aim(Vector3(10.95, 0, 4.4), false_drawer.get_node("KeyBox").global_position)
+	check(player._prompt == "Open the small box", "the small box is in it")
+	false_drawer.get_node("KeyBox").interact(player)
+	check(not main.get_node("CondoShell/nursery_door").is_locked(), "with the nursery key")
+
+	await aim(Vector3(9.6, 0, 0.9), mirror.global_position)
+	check(player._prompt == "Look into the mirror", "now he can look into the mirror")
+	player.set_flashlight(true)
+	mirror.interact(player)
+	await frames(120)
+	check(not player._flashlight.visible, "his flashlight does not come along")
+	check(gs.timeline == gs.Timeline.PAST and main.get_node_or_null("Act2") != null, "it takes him to the past")
+	check(main.get_node_or_null("Act1") == null, "Act 1 is over")
+	var shell = main.get_node("CondoShell")
+	check(shell.get_node("nursery_door").is_locked(), "in the past the nursery is still locked")
+	check(not shell.get_node("bathroom_door").is_open() and absf(shell.get_node("bathroom_door")._slab.rotation.y) < 0.01, "and the door he opened is shut")
+	check(not false_drawer.is_open(), "and the false drawer too")
+
+	print("\n%d failure(s)" % fails)
+	quit(1 if fails else 0)

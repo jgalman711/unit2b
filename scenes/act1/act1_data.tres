@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Act1Data" format=3]
+
+[ext_resource type="Script" path="res://scenes/act1/act1_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/act1_home.tres" id="2_home"]
+[ext_resource type="Resource" path="res://dialogue/lines/act1_body.tres" id="3_body"]
+[ext_resource type="Resource" path="res://dialogue/letters/wife_letter.tres" id="4_letter"]
+
+[resource]
+script = ExtResource("1_data")
+home_objective = "Find your wife"
+home_delay = 3.0
+home_lines = ExtResource("2_home")
+flashlight_hint = "[F]  Flashlight"
+body_lines = ExtResource("3_body")
+body_objective = "Find out what happened"
+letter = ExtResource("4_letter")
+mirror_objective = "Find the mirror in the bedroom"
+notice_distance = 3.0
+notice_angle = 32.0
+touch_distance = 1.2

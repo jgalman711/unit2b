@@ -6,20 +6,20 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="5_wife"]
 [ext_resource type="PackedScene" path="res://scenes/npc/killer.tscn" id="6_killer"]
-
-[sub_resource type="Environment" id="Environment_night"]
-background_mode = 1
-background_color = Color(0.02, 0.025, 0.045, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.55, 0.6, 0.75, 1)
-ambient_light_energy = 0.3
-tonemap_mode = 2
+[ext_resource type="Environment" path="res://scenes/condo/env_power_on.tres" id="7_env"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_night")
+environment = ExtResource("7_env")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.205, 1.5708, 0)
+light_color = Color(0.62, 0.74, 1, 1)
+light_energy = 1.8
+shadow_enabled = true
+directional_shadow_max_distance = 30.0
 
 [node name="CondoShell" parent="." instance=ExtResource("2_condo")]
 
@@ -30,6 +30,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 8.2)
 
 [node name="PresentStart" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 8.2)
+
+[node name="PastStart" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.55, 0, 1.95)
+editor_description = "The first trip: in the kitchen, facing his wife."
+
+[node name="MirrorStart" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 0, 0.9)
+editor_description = "Back in the present: at the mirror on the bedroom dresser."
+
+[node name="Travel" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Black" type="ColorRect" parent="Travel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
 
 [node name="Previews" type="Node3D" parent="."]
 

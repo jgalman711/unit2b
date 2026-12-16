@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<!-- Placeholder: the real symbol is still an open question in the lore bible. -->
+<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="512" cy="512" r="500" stroke-width="12"/>
+<circle cx="512" cy="512" r="478" stroke-width="4"/>
+<circle cx="512" cy="512" r="392" stroke-width="8"/>
+<path stroke-width="8" d="M512.0 120.0 L682.1 865.2 L205.5 267.6 L894.2 599.2 L129.8 599.2 L818.5 267.6 L341.9 865.2 Z"/>
+<path stroke-width="7" transform="translate(608.8 87.9) rotate(12.9)" d="M-18 28 V-28 L18 0 L-18 8"/>
+<path stroke-width="7" transform="translate(783.2 171.9) rotate(38.6)" d="M0 -28 V28 M-20 -10 L20 -22 M-16 14 H16"/>
+<path stroke-width="7" transform="translate(903.9 323.3) rotate(64.3)" d="M-20 -24 L20 24 M20 -24 L0 0 V28"/>
+<path stroke-width="7" transform="translate(947.0 512.0) rotate(90.0)" d="M-18 -26 H18 L-18 26 H18"/>
+<path stroke-width="7" transform="translate(903.9 700.7) rotate(115.7)" d="M0 28 V-6 M-20 -28 L0 -6 L20 -28 M-14 12 H14"/>
+<path stroke-width="7" transform="translate(783.2 852.1) rotate(141.4)" d="M-20 0 L0 -28 L20 0 L0 28 M0 -28 V28"/>
+<path stroke-width="7" transform="translate(608.8 936.1) rotate(167.1)" d="M-16 28 V-28 M-16 -20 L18 -4 M-16 6 L18 22"/>
+<path stroke-width="7" transform="translate(415.2 936.1) rotate(192.9)" d="M-18 28 V-28 L18 0 L-18 8"/>
+<path stroke-width="7" transform="translate(240.8 852.1) rotate(218.6)" d="M0 -28 V28 M-20 -10 L20 -22 M-16 14 H16"/>
+<path stroke-width="7" transform="translate(120.1 700.7) rotate(244.3)" d="M-20 -24 L20 24 M20 -24 L0 0 V28"/>
+<path stroke-width="7" transform="translate(77.0 512.0) rotate(270.0)" d="M-18 -26 H18 L-18 26 H18"/>
+<path stroke-width="7" transform="translate(120.1 323.3) rotate(295.7)" d="M0 28 V-6 M-20 -28 L0 -6 L20 -28 M-14 12 H14"/>
+<path stroke-width="7" transform="translate(240.8 171.9) rotate(321.4)" d="M-20 0 L0 -28 L20 0 L0 28 M0 -28 V28"/>
+<path stroke-width="7" transform="translate(415.2 87.9) rotate(347.1)" d="M-16 28 V-28 M-16 -20 L18 -4 M-16 6 L18 22"/>
+</g>
+</svg>

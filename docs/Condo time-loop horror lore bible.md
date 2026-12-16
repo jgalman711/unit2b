@@ -45,14 +45,15 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 
 **Intro, the night he leaves (3 days before the present).** It opens in the master bedroom: he is holding the mirror, then puts it down. Nothing comments on it. His future self has just been in his body, warned his wife and left; he remembers none of it. In the kitchen she teases him about something "weird" he said earlier and promises that nothing bad will happen. She never says what it was, and he thinks he was only packing. It ends when he walks out of the front door. Then "3 days later" and the story below.
 
-1. **Present, the return.** The husband comes home at night. The power is out. His wife is dead in the living room with occult symbols near her body.
-2. **Investigation.** He finds the ancient mirror and begins to uncover her involvement in the cult. The nursery is locked; the key is on her body. Inside, the box is already open and empty: the killer has taken the cult's bible out of it, along with all other evidence of the cult. The box's password is still in the box. Beyond that and the symbols near her body, the present holds no trace of the cult.
-3. **First trip.** The mirror sends his mind back to the night he left. He spawns in the master bedroom and cannot leave it, by any exit, until he retrieves the mirror.
-4. **The warning.** He has arrived before the moment the intro opens. In the kitchen he tells his wife that someone is coming to kill her. She laughs it off.
-5. **The loop closes.** This is the "weird" thing she meant in the intro, and the player realises it here: she had already been warned that night, by him. Then the mirror pulls him back: **the first trip is short**, and the night plays out as in the intro, so she still dies. He learns that telling her is not enough. From the second trip on he arrives after the warning and stays as long as he needs (for now, 2026-12-17).
+1. **Present, the return.** The husband comes home at night. The power is out. His wife is dead on the living room sofa, with an occult circle on the floor under her. In her hand is a note to him about the mirror, written in her own blood as she died: only a few words.
+2. **The mirror.** Her letter sends him to the master bedroom, where the mirror still is on the dresser, where he left it in the intro. The nursery is locked and the key is not on her: he cannot know where it is yet.
+   **After the first trip:** he now knows the key's hiding place and opens the nursery in the present. Inside, the box is already open and empty: the killer has taken the cult's bible out of it, along with all other evidence of the cult. The box's password is still in the box. Beyond that and the symbols near her body, the present holds no trace of the cult.
+3. **First trip.** The mirror sends his mind back to the night he left. He is suddenly in the kitchen, in front of his wife (2026-12-17).
+4. **The warning.** He has arrived before the moment the intro opens. In a panic he tells his wife that someone is coming to kill her. She laughs it off.
+5. **The loop closes.** This is the "weird" thing she meant in the intro, and the player realises it here: she had already been warned that night, by him. She also tells him, on this trip, where the nursery key is hidden. Then he goes back through the mirror on the bedroom dresser, hoping that he has saved her. That leaves his body there holding it, which is how the intro opens: **the first trip is short**, and the night plays out as in the intro, so she still dies. He learns that telling her is not enough. From the second trip on he arrives after the warning and stays as long as he needs (for now, 2026-12-17).
 6. **Getting her out.** He knocks over the water dispenser. She gets mad and goes down to the nearby convenience store to buy water. She leaves her phone behind. She never comes back to the unit during the game.
 7. **Power cut.** After she has left, the killer cuts the electricity, comes in and starts hunting the player. Everything from here on is done while he hunts.
-8. **The nursery.** With her gone, he can search the master bedroom for the nursery key. He opens the nursery and finds the baby things, ritual circles and the cult's lore.
+8. **The nursery.** With her gone, he can get the nursery key from its false drawer in the master bedroom. He opens the nursery and finds the baby things, ritual circles and the cult's lore.
 9. **The box and the phone.** He opens the locked box with the password he found in the present. Inside is the cult's bible, and its front cover carries the cult's occult sign: her phone's unlock pattern. He unlocks her phone and calls the police.
 10. **Hide and seek.** The player keeps surviving by hiding and running until the police siren is heard. The siren makes the killer run away. This is the win: he is not caught, but the wife and husband are saved.
 11. **Ending, the final present.** The wife appears in the present only now that she is saved. Because the killer was never caught, he comes again in the present. This time the wife kills him herself, revealing her dark side. The game ends on a wife capable of killing.
@@ -61,10 +62,10 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 
 The ancient mirror is an occult item, and the only way to move between past and present. The same mirror exists in both timelines.
 
-- **Discovery:** he finds the mirror while investigating in the present. He does not know about it before then, as far as he remembers: the intro shows him holding it on the night he left, without explaining it. His future self had been using it.
+- **Discovery:** the letter in her hand tells him about the mirror, in the present. Until he has read it, the mirror cannot be used there. He does not know about it before then, as far as he remembers: the intro shows him holding it on the night he left, without explaining it. His future self had been using it.
 - **Mind only:** only his mind travels. Nothing physical comes with him.
 - **Going to the past:** use the mirror in the present.
-- **First arrival in the past:** the player spawns in the master bedroom. Retrieving the mirror is an objective, and no exit of the room opens until he has it. He carries it from then on.
+- **First arrival in the past:** in the kitchen, in front of his wife. To go back he has to find the mirror on the bedroom dresser again. (From which trip on he carries it is open.)
 - **Returning to the present:** use the mirror in the past. It works anywhere, even with the killer close by.
 - **Arrival times differ:** a trip does not have to arrive at the same moment as the one before. The first arrives shortly before the intro opens; the second shortly after the warning.
 - **Time pauses:** from the second trip on, while he is in one timeline, the other is paused. The past is never reset: each trip back resumes at the exact moment and place he left, and everything he changed is still changed.
@@ -78,8 +79,8 @@ The ancient mirror is an occult item, and the only way to move between past and 
 The second bedroom was meant for their child. After the child died, the wife turned to the occult, and the room now holds baby things and ritual circles. The husband never opened the door because of his own grief.
 
 - **Locked in both timelines.** The wife has the key.
-- **In the present:** the key is on her body.
-- **In the past:** the key is in the master bedroom. He cannot search for it while she is there; she calls out, "Hey, you better hurry up, you don't want to be late for your flight."
+- **The key** (2026-12-17) is in a small box in a false drawer of the master bedroom nightstand, in both timelines. His wife tells him so in the past. Before that he can open the ordinary drawers, but nothing gives the false one away and it cannot be opened.
+- **In the past** he cannot search for it while she is there; she calls out, "Hey, you better hurry up, you don't want to be late for your flight."
 - **The lore:** the nursery is where the player learns about the cult.
 - **The box:** in the past it is locked and holds the cult's bible. In the present it stands open and empty, with its password still in it.
 - **The cult's bible:** kept inside the box. Its front cover carries the cult's occult sign. It exists only in the past; in the present the killer has taken it, along with every other piece of cult evidence.
@@ -127,7 +128,11 @@ These are not needed to finish the story, but they show that the past shapes the
 ## Open questions
 
 - [x] The past pauses when he goes back to the present, but the intro shows that night carrying on after his future self left the body. Which trip ends there? (The short first trip, which does not pause the past.)
-- [ ] Where is the mirror in the present, where did it come from, and how is it tied to the cult?
+- [x] Where is the mirror in the present? (On the bedroom dresser, where he left it.)
+- [ ] Where did the mirror come from, and how is it tied to the cult?
+- [x] When did she write the letter? (Dying, in blood: 2026-12-17.)
+- [ ] Why did the killer leave it in her hand? (Wording is a draft: `dialogue/letters/wife_letter.tres`.)
+- [ ] Why does she tell him where the nursery key is, on the first trip?
 - [ ] What does the cult worship?
 - [ ] What is the box's password, and how is it shown in the open box (written inside the lid, a slip of paper)?
 - [ ] The killer took all cult evidence from the present. Do the ritual circles stay in the nursery, and why did he leave symbols near her body?

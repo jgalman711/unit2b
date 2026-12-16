@@ -66,6 +66,7 @@ func _run() -> void:
 	root.get_node("Events").interact_prompt_changed.connect(func(t): if t != "": prompts.append(t))
 
 	var main = load("res://scenes/main.tscn").instantiate()
+	main.start_act = 0
 	root.add_child(main)
 	player = main.get_node("Player")
 	var intro = main.get_node("Intro")
@@ -127,9 +128,9 @@ func _run() -> void:
 	check(await until(func(): return player.controls_enabled, 15.0), "the present starts")
 	check(gs.timeline == gs.Timeline.PRESENT, "it is the present")
 	check(player.global_position.distance_to(Vector3(1.4, 0, 8.2)) < 0.1, "he is at the front door, inside")
-	check(gs.flags.is_empty(), "nothing carries over from the intro (got %s)" % gs.flags)
+	check(gs.flags.is_empty() and gs.present_flags.is_empty(), "nothing carries over from the intro (got %s %s)" % [gs.flags, gs.present_flags])
 	check(absf(shell.get_node("master_door")._slab.rotation.y) < 0.01 and absf(front._slab.rotation.y) < 0.01, "the doors are shut again")
-	check(objectives.current == "Find out what happened", "the first objective shows")
+	check(objectives.current == "Find your wife", "the first objective shows")
 	check(mirror.find_children("*", "Label3D", false, false).all(func(l): return l.visible), "the graybox labels are back")
 	check(not main.get_node("Previews").visible, "the wife and killer are not standing about")
 	check(await until(func(): return main.get_node_or_null("Intro") == null, 6.0), "the intro is gone")

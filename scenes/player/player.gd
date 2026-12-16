@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## First-person player: walk, sprint, crouch, mouse look, flashlight, and a
 ## raycast that finds interactables (any node with interact() and get_prompt()).
 
+const WORLD_LAYER := 1
+
 @export var walk_speed := 2.4
 @export var sprint_speed := 4.4
 @export var crouch_speed := 1.3
@@ -30,6 +32,7 @@ var _focused: Node = null
 var _prompt := ""
 ## What he looks at while in a conversation; null when he is not in one.
 var _talk_face: Node3D = null
+var _reading := false
 ## Runs down after a conversation, so the click that ends it, or one more, does
 ## not start it again.
 var _interact_pause := 0.0
@@ -50,16 +53,36 @@ func _ready() -> void:
 	_normal_fov = _camera.fov
 	Events.conversation_started.connect(_on_conversation_started)
 	Events.conversation_ended.connect(_on_conversation_ended)
+	Events.letter_opened.connect(func(_letter: LetterText) -> void: _reading = true)
+	Events.letter_closed.connect(_on_letter_closed)
 	_capture_mouse(true)
 
 
-## False while a scene or a conversation holds him.
+## False while a scene, a conversation or a letter holds him.
 func can_act() -> bool:
-	return controls_enabled and _talk_face == null
+	return controls_enabled and _talk_face == null and not _reading
 
 
 func get_camera() -> Camera3D:
 	return _camera
+
+
+## True if the point is within `distance` along the floor, no more than `angle`
+## degrees off the middle of the screen, and no wall is between. Closer than
+## `touch` he sees it whichever way he looks.
+func sees(point: Vector3, distance: float, angle: float, touch: float) -> bool:
+	var to := point - _camera.global_position
+	var along_floor := Vector2(to.x, to.z).length()
+	if along_floor > distance:
+		return false
+	if along_floor > touch and rad_to_deg((-_camera.global_basis.z).angle_to(to)) > angle:
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(_camera.global_position, point, WORLD_LAYER)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func set_flashlight(on: bool) -> void:
+	_flashlight.visible = on
 
 
 ## Puts him somewhere at once, standing still. Angles in radians.
@@ -83,7 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _talk_face != null:
 		if event.is_action_pressed("interact"):
 			Dialogue.advance()
-	elif not controls_enabled:
+	elif not can_act():
 		return
 	elif event.is_action_pressed("interact") and _focused != null and _interact_pause <= 0.0:
 		_focused.interact(self)
@@ -174,6 +197,11 @@ func _on_conversation_started(face: Node3D) -> void:
 
 func _on_conversation_ended() -> void:
 	_talk_face = null
+	_interact_pause = 0.4
+
+
+func _on_letter_closed(_id: String) -> void:
+	_reading = false
 	_interact_pause = 0.4
 
 

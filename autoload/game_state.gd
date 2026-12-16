@@ -5,6 +5,10 @@ extends Node
 ## The past is one continuous night: it pauses while the player is in the
 ## present and is never reset. Saving is by checkpoint only (story beats);
 ## mirror travel does not save.
+##
+## What is done in the past shows in the present, never the other way round. So
+## flags set in the present are kept apart, on top of the past's: they are only
+## seen there, until the same thing is changed in the past again.
 
 enum Timeline { PAST, PRESENT }
 
@@ -12,7 +16,10 @@ const SAVE_PATH := "user://checkpoint.json"
 
 var timeline: Timeline = Timeline.PRESENT
 ## World state: booleans and small values (see docs build plan for the list).
+## Read it with get_flag(), not from here.
 var flags: Dictionary = {}
+## World state set in the present; covers the same flag in `flags` there.
+var present_flags: Dictionary = {}
 ## What the player has learned. Never lost on death.
 var knowledge: Dictionary = {}
 ## Where the player was in each timeline when he left it, keyed by timeline
@@ -23,24 +30,28 @@ var checkpoint_id: String = ""
 
 
 func get_flag(flag_name: String, default: Variant = false) -> Variant:
+	if timeline == Timeline.PRESENT and present_flags.has(flag_name):
+		return present_flags[flag_name]
 	return flags.get(flag_name, default)
 
 
 func set_flag(flag_name: String, value: Variant) -> void:
-	# Compare types first: GDScript errors on == between mismatched types.
-	if flags.has(flag_name) and typeof(flags[flag_name]) == typeof(value) \
-			and flags[flag_name] == value:
+	if _same(get_flag(flag_name, null), value):
 		return
-	flags[flag_name] = value
+	if timeline == Timeline.PRESENT:
+		present_flags[flag_name] = value
+	else:
+		flags[flag_name] = value
+		present_flags.erase(flag_name)
 	Events.flag_changed.emit(flag_name, value)
 
 
 ## Forgets every world flag (not knowledge). Listeners hear each one go false.
 func clear_flags() -> void:
-	var old := flags.keys()
+	var before := _seen_flags()
 	flags = {}
-	for flag_name: String in old:
-		Events.flag_changed.emit(flag_name, false)
+	present_flags = {}
+	_emit_changes(before)
 
 
 func knows(key: String) -> bool:
@@ -51,11 +62,14 @@ func learn(key: String) -> void:
 	knowledge[key] = true
 
 
+## Listeners also hear every flag that is different in the other timeline.
 func set_timeline(value: Timeline) -> void:
 	if timeline == value:
 		return
+	var before := _seen_flags()
 	timeline = value
 	Events.timeline_changed.emit(timeline)
+	_emit_changes(before)
 
 
 func store_player_position(which: Timeline, position: Vector3, yaw: float) -> void:
@@ -77,6 +91,7 @@ func save_checkpoint(id: String) -> void:
 		"checkpoint_id": checkpoint_id,
 		"timeline": Timeline.keys()[timeline],
 		"flags": flags,
+		"present_flags": present_flags,
 		"knowledge": knowledge,
 		"player_positions": player_positions,
 	}
@@ -100,9 +115,36 @@ func load_checkpoint() -> bool:
 	if typeof(data) != TYPE_DICTIONARY:
 		push_error("Checkpoint file is corrupt: %s" % SAVE_PATH)
 		return false
+	var before := _seen_flags()
+	var old_timeline := timeline
 	checkpoint_id = data.get("checkpoint_id", "")
 	flags = data.get("flags", {})
+	present_flags = data.get("present_flags", {})
 	knowledge.merge(data.get("knowledge", {}))
 	player_positions = data.get("player_positions", {})
-	set_timeline(Timeline.get(data.get("timeline", "PRESENT"), Timeline.PRESENT))
+	timeline = Timeline.get(data.get("timeline", "PRESENT"), Timeline.PRESENT)
+	if timeline != old_timeline:
+		Events.timeline_changed.emit(timeline)
+	_emit_changes(before)
 	return true
+
+
+## The flags as the current timeline sees them.
+func _seen_flags() -> Dictionary:
+	return flags.merged(present_flags, true) if timeline == Timeline.PRESENT else flags.duplicate()
+
+
+## Emits flag_changed for what differs from `before`; a flag that is gone is false.
+func _emit_changes(before: Dictionary) -> void:
+	var now := _seen_flags()
+	for flag_name: String in now:
+		if not _same(before.get(flag_name), now[flag_name]):
+			Events.flag_changed.emit(flag_name, now[flag_name])
+	for flag_name: String in before:
+		if not now.has(flag_name):
+			Events.flag_changed.emit(flag_name, false)
+
+
+## Compares types first: GDScript errors on == between mismatched types.
+static func _same(a: Variant, b: Variant) -> bool:
+	return typeof(a) == typeof(b) and a == b

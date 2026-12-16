@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Act2Data" format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/act2_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/wife_warned.tres" id="2_warning"]
+
+[resource]
+script = ExtResource("1_data")
+arrive_delay = 1.0
+warning = ExtResource("2_warning")
+return_objective = "Find the mirror and go back to the present"

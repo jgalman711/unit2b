@@ -92,7 +92,7 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Linen cabinet | 0.1 | 3.65 | 0.9 | 0.4 |
 | Coat closet | 0.1 | 5.0 | 0.6 | 1.8 |
 | TV console* | 4.2 | 4.9 | 2.4 | 0.3 |
-| Sofa | 4.4 | 7.6 | 2.4 | 0.8 |
+| Sofa (back on its south side) | 4.4 | 6.9 | 2.4 | 0.8 |
 | Dining table* | 8.6 | 6.0 | 1.6 | 1.0 |
 | Water dispenser | 8.0 | 4.9 | 0.38 | 0.38 |
 | Plant (draft) | 3.1 | 8.4 | 0.5 | 0.5 |
@@ -105,14 +105,16 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Point | x | y |
 | --- | --- | --- |
 | Mirror and past spawn | 8.75 | 0.9 |
-| Nursery key search spot (nightstand) | 11.65 | 4.5 |
+| Nursery key (nightstand, false drawer) | 11.65 | 4.5 |
 | Ritual circle centre (radius 0.75) | 1.7 | 1.3 |
 | Calendar (kitchen wall, draft) | 6.9 | 0.95 |
+| Her body (present), lying on the sofa, head to the west | 5.6 | 7.15 |
+| Occult circle (present), on the floor under the sofa (radius 1.55) | 5.6 | 7.3 |
 
-Hiding spot markers, in the order of the list above: (3.1, 1.1), (0.55, 3.85), (0.4, 5.9), (6.9, 2.7), (11.2, 0.8), (9.6, 3.1), (5.6, 8.7), (12.7, 2.15).
+Hiding spot markers, in the order of the list above: (3.1, 1.1), (0.55, 3.85), (0.4, 5.9), (6.9, 2.7), (11.2, 0.8), (9.6, 3.1), (5.6, 8.3), (12.7, 2.15).
 
 The master bedroom slider opens on its south half (y 2.3 to 3.6), because the AC condensers sit outside its north half. The living-room slider opens on its north half.
 
-**Moved from the drawing (2026-12-16)** so a 0.6 m wide player fits through, with about 0.7 m or more on each way round: the bed (it sealed off the mirror corner), the nightstand, the kitchen side counter and island (the island could not be circled, nor the calendar reached) and the dining table (it blocked the way from the bedroom door to the kitchen). `tests/m1_test.gd` checks that every room and important prop can be walked to.
+**Moved from the drawing (2026-12-16)** so a 0.6 m wide player fits through, with about 0.7 m or more on each way round: the bed (it sealed off the mirror corner), the nightstand, the kitchen side counter and island (the island could not be circled, nor the calendar reached) and the dining table (it blocked the way from the bedroom door to the kitchen). The sofa came 0.7 m forward (2026-12-17) so the circle under it fits on the floor; that also made room to get behind it. `tests/m1_test.gd` checks that every room and important prop can be walked to.
 
 The metal shelf is not in the original drawing. It is placed beside the living-room slider as a draft; in the present it has fallen across that slider unless the player fixed it in the past.
