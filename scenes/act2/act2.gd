@@ -2,7 +2,9 @@ class_name Act2
 extends Node
 ## Act 2, the first trip: he is suddenly in the kitchen on the night he left,
 ## in front of his wife, and warns her in a panic. She does not believe him.
-## Then he uses the mirror, hoping that he has saved her.
+## He does not have the mirror here yet: he has to get it from the bedroom, and
+## taking it sends him back, hoping that he has saved her. That leaves him in
+## the bedroom holding the mirror, which is how the intro opens.
 
 @export var data: Act2Data
 

@@ -36,7 +36,7 @@ func press(action: String) -> void:
 
 func travel() -> void:
 	press("use_mirror")
-	await frames(150)
+	await frames(240)
 
 func _run() -> void:
 	var gs = root.get_node("GameState")
@@ -70,7 +70,7 @@ func _run() -> void:
 
 	# Asking her.
 	await travel()
-	check(gs.timeline == gs.Timeline.PAST and player.global_position.distance_to(wife.global_position) < 1.0, "the mirror takes him to her")
+	check(gs.timeline == gs.Timeline.PAST and player.global_position.distance_to(Vector3(9.6, 0, 0.9)) < 0.1, "he is where he took the mirror")
 	await aim(Vector3(6.55, 0, 1.95), wife.global_position + Vector3(0, 1.3, 0))
 	check(player._prompt == "Talk", "he can talk to her")
 	press("interact")

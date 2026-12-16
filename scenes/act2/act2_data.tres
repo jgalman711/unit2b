@@ -5,6 +5,6 @@
 
 [resource]
 script = ExtResource("1_data")
-arrive_delay = 1.0
+arrive_delay = 0.2
 warning = ExtResource("2_warning")
-return_objective = "Use the mirror to go back  [Q]"
+return_objective = "Find the mirror and go back to the present"

@@ -23,8 +23,14 @@ const PowerOffEnvironment := preload("res://scenes/condo/env_power_off.tres")
 @export var start_act := -1
 ## Off = the unit without its story, for walking round and for tests.
 @export var play_story := true
-## Each half of the black between the timelines, in seconds.
+@export_group("Travelling")
+## In seconds: the mirror comes up, he looks into it, it goes black, and he
+## opens his eyes on the other side.
+@export var mirror_raise_time := 0.6
+@export var mirror_look_time := 0.7
 @export var travel_fade_time := 0.8
+@export var eyes_open_time := 1.3
+@export_group("Moonlight")
 ## Moonlight with the power out; fainter beside the lamps.
 @export var moon_energy_dark := 1.8
 @export var moon_energy_lit := 0.4
@@ -69,6 +75,7 @@ func _ready() -> void:
 			_start_act(2)
 		_:
 			_set_act1_done()
+			_set_act2_done()
 			_enter(GameState.Timeline.PRESENT, _mirror_start)
 			_start_act(3)
 
@@ -125,32 +132,62 @@ func _set_act1_done() -> void:
 	GameState.set_timeline(GameState.Timeline.PRESENT)
 	GameState.set_flag(Act1.FOUND_FLAG, true)
 	GameState.set_flag(AncientMirror.LETTER_FLAG, true)
-	GameState.set_flag_in_both(AncientMirror.TAKEN_FLAG, true)
+	GameState.set_flag(AncientMirror.TAKEN_FLAG, true)
 
 
-## The mirror: fades to black, swaps the timelines, and back.
+func _set_act2_done() -> void:
+	GameState.set_timeline(GameState.Timeline.PAST)
+	GameState.set_flag(AncientMirror.TAKEN_FLAG, true)
+	GameState.store_player_position(GameState.Timeline.PAST, _mirror_start.global_position, _mirror_start.global_rotation.y)
+
+
+## Through the mirror: he looks into it, black, and he opens his eyes on the
+## other side with empty hands.
 func _travel() -> void:
 	if _travelling:
 		return
 	_travelling = true
 	_player.controls_enabled = false
 	Dialogue.stop()
-	_player.raise_mirror(true, travel_fade_time)
+	_player.raise_mirror(mirror_raise_time)
 	var out := create_tween()
-	out.tween_property(_black, "color:a", 1.0, travel_fade_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	out.tween_interval(mirror_raise_time + mirror_look_time)
+	out.tween_property(_black.material, "shader_parameter/dark", 1.0, travel_fade_time)
 	await out.finished
+
 	GameState.store_player_position(GameState.timeline, _player.global_position, _player.rotation.y)
 	_flashlights[GameState.timeline] = _player.is_flashlight_on()
 	if GameState.timeline == GameState.Timeline.PRESENT:
 		_enter(GameState.Timeline.PAST, _past_start)
 	else:
 		_enter(GameState.Timeline.PRESENT, _mirror_start)
+	_player.hide_mirror()
+	_player.controls_enabled = false
 	# Acts 1 and 2 end when he uses the mirror.
-	if _act < LAST_ACT:
-		_start_act(_act + 1)
-	_player.raise_mirror(false, travel_fade_time)
-	create_tween().tween_property(_black, "color:a", 0.0, travel_fade_time)
+	var act_over := _act < LAST_ACT
+	if act_over:
+		Objectives.clear()
+
+	await _open_eyes()
+	_player.controls_enabled = true
 	_travelling = false
+	if act_over:
+		_start_act(_act + 1)
+
+
+## From black: a first blink, then wide open.
+func _open_eyes() -> void:
+	_set_eyes(0.0)
+	_black.material.set_shader_parameter("dark", 0.0)
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(_set_eyes, 0.0, 0.3, eyes_open_time * 0.3)
+	tween.tween_method(_set_eyes, 0.3, 0.06, eyes_open_time * 0.2)
+	tween.tween_method(_set_eyes, 0.06, 1.0, eyes_open_time * 0.5)
+	await tween.finished
+
+
+func _set_eyes(open: float) -> void:
+	_black.material.set_shader_parameter("open", open)
 
 
 ## Switches the unit to a timeline. He stands where he last was in it, or at

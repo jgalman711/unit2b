@@ -46,15 +46,6 @@ func set_flag(flag_name: String, value: Variant) -> void:
 	Events.flag_changed.emit(flag_name, value)
 
 
-## For what goes with him between the timelines, like the mirror.
-func set_flag_in_both(flag_name: String, value: Variant) -> void:
-	var before: Variant = get_flag(flag_name, null)
-	flags[flag_name] = value
-	present_flags.erase(flag_name)
-	if not _same(before, value):
-		Events.flag_changed.emit(flag_name, value)
-
-
 ## Forgets every world flag (not knowledge). Listeners hear each one go false.
 func clear_flags() -> void:
 	var before := _seen_flags()

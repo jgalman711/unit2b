@@ -79,9 +79,9 @@ res://
 
 The past is one continuous night. While the player is in one timeline, the other is paused: nothing in the past moves until he comes back, and nothing is reset.
 
-1. **Taking it:** he picks the mirror up from the bedroom dresser in the present (`mirror_taken`, set in both timelines) and carries it from then on.
-2. **Using it** (changed and built 2026-12-17): the `use_mirror` key (Q), anywhere, in both directions, even near the killer; not during a conversation, a letter or a scene. Fade (later with a distortion shader), then he stands where he last was on the other side. `main.gd` keeps both overlays loaded and hides and pauses the one he is not in, so the past resumes exactly as he left it.
-3. **First trip:** the first arrival is in the kitchen, in front of his wife. It is short: he warns her and goes back.
+1. **Taking it:** he picks the mirror up from the bedroom dresser in the present (`mirror_taken`). On the first trip he does not have it in the past: he has to get it from the dresser there too, and taking it uses it at once. After that he has it in both.
+2. **Using it** (changed and built 2026-12-17): the `use_mirror` key (Q), anywhere, in both directions, even near the killer; not during a conversation, a letter or a scene. He brings the mirror up and looks into it, black, and he opens his eyes (`eyelids.gdshader`) where he last stood on the other side, with empty hands: the mirror only shows while he uses it. `main.gd` keeps both overlays loaded and hides and pauses the one he is not in, so the past resumes exactly as he left it.
+3. **First trip:** the first arrival is in the kitchen, in front of his wife. It is short: he warns her and goes to the mirror.
 4. **Objectives** must follow what he knows and has, not where he is: he can travel at any time (see `act3.gd`).
 5. **Returning into danger:** if the killer was chasing the player or within reach when he left, the player is killed on arrival in the past. Tune "within reach" in a resource.
 6. **Death:** play a short death sting, then `load_checkpoint()`.
@@ -161,7 +161,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 **Act 1, coming home** (built 2026-12-17, `scenes/act1/`): the present, power out. Objective "Find your wife"; he calls out, then the flashlight hint. Walking into the living room he sees her body lying on the sofa in the moonlight, a large occult circle on the floor under it: the camera turns to her and he speaks (click through). Sets `body_found`, objective "Find out what happened". He reads the letter in her hand (`letter_read`), objective "Find the mirror in the bedroom", takes the mirror from the dresser and uses it: black, and he is in the past.
 
-**Act 2, the first trip** (built 2026-12-17, `scenes/act2/`): he is suddenly in the kitchen and warns his wife in a panic (`wife_warned.tres`). Objective "Use the mirror to go back".
+**Act 2, the first trip** (built 2026-12-17, `scenes/act2/`): he is suddenly in the kitchen and warns his wife in a panic (`wife_warned.tres`). Objective "Find the mirror and go back to the present": taking it from the bedroom dresser sends him back, and leaves him where the intro opens.
 
 **Act 3, the key and the nursery** (built 2026-12-17, `scenes/act3/`): "See if she's alive". She is still dead (`still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present from the false drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`), objective "Take the password back to that night". Next: getting her out and opening the box in the past.
 

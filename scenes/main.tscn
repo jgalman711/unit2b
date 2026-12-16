@@ -7,6 +7,12 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="5_wife"]
 [ext_resource type="PackedScene" path="res://scenes/npc/killer.tscn" id="6_killer"]
 [ext_resource type="Environment" path="res://scenes/condo/env_power_on.tres" id="7_env"]
+[ext_resource type="Shader" path="res://scenes/ui/eyelids.gdshader" id="8_eyelids"]
+
+[sub_resource type="ShaderMaterial" id="Mat_eyelids"]
+shader = ExtResource("8_eyelids")
+shader_parameter/dark = 0.0
+shader_parameter/open = 1.0
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -37,7 +43,7 @@ editor_description = "The first trip: in the kitchen, facing his wife."
 
 [node name="MirrorStart" type="Marker3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 0, 0.9)
-editor_description = "Where he is in the present when the game starts in a later act: at the dresser."
+editor_description = "At the dresser with the mirror: where he is when the game starts in Act 3."
 
 [node name="Travel" type="CanvasLayer" parent="."]
 layer = 5
@@ -46,8 +52,8 @@ layer = 5
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+material = SubResource("Mat_eyelids")
 mouse_filter = 2
-color = Color(0, 0, 0, 0)
 
 [node name="Previews" type="Node3D" parent="."]
 
