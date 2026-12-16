@@ -16,5 +16,8 @@ signal interact_prompt_changed(text: String)
 signal message_shown(text: String)
 ## The dialogue line to show as a subtitle; null clears it.
 signal subtitle_changed(line: DialogueLine)
+## A conversation holds the player still, looking at `face`, until it ends.
+signal conversation_started(face: Node3D)
+signal conversation_ended
 ## A dialogue sequence played to its end (not when it was cut off).
 signal dialogue_finished(id: String)

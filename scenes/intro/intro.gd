@@ -85,11 +85,11 @@ func _leave() -> void:
 		return
 	_leaving = true
 	_player.controls_enabled = false
+	Dialogue.stop()
 	var fade := create_tween()
 	fade.tween_property(_black, "color:a", 1.0, data.fade_out_time)
 	await fade.finished
 	_held_mirror.hide()
-	Dialogue.stop()
 	Objectives.clear()
 	# Doors swing shut behind the black screen, while he is still outside.
 	GameState.clear_flags()

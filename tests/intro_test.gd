@@ -46,6 +46,15 @@ func walk(points: Array) -> bool:
 			return false
 	return true
 
+## Clicks on until the conversation ends; returns how many clicks it took.
+func click_through(dialogue: Node) -> int:
+	var clicks := 0
+	while dialogue.in_conversation() and clicks < 50:
+		await frames(20)
+		dialogue.advance()
+		clicks += 1
+	return clicks
+
 func _run() -> void:
 	var gs = root.get_node("GameState")
 	var objectives = root.get_node("Objectives")
@@ -93,9 +102,14 @@ func _run() -> void:
 	check(player._focused == intro.get_node("Wife"), "he can talk to her")
 	intro.get_node("Wife").interact(player)
 	check(dialogue.is_playing(), "they talk")
-	check(await until(func(): return objectives.current == "Leave for the airport", 40.0), "after it he has to leave")
+	check(not player.can_act(), "he is held while they talk")
+	var clicks := await click_through(dialogue)
+	check(clicks == 9, "nine lines, one click each (got %d)" % clicks)
+	check(objectives.current == "Leave for the airport", "after it he has to leave")
+	check(player.can_act(), "he can move again")
 	intro.get_node("Wife").interact(player)
 	check(dialogue._sequence.id == "wife_guard_bedroom", "talking again: she hurries him")
+	await click_through(dialogue)
 
 	# 3. Out of the front door.
 	check(await walk([[5.9, 2.0], [5.9, 3.6], [4.8, 4.2], [1.2, 4.2], [1.1, 8.2]]), "he can walk to the front door")

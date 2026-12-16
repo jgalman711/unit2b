@@ -13,6 +13,8 @@ var _message: Label
 var _message_tween: Tween
 var _subtitle_panel: PanelContainer
 var _subtitle: RichTextLabel
+var _subtitle_hint: Label
+var _dot: ColorRect
 
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func _ready() -> void:
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(dot)
 	dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_dot = dot
 
 	_prompt = _make_label(22, Color(1, 1, 1, 0.9))
 	_band(_prompt, 0.5, 18.0)
@@ -83,7 +86,15 @@ func _build_subtitle(root: Control) -> void:
 	_subtitle.custom_minimum_size.x = SUBTITLE_WIDTH
 	_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_subtitle.add_theme_font_size_override("normal_font_size", 30)
-	_subtitle_panel.add_child(_subtitle)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_subtitle_panel.add_child(column)
+	column.add_child(_subtitle)
+	# Only in conversations, which wait for a click.
+	_subtitle_hint = _make_label(18, Color(1, 1, 1, 0.6))
+	_subtitle_hint.text = "[E / Click]  Next"
+	_subtitle_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	column.add_child(_subtitle_hint)
 
 
 func _make_label(font_size: int, colour: Color) -> Label:
@@ -138,6 +149,8 @@ func _on_message(text: String) -> void:
 
 func _on_subtitle_changed(line: DialogueLine) -> void:
 	_subtitle_panel.visible = line != null
+	_subtitle_hint.visible = Dialogue.in_conversation()
+	_dot.visible = not Dialogue.in_conversation()
 	if line == null:
 		return
 	_subtitle.clear()

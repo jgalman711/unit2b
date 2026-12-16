@@ -14,6 +14,12 @@ extends CharacterBody3D
 @export var stand_eye := 1.6
 @export var crouch_eye := 0.9
 
+@export_group("Conversation")
+## How fast the camera turns to the speaker; higher is faster.
+@export var talk_turn_speed := 6.0
+## Field of view while talking: a little closer than the normal one.
+@export var talk_fov := 58.0
+
 ## False while a scene moves him: no walking, looking round or interacting.
 var controls_enabled := true
 var crouching := false
@@ -22,6 +28,13 @@ var sprinting := false
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _focused: Node = null
 var _prompt := ""
+## What he looks at while in a conversation; null when he is not in one.
+var _talk_face: Node3D = null
+## Runs down after a conversation, so the click that ends it, or one more, does
+## not start it again.
+var _interact_pause := 0.0
+
+var _normal_fov := 75.0
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
@@ -34,7 +47,15 @@ func _ready() -> void:
 	_ray.add_exception(self)
 	_set_capsule_height(stand_height)
 	_head.position.y = stand_eye
+	_normal_fov = _camera.fov
+	Events.conversation_started.connect(_on_conversation_started)
+	Events.conversation_ended.connect(_on_conversation_ended)
 	_capture_mouse(true)
+
+
+## False while a scene or a conversation holds him.
+func can_act() -> bool:
+	return controls_enabled and _talk_face == null
 
 
 func get_camera() -> Camera3D:
@@ -50,7 +71,7 @@ func place(at: Vector3, yaw: float, pitch := 0.0) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and controls_enabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and can_act() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		_head.rotation.x = clampf(_head.rotation.x - event.relative.y * mouse_sensitivity,
 				deg_to_rad(-85.0), deg_to_rad(85.0))
@@ -59,12 +80,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		_capture_mouse(true)
+	elif _talk_face != null:
+		if event.is_action_pressed("interact"):
+			Dialogue.advance()
 	elif not controls_enabled:
 		return
-	elif event.is_action_pressed("interact") and _focused != null:
+	elif event.is_action_pressed("interact") and _focused != null and _interact_pause <= 0.0:
 		_focused.interact(self)
 	elif event.is_action_pressed("flashlight"):
 		_flashlight.visible = not _flashlight.visible
+
+
+func _process(delta: float) -> void:
+	_interact_pause = maxf(0.0, _interact_pause - delta)
+	var weight := 1.0 - exp(-talk_turn_speed * delta)
+	_camera.fov = lerpf(_camera.fov, _normal_fov if _talk_face == null else talk_fov, weight)
+	if _talk_face != null:
+		_turn_to(_talk_face.global_position, weight)
 
 
 func _physics_process(delta: float) -> void:
@@ -73,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	_update_crouch(delta)
 
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") \
-			if controls_enabled else Vector2.ZERO
+			if can_act() else Vector2.ZERO
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	sprinting = Input.is_action_pressed("sprint") and not crouching and input.y < 0.0
 	var speed := crouch_speed if crouching else (sprint_speed if sprinting else walk_speed)
@@ -85,7 +117,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_crouch(delta: float) -> void:
-	if Input.is_action_pressed("crouch") and controls_enabled:
+	if Input.is_action_pressed("crouch") and can_act():
 		crouching = true
 	elif crouching and _can_stand():
 		crouching = false
@@ -110,7 +142,7 @@ func _set_capsule_height(h: float) -> void:
 
 
 func _update_focus() -> void:
-	_focused = _find_interactable(_ray.get_collider() if controls_enabled and _ray.is_colliding() else null)
+	_focused = _find_interactable(_ray.get_collider() if can_act() and _ray.is_colliding() else null)
 	var prompt: String = _focused.get_prompt() if _focused != null else ""
 	if prompt != _prompt:
 		_prompt = prompt
@@ -127,6 +159,22 @@ static func _find_interactable(node: Object) -> Node:
 			return n
 		n = n.get_parent()
 	return null
+
+
+## Turns his view part of the way (0 to 1) toward a point.
+func _turn_to(point: Vector3, weight: float) -> void:
+	var to := point - _camera.global_position
+	rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), weight)
+	_head.rotation.x = lerpf(_head.rotation.x, atan2(to.y, Vector2(to.x, to.z).length()), weight)
+
+
+func _on_conversation_started(face: Node3D) -> void:
+	_talk_face = face
+
+
+func _on_conversation_ended() -> void:
+	_talk_face = null
+	_interact_pause = 0.4
 
 
 func _capture_mouse(capture: bool) -> void:

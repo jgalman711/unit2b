@@ -66,18 +66,46 @@ func _run() -> void:
 	await frames(2)
 	check(hud._subtitle_panel.visible and hud._subtitle.get_parsed_text().begins_with("Husband:"),
 			"the subtitle shows who speaks (got '%s')" % hud._subtitle.get_parsed_text())
-	check(player._prompt == "", "no prompt while she talks")
+	check(player._prompt == "", "no prompt while they talk")
+	check(hud._subtitle_hint.visible and not hud._dot.visible, "the hint to click shows, the centre dot does not")
 
-	# It runs through its lines by itself, then clears.
+	# In a conversation he is held, looking at her, and lines wait for a click.
 	var shown := []
 	var finished := []
 	events.subtitle_changed.connect(func(l): if l != null: shown.append(l.text))
 	events.dialogue_finished.connect(func(id): finished.append(id))
-	for i in 10:
-		if dialogue.is_playing(): dialogue._process(60.0)
-	check(shown.size() == 1, "her answer follows (got %d)" % shown.size())
-	check(finished == ["wife_warned"], "dialogue_finished is sent once")
-	check(not hud._subtitle_panel.visible, "the subtitle clears at the end")
+	var at := player.global_position
+	player.rotation.y += 0.8
+	Input.action_press("move_forward")
+	await frames(90)
+	Input.action_release("move_forward")
+	check(player.global_position.distance_to(at) < 0.01, "he cannot move while they talk")
+	var to_face: Vector3 = wife.get_node("Face").global_position - player.get_camera().global_position
+	check((-player.get_camera().global_basis.z).angle_to(to_face) < deg_to_rad(1.0), "the camera is on her face")
+	check(player.get_camera().fov < 60.0, "the camera is closer")
+	var to_him := player.global_position - wife.global_position
+	check(absf(angle_difference(wife.global_rotation.y, atan2(-to_him.x, -to_him.z))) < 0.02, "she faces him")
+	dialogue._process(60.0)
+	check(shown.is_empty(), "the line waits, however long")
+	player._unhandled_input(key)
+	check(shown.size() == 1, "E goes to the next line")
+	player._unhandled_input(key)
+	check(dialogue.is_playing(), "a double press does not skip it")
+	await frames(30)
+	dialogue.advance()
+	check(finished == ["wife_warned"], "after the last line it ends, once")
+	check(not hud._subtitle_panel.visible and hud._dot.visible, "the subtitle clears")
+	await frames(5)
+	player._unhandled_input(key)
+	check(not dialogue.is_playing(), "one press too many does not start it again")
+	await frames(120)
+	check(player.can_act() and player.get_camera().fov > 74.0, "he has control and his normal view back")
+
+	# Lines said in passing: timed, the player stays in control.
+	dialogue.play(load(LINES_DIR + "wife_guard_bedroom.tres"))
+	check(player.can_act() and not hud._subtitle_hint.visible, "a line in passing does not hold him")
+	dialogue._process(60.0)
+	check(not dialogue.is_playing() and finished.back() == "wife_guard_bedroom", "it ends by itself")
 
 	# Neither placeholder falls through the floor or blocks the way round.
 	for npc in [wife, killer]:

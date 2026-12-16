@@ -80,6 +80,7 @@ res://
 The past is one continuous night. While the player is in one timeline, the other is paused: nothing in the past moves until he comes back, and nothing is reset.
 
 1. **First trip:** interact with the mirror in the present. Fade with a distortion shader, swap `present_overlay` for `past_overlay`, place the player at the master bedroom spawn.
+   **It is short** (2026-12-17): he takes the mirror, warns his wife, and the mirror pulls him back to the present. It does not pause the past. The rules below on pausing and resuming hold from the second trip on, which arrives shortly after the warning.
 2. **Retrieve the mirror:** objective "Retrieve the magic mirror." Every exit of the master bedroom (the door and the balcony slider) stays shut until `mirror_taken` is set.
 3. **Past to present:** interact with the carried mirror. Allowed anywhere, even near the killer. Store the player's past position, pause the past (wife, killer, physics), rebuild the present overlay from the flags, and place the player where he last was in the present.
 4. **Present to past (later trips):** restore the past exactly as it was paused, including the player's position and the wife's and killer's states.

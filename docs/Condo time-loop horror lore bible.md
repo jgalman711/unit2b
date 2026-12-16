@@ -49,7 +49,7 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 2. **Investigation.** He finds the ancient mirror and begins to uncover her involvement in the cult. The nursery is locked; the key is on her body. Inside, the box is already open and empty: the killer has taken the cult's bible out of it, along with all other evidence of the cult. The box's password is still in the box. Beyond that and the symbols near her body, the present holds no trace of the cult.
 3. **First trip.** The mirror sends his mind back to the night he left. He spawns in the master bedroom and cannot leave it, by any exit, until he retrieves the mirror.
 4. **The warning.** He has arrived before the moment the intro opens. In the kitchen he tells his wife that someone is coming to kill her. She laughs it off.
-5. **The loop closes.** This is the "weird" thing she meant in the intro, and the player realises it here: she had already been warned that night, by him.
+5. **The loop closes.** This is the "weird" thing she meant in the intro, and the player realises it here: she had already been warned that night, by him. Then the mirror pulls him back: **the first trip is short**, and the night plays out as in the intro, so she still dies. He learns that telling her is not enough. From the second trip on he arrives after the warning and stays as long as he needs (for now, 2026-12-17).
 6. **Getting her out.** He knocks over the water dispenser. She gets mad and goes down to the nearby convenience store to buy water. She leaves her phone behind. She never comes back to the unit during the game.
 7. **Power cut.** After she has left, the killer cuts the electricity, comes in and starts hunting the player. Everything from here on is done while he hunts.
 8. **The nursery.** With her gone, he can search the master bedroom for the nursery key. He opens the nursery and finds the baby things, ritual circles and the cult's lore.
@@ -66,7 +66,8 @@ The ancient mirror is an occult item, and the only way to move between past and 
 - **Going to the past:** use the mirror in the present.
 - **First arrival in the past:** the player spawns in the master bedroom. Retrieving the mirror is an objective, and no exit of the room opens until he has it. He carries it from then on.
 - **Returning to the present:** use the mirror in the past. It works anywhere, even with the killer close by.
-- **Time pauses:** while he is in one timeline, the other is paused. The past is never reset: each trip back resumes at the exact moment and place he left, and everything he changed is still changed.
+- **Arrival times differ:** a trip does not have to arrive at the same moment as the one before. The first arrives shortly before the intro opens; the second shortly after the warning.
+- **Time pauses:** from the second trip on, while he is in one timeline, the other is paused. The past is never reset: each trip back resumes at the exact moment and place he left, and everything he changed is still changed.
 - **Leaving in danger is fatal:** because the past is paused, escaping to the present does not save him from the killer. If the killer was on him when he left, he is killed the instant he returns to the past.
 - **Saving:** the game uses checkpoints. Travelling through the mirror does not save. For now there is only one checkpoint, before the first trip.
 - **The present between trips:** the player checks what his changes in the past did, and finds clues for what to do next in the past.
@@ -125,7 +126,7 @@ These are not needed to finish the story, but they show that the past shapes the
 
 ## Open questions
 
-- [ ] The past pauses when he goes back to the present, but the intro shows that night carrying on after his future self left the body. Which trip ends there, and how does that fit the pause rule?
+- [x] The past pauses when he goes back to the present, but the intro shows that night carrying on after his future self left the body. Which trip ends there? (The short first trip, which does not pause the past.)
 - [ ] Where is the mirror in the present, where did it come from, and how is it tied to the cult?
 - [ ] What does the cult worship?
 - [ ] What is the box's password, and how is it shown in the open box (written inside the lid, a slip of paper)?

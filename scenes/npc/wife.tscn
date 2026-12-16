@@ -91,3 +91,6 @@ modulate = Color(0.86, 0.72, 0.64, 1)
 text = "Wife (placeholder)"
 font_size = 32
 outline_size = 8
+
+[node name="Face" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.46, 0)
