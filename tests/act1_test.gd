@@ -32,6 +32,12 @@ func aim(from: Vector3, at: Vector3) -> void:
 	player.place(from, atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
 	await frames(20)
 
+func press_mirror() -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_Q
+	key.pressed = true
+	player._unhandled_input(key)
+
 func _run() -> void:
 	var gs = root.get_node("GameState")
 	var objectives = root.get_node("Objectives")
@@ -143,9 +149,16 @@ func _run() -> void:
 	check(not main.get_node("CondoShell/nursery_door").is_locked(), "with the nursery key")
 
 	await aim(Vector3(9.6, 0, 0.9), mirror.global_position)
-	check(player._prompt == "Look into the mirror", "now he can look into the mirror")
-	player.set_flashlight(true)
+	check(player._prompt == "Take the mirror", "now he can take the mirror")
+	press_mirror()
+	await frames(5)
+	check(gs.timeline == gs.Timeline.PRESENT and not main._travelling, "the key does nothing before he has it")
 	mirror.interact(player)
+	check(not mirror.visible and player.get_camera().get_node("CarriedMirror").visible, "he carries it")
+	check(objectives.current == "Use the mirror  [Q]", "and is told how to use it")
+	player.set_flashlight(true)
+	player.place(Vector3(4.0, 0, 4.2), 1.0)
+	press_mirror()
 	await frames(120)
 	check(not player._flashlight.visible, "his flashlight does not come along")
 	check(gs.timeline == gs.Timeline.PAST and main.get_node_or_null("Act2") != null, "it takes him to the past")

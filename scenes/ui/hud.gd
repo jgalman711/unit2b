@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## HUD: objective list (upper left), centre dot and interact prompt, a short
-## message line for interactions, dialogue subtitles at the bottom, and letters.
+## message line for interactions, dialogue subtitles at the bottom, what he can say, and letters.
 
 const MESSAGE_TIME := 3.0
 const FADE_TIME := 2.5
@@ -50,11 +50,13 @@ func _ready() -> void:
 
 	_build_subtitle(root)
 	root.add_child(LetterView.new())
+	root.add_child(ChoiceView.new())
 
 	Events.objective_changed.connect(_on_objective_changed)
 	Events.interact_prompt_changed.connect(_on_prompt_changed)
 	Events.message_shown.connect(_on_message)
 	Events.subtitle_changed.connect(_on_subtitle_changed)
+	Events.choices_shown.connect(func(_choices: Array[DialogueChoice]) -> void: _dot.visible = false)
 	_on_objective_changed()
 
 

@@ -15,6 +15,7 @@ body_lines = ExtResource("3_body")
 body_objective = "Find out what happened"
 letter = ExtResource("4_letter")
 mirror_objective = "Find the mirror in the bedroom"
+use_objective = "Use the mirror  [Q]"
 notice_distance = 3.0
 notice_angle = 32.0
 touch_distance = 1.2

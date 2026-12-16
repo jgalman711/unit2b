@@ -2,9 +2,8 @@ class_name Act1
 extends Node
 ## Act 1, the present: he comes home to a dark unit, calls out, and finds his
 ## wife dead in the living room (flag "body_found"). The letter in her hand
-## tells him about the mirror ("letter_read"); looking into it ends the act.
-
-signal finished
+## tells him about the mirror ("letter_read"); he takes it ("mirror_taken"), and
+## using it ends the act (main.gd).
 
 const FOUND_FLAG := "body_found"
 
@@ -19,7 +18,7 @@ func begin(player: Player, face: Node3D) -> void:
 	_player = player
 	_face = face
 	Events.letter_closed.connect(_on_letter_closed)
-	Events.mirror_used.connect(_on_mirror_used)
+	Events.flag_changed.connect(_on_flag_changed)
 	Events.dialogue_finished.connect(_on_dialogue_finished)
 	Objectives.set_objective(data.home_objective)
 	get_tree().create_timer(data.home_delay, false).timeout.connect(_call_out)
@@ -54,6 +53,6 @@ func _on_letter_closed(id: String) -> void:
 		Objectives.set_objective(data.mirror_objective)
 
 
-func _on_mirror_used() -> void:
-	finished.emit()
-	queue_free()
+func _on_flag_changed(flag_name: String, value: Variant) -> void:
+	if flag_name == AncientMirror.TAKEN_FLAG and value == true:
+		Objectives.set_objective(data.use_objective)

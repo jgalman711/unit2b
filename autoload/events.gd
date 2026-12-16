@@ -3,6 +3,8 @@ extends Node
 
 signal timeline_changed(timeline: int)
 signal flag_changed(flag_name: String, value: Variant)
+## GameState.learn() taught him something new.
+signal learned(key: String)
 signal power_cut
 signal killer_entered(route: StringName)
 signal player_died
@@ -19,10 +21,13 @@ signal subtitle_changed(line: DialogueLine)
 ## A conversation holds the player still, looking at `face`, until it ends.
 signal conversation_started(face: Node3D)
 signal conversation_ended
+## The options of a talk, to pick from with Dialogue.choose(); hidden once picked.
+signal choices_shown(choices: Array[DialogueChoice])
+signal choices_hidden
 ## A letter fills the screen and holds the player until he puts it down.
 signal letter_opened(letter: LetterText)
 signal letter_closed(id: String)
-## He looked into the mirror: it takes him to the other timeline.
+## He uses the mirror he carries: it takes him to the other timeline.
 signal mirror_used
 ## A dialogue sequence played to its end (not when it was cut off).
 signal dialogue_finished(id: String)

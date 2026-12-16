@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="DialogueTopics" format=3]
+
+[ext_resource type="Script" path="res://dialogue/dialogue_topics.gd" id="1_topics"]
+[ext_resource type="Script" path="res://dialogue/dialogue_choice.gd" id="2_choice"]
+[ext_resource type="Resource" path="res://dialogue/lines/wife_believe_me.tres" id="a_wife_believe_me"]
+[ext_resource type="Resource" path="res://dialogue/lines/wife_circle.tres" id="a_wife_circle"]
+[ext_resource type="Resource" path="res://dialogue/lines/wife_nursery_key.tres" id="a_wife_nursery_key"]
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("2_choice")
+text = "Someone is going to kill you. You have to believe me."
+answer = ExtResource("a_wife_believe_me")
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("2_choice")
+text = "What does that circle mean?"
+answer = ExtResource("a_wife_circle")
+needs = "still_dead_known"
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("2_choice")
+text = "Where is the key to the nursery?"
+answer = ExtResource("a_wife_nursery_key")
+needs = "still_dead_known"
+learns = "key_spot_known"
+
+[sub_resource type="Resource" id="choice_4"]
+script = ExtResource("2_choice")
+text = "Never mind."
+ends = true
+
+[resource]
+script = ExtResource("1_topics")
+choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3"), SubResource("choice_4")])

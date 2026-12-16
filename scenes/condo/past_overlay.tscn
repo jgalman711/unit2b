@@ -1,13 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="1_wife"]
-[ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="2_sequence"]
-[ext_resource type="Resource" path="res://dialogue/lines/wife_warned.tres" id="3_warned"]
-[ext_resource type="Resource" path="res://dialogue/lines/wife_guard_bedroom.tres" id="4_hurry"]
+[ext_resource type="Resource" path="res://dialogue/topics/wife_past.tres" id="2_topics"]
 
 [node name="PastOverlay" type="Node3D"]
 
 [node name="Wife" parent="." instance=ExtResource("1_wife")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.55, 0, 1.15)
-dialogues = Array[ExtResource("2_sequence")]([ExtResource("3_warned"), ExtResource("4_hurry")])
-repeat_last = true
+topics = ExtResource("2_topics")

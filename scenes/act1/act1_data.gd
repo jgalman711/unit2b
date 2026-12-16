@@ -16,6 +16,8 @@ extends Resource
 @export var letter: LetterText
 ## Once he has read the letter.
 @export var mirror_objective := ""
+## Once he has the mirror.
+@export var use_objective := ""
 ## He notices her from this far, if she is in view with nothing between.
 @export var notice_distance := 3.0
 ## How far off the middle of the screen she can be, in degrees.

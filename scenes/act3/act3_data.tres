@@ -2,13 +2,21 @@
 
 [ext_resource type="Script" path="res://scenes/act3/act3_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://dialogue/lines/act3_body.tres" id="2_body"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_nursery.tres" id="4_nursery"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_box.tres" id="5_box"]
 
 [resource]
 script = ExtResource("1_data")
 check_objective = "See if she's alive"
 body_lines = ExtResource("2_body")
-key_objective = "Get the nursery key from the nightstand"
-nursery_objective = "Open the nursery"
 notice_distance = 3.0
 notice_angle = 32.0
 touch_distance = 1.2
+ask_objective = "Go back and ask her about the nursery key  [Q]"
+key_objective = "Get the nursery key from the nightstand, in the present"
+nursery_objective = "Open the nursery"
+nursery_lines = ExtResource("4_nursery")
+search_objective = "Search the nursery"
+box_lines = ExtResource("5_box")
+return_objective = "Take the password back to that night  [Q]"
+next_step = "(Getting her out and opening the box come next.)"

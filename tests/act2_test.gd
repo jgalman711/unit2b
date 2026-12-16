@@ -1,6 +1,6 @@
 extends SceneTree
-## Act 2, starting straight in it: he warns his wife in the past, goes back
-## through the mirror and finds her still dead (Act 3).
+## Act 2, starting straight in it: he warns his wife in the past and uses the
+## mirror to go back.
 ## Also checks game_config.cfg and how changes carry between the timelines.
 ## Run from the repo root: godot --headless -s tests/act2_test.gd
 
@@ -58,56 +58,48 @@ func _run() -> void:
 	check(main._configured_act() == config.get_value("start", "act"), "and the game reads it")
 	var player: CharacterBody3D = main.get_node("Player")
 	var shell = main.get_node("CondoShell")
-	var mirror = shell.get_node("Ancient mirror")
 	await frames(20)
 
 	check(gs.timeline == gs.Timeline.PAST, "he starts in the past")
 	check(get_nodes_in_group("house_lights").all(func(l): return l.visible), "the power is on")
-	check(main.get_node_or_null("PresentOverlay") == null, "her body is gone")
+	check(not main.get_node("PresentOverlay").visible, "her body is gone")
 	var wife = main.get_node("PastOverlay/Wife")
 	check(player.global_position.distance_to(wife.global_position) < 1.0, "he is in the kitchen with his wife")
 	check(not player.can_act(), "and cannot walk off")
 	await frames(60)
 	check(dialogue.in_conversation() and dialogue._sequence.id == "wife_warned", "he warns her at once")
-	check(not gs.knows("key_spot_known"), "he does not know where the key is yet")
+	var said := []
+	root.get_node("Events").subtitle_changed.connect(func(l): if l != null: said.append(l.text))
 	await click_through(dialogue)
-	check(gs.knows("key_spot_known"), "she told him where the nursery key is")
-	check(player.can_act() and objectives.current == "Find the mirror and go back to the present", "then he has to go back")
+	check(not said.any(func(t): return "key" in t or "nursery" in t), "nothing is said about the key")
+	check(player.can_act() and objectives.current == "Use the mirror to go back  [Q]", "then he can go back")
 	await frames(40)
 
-	# The key is out of reach while she is home.
-	var drawer = shell.get_node("Nightstand/FalseDrawer")
-	drawer.interact(player)
-	check(not drawer.is_open() and dialogue._sequence.id == "wife_guard_bedroom", "she stops him at the false drawer")
-	dialogue.stop()
+	# Asking again straight away: the nursery is not on his mind yet.
+	wife.interact(player)
+	check(dialogue.is_choosing() and not player.can_act(), "talking to her again gives him options")
+	check(dialogue._choices.size() == 2, "but not yet the circle or the key")
+	dialogue.choose(1)
+	check(not dialogue.is_playing() and player.can_act(), "never mind")
 
-	# Walking to the mirror.
-	check(await walk([[5.9, 2.0], [5.9, 3.6], [7.2, 4.2], [7.2, 5.65], [9.2, 5.4]]), "he can walk to the bedroom")
-	shell.get_node("master_door").interact(player)
-	await frames(40)
-	check(await walk([[9.2, 4.3], [10.95, 4.3], [10.95, 2.03], [9.8, 2.02], [9.6, 0.9]]), "and to the mirror")
-	player.rotation.y = PI / 2
-	player.get_node("Head").rotation.x = deg_to_rad(-20)
-	await frames(10)
-	check(player._prompt == "Look into the mirror", "he can look into it")
-	mirror.interact(player)
-	await frames(120)
-
-	# Back in the present: nothing has changed.
-	check(gs.timeline == gs.Timeline.PRESENT and main.get_node_or_null("Act2") == null, "he is back in the present")
+	# Using the mirror from where he stands.
+	check(await walk([[5.9, 2.0], [5.9, 3.6]]), "he walks off")
+	root.get_node("Events").mirror_used.emit()
+	await frames(150)
+	check(gs.timeline == gs.Timeline.PRESENT and main._act == 3, "he is back in the present")
 	check(get_nodes_in_group("house_lights").all(func(l): return not l.visible), "the power is out again")
-	check(player.global_position.distance_to(Vector3(9.6, 0, 0.9)) < 0.1 and player.can_act(), "at the mirror")
 	check(objectives.current == "See if she's alive", "he hopes it has saved her")
-	check(main.get_node("PresentOverlay/WifeBody").is_visible_in_tree(), "she is still dead")
-	player.place(Vector3(3.5, 0, 6.0), atan2(-1.41, -1.15))
-	await frames(10)
-	check(dialogue.in_conversation() and dialogue._sequence.id == "act3_body", "he sees it")
-	await click_through(dialogue)
-	check(objectives.current == "Get the nursery key from the nightstand", "then he goes for the key")
-	drawer.interact(player)
-	check(drawer.is_open(), "now the false drawer opens")
-	drawer.get_node("KeyBox").interact(player)
-	check(not shell.get_node("nursery_door").is_locked() and objectives.current == "Open the nursery", "with the nursery key")
+	check(main.get_node("PresentOverlay/WifeBody").is_visible_in_tree() and not wife.is_visible_in_tree(), "she is still dead")
+
+	# And back again: where he was, his wife still there.
+	var here := player.global_position
+	root.get_node("Events").mirror_used.emit()
+	await frames(150)
+	check(gs.timeline == gs.Timeline.PAST and player.global_position.distance_to(Vector3(5.9, 0, 3.6)) < 0.3, "the past goes on where he left it")
+	check(wife.is_visible_in_tree() and main._act == 3, "without the warning again")
+	root.get_node("Events").mirror_used.emit()
+	await frames(150)
+	check(player.global_position.distance_to(here) < 0.05, "and so does the present")
 	gs.set_timeline(gs.Timeline.PAST)
 
 	# Past changes show in the present, not the other way round.

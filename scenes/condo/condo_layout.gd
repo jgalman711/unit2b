@@ -100,7 +100,7 @@ const FURNITURE := [
 	# Nursery
 	{"name": "Crib", "rect": [0.3, 0.3, 0.9, 0.6], "h": 1.0, "kind": "structure"},
 	{"name": "Box", "rect": [0.15, 2.95, 0.5, 0.35], "h": 0.4, "kind": "interact",
-		"msg": "The box. Locked in the past, open and empty in the present. (Puzzle: M6)"},
+		"scene": "res://props/cult_box.tscn"},
 	{"name": "Nursery wardrobe", "rect": [2.85, 0.2, 0.5, 1.8], "h": 2.0, "kind": "hide",
 		"msg": "Hiding spot: nursery wardrobe. (Hiding: M5)"},
 	# Bathroom

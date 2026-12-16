@@ -38,30 +38,25 @@ text = "...What circle?"
 [sub_resource type="Resource" id="line_7"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "Why did you look at the nursery? Where's the key?"
+text = "You know something about it."
 
 [sub_resource type="Resource" id="line_8"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_wife")
-text = "Okay, calm down. It's in the nightstand, in a little box. The bottom is a false drawer."
+text = "I don't. You're scaring me."
 
 [sub_resource type="Resource" id="line_9"]
-script = ExtResource("2_line")
-speaker = ExtResource("sp_wife")
-text = "We'll go in there together when you get back. Okay?"
-
-[sub_resource type="Resource" id="line_10"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
 text = "Just lock the door. Please. Don't let anyone in."
 
-[sub_resource type="Resource" id="line_11"]
+[sub_resource type="Resource" id="line_10"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_wife")
-text = "You're being so weird right now."
+text = "Okay, okay. You're being so weird right now."
 
 [resource]
 script = ExtResource("1_sequence")
 id = "wife_warned"
 is_draft = true
-lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7"), SubResource("line_8"), SubResource("line_9"), SubResource("line_10"), SubResource("line_11")])
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7"), SubResource("line_8"), SubResource("line_9"), SubResource("line_10")])

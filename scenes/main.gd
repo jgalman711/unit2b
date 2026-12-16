@@ -1,7 +1,11 @@
 extends Node3D
 ## Game entry point. Plays the acts in order: 0 the intro on the night he
-## leaves, 1 he comes home in the present, 2 the first trip to the past, 3 back
-## in the present. Which one to start with is set in res://game_config.cfg.
+## leaves, 1 he comes home in the present, 2 the first trip to the past, 3 from
+## his return on. Which one to start with is set in res://game_config.cfg.
+##
+## Also does the travelling: the mirror swaps the timelines whenever he uses it,
+## and he arrives where he last was on the other side. Both overlays stay
+## loaded; the one he is not in is hidden and paused.
 
 const CONFIG_PATH := "res://game_config.cfg"
 const LAST_ACT := 3
@@ -20,14 +24,20 @@ const PowerOffEnvironment := preload("res://scenes/condo/env_power_off.tres")
 ## Off = the unit without its story, for walking round and for tests.
 @export var play_story := true
 ## Each half of the black between the timelines, in seconds.
-@export var travel_fade_time := 1.2
+@export var travel_fade_time := 0.8
 ## Moonlight with the power out; fainter beside the lamps.
 @export var moon_energy_dark := 1.8
 @export var moon_energy_lit := 0.4
 
 var _intro: Intro = null
-## What is only in the current timeline.
-var _overlay: Node3D = null
+## The act being played, and its node.
+var _act := 0
+var _act_node: Node = null
+var _travelling := false
+## Whether his flashlight was on when he left each timeline.
+var _flashlights := {}
+## What is only in one of the timelines.
+var _overlays := {}
 
 @onready var _player: Player = $Player
 @onready var _world: WorldEnvironment = $WorldEnvironment
@@ -42,18 +52,25 @@ var _overlay: Node3D = null
 
 func _ready() -> void:
 	_show_previews(false)
+	Events.mirror_used.connect(_travel)
+	for timeline: int in [GameState.Timeline.PAST, GameState.Timeline.PRESENT]:
+		var scene := PastOverlay if timeline == GameState.Timeline.PAST else PresentOverlay
+		_overlays[timeline] = scene.instantiate()
+		add_child(_overlays[timeline])
+		_set_active(_overlays[timeline], false)
 	match start_act if start_act >= 0 else _configured_act():
 		0:
 			_start_intro()
 		1:
-			_start_act1()
+			_start_home()
 		2:
 			_set_act1_done()
-			_start_act2()
+			_enter(GameState.Timeline.PAST, _past_start)
+			_start_act(2)
 		_:
 			_set_act1_done()
-			_set_act2_done()
-			_start_act3()
+			_enter(GameState.Timeline.PRESENT, _mirror_start)
+			_start_act(3)
 
 
 static func _configured_act() -> int:
@@ -70,35 +87,37 @@ func _start_intro() -> void:
 	_set_power(true)
 	_intro = IntroScene.instantiate()
 	add_child(_intro)
-	_intro.finished.connect(_start_act1)
+	_intro.finished.connect(_start_home)
 	_intro.play(_player)
 
 
-func _start_act1() -> void:
+func _start_home() -> void:
 	_intro = null
-	_enter(GameState.Timeline.PRESENT, PresentOverlay, _present_start)
-	if play_story:
-		var act1: Act1 = Act1Scene.instantiate()
-		add_child(act1)
-		act1.finished.connect(_travel.bind(_start_act2))
-		act1.begin(_player, _overlay.get_node("WifeBody/Face"))
+	_enter(GameState.Timeline.PRESENT, _present_start)
+	_start_act(1)
 
 
-func _start_act2() -> void:
-	_enter(GameState.Timeline.PAST, PastOverlay, _past_start)
-	if play_story:
-		var act2: Act2 = Act2Scene.instantiate()
-		add_child(act2)
-		act2.finished.connect(_travel.bind(_start_act3))
-		act2.begin(_player, _overlay.get_node("Wife"))
-
-
-func _start_act3() -> void:
-	_enter(GameState.Timeline.PRESENT, PresentOverlay, _mirror_start)
-	if play_story:
-		var act3: Act3 = Act3Scene.instantiate()
-		add_child(act3)
-		act3.begin(_player, _overlay.get_node("WifeBody/Face"))
+func _start_act(act: int) -> void:
+	_act = act
+	if _act_node != null:
+		_act_node.queue_free()
+		_act_node = null
+	if not play_story:
+		return
+	var body_face: Node3D = _overlays[GameState.Timeline.PRESENT].get_node("WifeBody/Face")
+	match act:
+		1:
+			_act_node = Act1Scene.instantiate()
+			add_child(_act_node)
+			(_act_node as Act1).begin(_player, body_face)
+		2:
+			_act_node = Act2Scene.instantiate()
+			add_child(_act_node)
+			(_act_node as Act2).begin(_player, _overlays[GameState.Timeline.PAST].get_node("Wife"))
+		3:
+			_act_node = Act3Scene.instantiate()
+			add_child(_act_node)
+			(_act_node as Act3).begin(_player, body_face)
 
 
 ## What Act 1 leaves behind, for starting after it.
@@ -106,34 +125,53 @@ func _set_act1_done() -> void:
 	GameState.set_timeline(GameState.Timeline.PRESENT)
 	GameState.set_flag(Act1.FOUND_FLAG, true)
 	GameState.set_flag(AncientMirror.LETTER_FLAG, true)
+	GameState.set_flag_in_both(AncientMirror.TAKEN_FLAG, true)
 
 
-func _set_act2_done() -> void:
-	GameState.learn(Act2.KEY_SPOT)
-
-
-## Through the mirror: fades to black, sets up the other side, and back.
-func _travel(arrive: Callable) -> void:
+## The mirror: fades to black, swaps the timelines, and back.
+func _travel() -> void:
+	if _travelling:
+		return
+	_travelling = true
 	_player.controls_enabled = false
 	Dialogue.stop()
+	_player.raise_mirror(true, travel_fade_time)
 	var out := create_tween()
-	out.tween_property(_black, "color:a", 1.0, travel_fade_time)
+	out.tween_property(_black, "color:a", 1.0, travel_fade_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	await out.finished
-	arrive.call()
+	GameState.store_player_position(GameState.timeline, _player.global_position, _player.rotation.y)
+	_flashlights[GameState.timeline] = _player.is_flashlight_on()
+	if GameState.timeline == GameState.Timeline.PRESENT:
+		_enter(GameState.Timeline.PAST, _past_start)
+	else:
+		_enter(GameState.Timeline.PRESENT, _mirror_start)
+	# Acts 1 and 2 end when he uses the mirror.
+	if _act < LAST_ACT:
+		_start_act(_act + 1)
+	_player.raise_mirror(false, travel_fade_time)
 	create_tween().tween_property(_black, "color:a", 0.0, travel_fade_time)
+	_travelling = false
 
 
-## Switches the unit to a timeline and stands the player at `start`.
-func _enter(timeline: GameState.Timeline, overlay: PackedScene, start: Marker3D) -> void:
-	if _overlay != null:
-		_overlay.queue_free()
+## Switches the unit to a timeline. He stands where he last was in it, or at
+## `first` if he has not been there yet.
+func _enter(timeline: GameState.Timeline, first: Marker3D) -> void:
 	GameState.set_timeline(timeline)
+	for t: int in _overlays:
+		_set_active(_overlays[t], t == timeline)
 	_set_power(timeline == GameState.Timeline.PAST)
-	_overlay = overlay.instantiate()
-	add_child(_overlay)
-	_player.place(start.global_position, start.global_rotation.y)
-	_player.set_flashlight(false)  # only his mind travels
+	var last := GameState.get_player_position(timeline)
+	if last.is_empty():
+		last = [first.global_position, first.global_rotation.y]
+	_player.place(last[0], last[1])
+	_player.set_flashlight(_flashlights.get(timeline, false))
 	_player.controls_enabled = true
+
+
+## Hidden and paused when not active; disabled bodies also leave the physics world.
+func _set_active(node: Node3D, active: bool) -> void:
+	node.visible = active
+	node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 
 
 ## The unit's own lights; the building's corridor stays on.
@@ -145,9 +183,7 @@ func _set_power(on: bool) -> void:
 
 
 func _show_previews(on: bool) -> void:
-	_previews.visible = on
-	# Disabled bodies also leave the physics world.
-	_previews.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	_set_active(_previews, on)
 
 
 func _unhandled_input(event: InputEvent) -> void:

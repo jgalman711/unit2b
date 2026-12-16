@@ -2,8 +2,11 @@ class_name Player
 extends CharacterBody3D
 ## First-person player: walk, sprint, crouch, mouse look, flashlight, and a
 ## raycast that finds interactables (any node with interact() and get_prompt()).
+## Once he has the mirror he carries it, and a key uses it anywhere.
 
 const WORLD_LAYER := 1
+## Where he holds the mirror while it takes him, from the camera.
+const MIRROR_RAISED := Vector3(0.0, -0.02, -0.42)
 
 @export var walk_speed := 2.4
 @export var sprint_speed := 4.4
@@ -43,6 +46,8 @@ var _normal_fov := 75.0
 @onready var _camera: Camera3D = $Head/Camera3D
 @onready var _ray: RayCast3D = $Head/Camera3D/InteractRay
 @onready var _flashlight: SpotLight3D = $Head/Camera3D/Flashlight
+@onready var _mirror: Node3D = $Head/Camera3D/CarriedMirror
+@onready var _mirror_rest: Vector3 = _mirror.position
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 
 
@@ -55,6 +60,8 @@ func _ready() -> void:
 	Events.conversation_ended.connect(_on_conversation_ended)
 	Events.letter_opened.connect(func(_letter: LetterText) -> void: _reading = true)
 	Events.letter_closed.connect(_on_letter_closed)
+	Events.flag_changed.connect(func(_flag_name: String, _value: Variant) -> void: _update_mirror())
+	_update_mirror()
 	_capture_mouse(true)
 
 
@@ -85,6 +92,16 @@ func set_flashlight(on: bool) -> void:
 	_flashlight.visible = on
 
 
+func is_flashlight_on() -> bool:
+	return _flashlight.visible
+
+
+## Holds the mirror up in front of him, or lowers it again.
+func raise_mirror(up: bool, seconds: float) -> void:
+	create_tween().tween_property(_mirror, "position", MIRROR_RAISED if up else _mirror_rest, seconds) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 ## Puts him somewhere at once, standing still. Angles in radians.
 func place(at: Vector3, yaw: float, pitch := 0.0) -> void:
 	global_position = at
@@ -110,6 +127,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action_pressed("interact") and _focused != null and _interact_pause <= 0.0:
 		_focused.interact(self)
+	elif event.is_action_pressed("use_mirror") and _has_mirror():
+		Events.mirror_used.emit()
 	elif event.is_action_pressed("flashlight"):
 		_flashlight.visible = not _flashlight.visible
 
@@ -137,6 +156,16 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	_update_focus()
+
+
+## In the intro he has it too, but that one is the intro's own.
+func _has_mirror() -> bool:
+	return GameState.get_flag(AncientMirror.TAKEN_FLAG, false) \
+			and not GameState.get_flag(LabelledProp.SILENT_FLAG, false)
+
+
+func _update_mirror() -> void:
+	_mirror.visible = _has_mirror()
 
 
 func _update_crouch(delta: float) -> void:

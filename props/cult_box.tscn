@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/cult_box.gd" id="1_box"]
+[ext_resource type="Resource" path="res://props/puzzle_data.tres" id="2_puzzles"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_box.tres" id="3_look"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_box"]
+albedo_color = Color(0.22, 0.42, 0.95, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_lid"]
+material = SubResource("Mat_box")
+size = Vector3(0.5, 0.04, 0.35)
+
+[sub_resource type="BoxShape3D" id="Shape_box"]
+size = Vector3(0.5, 0.34, 0.35)
+
+[sub_resource type="BoxMesh" id="Mesh_Bottom"]
+material = SubResource("Mat_box")
+size = Vector3(0.5, 0.02, 0.35)
+
+[sub_resource type="BoxMesh" id="Mesh_Back"]
+material = SubResource("Mat_box")
+size = Vector3(0.02, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="Mesh_Front"]
+material = SubResource("Mat_box")
+size = Vector3(0.02, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="Mesh_SideN"]
+material = SubResource("Mat_box")
+size = Vector3(0.46, 0.3, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_SideS"]
+material = SubResource("Mat_box")
+size = Vector3(0.46, 0.3, 0.02)
+
+[node name="Box" type="StaticBody3D"]
+editor_description = "0.5 x 0.35 m, its front towards +x, the lid hinged at the back."
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_box")
+puzzles = ExtResource("2_puzzles")
+look_lines = ExtResource("3_look")
+locked_message = "It's locked. It needs four numbers."
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("Mesh_Bottom")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.15, 0)
+mesh = SubResource("Mesh_Back")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.15, 0)
+mesh = SubResource("Mesh_Front")
+
+[node name="SideN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -0.165)
+mesh = SubResource("Mesh_SideN")
+
+[node name="SideS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.165)
+mesh = SubResource("Mesh_SideS")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+shape = SubResource("Shape_box")
+
+[node name="Closed" type="Node3D" parent="."]
+
+[node name="Lid" type="MeshInstance3D" parent="Closed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+mesh = SubResource("Mesh_lid")
+
+[node name="Open" type="Node3D" parent="."]
+
+[node name="Lid" type="MeshInstance3D" parent="Open"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.23, 0.55, 0)
+mesh = SubResource("Mesh_lid")
+
+[node name="Password" type="Label3D" parent="Open"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.205, 0.56, 0)
+pixel_size = 0.0014
+shaded = true
+modulate = Color(0.95, 0.93, 0.85, 1)
+text = "0000"
+font_size = 96
+outline_size = 0
+
+[node name="Face" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.5, 0)
+
+[node name="Label" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(0.45, 0.59, 0.97, 1)
+text = "Box"
+outline_size = 8

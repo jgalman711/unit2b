@@ -1,10 +1,13 @@
 class_name Wife
 extends CharacterBody3D
-## Placeholder for the wife: a standing figure. Talking to her has her
-## conversations in turn. Her routine, and what triggers each line, come in M4.
+## Placeholder for the wife: a standing figure. Talking to her gives him options
+## to pick from (`topics`) or, without those, has her conversations in turn. Her
+## routine comes in M4.
 
 const TURN_TIME := 0.5
 
+## What he can ask her. Used instead of `dialogues`.
+@export var topics: DialogueTopics
 ## Played one per interaction, in order.
 @export var dialogues: Array[DialogueSequence] = []
 ## After the last one: true repeats it, false starts again from the first.
@@ -21,7 +24,13 @@ func get_prompt() -> String:
 
 
 func interact(player: Node) -> void:
-	if Dialogue.in_conversation() or dialogues.is_empty():
+	if Dialogue.in_conversation():
+		return
+	if topics != null:
+		_turn_to(player as Node3D)
+		Dialogue.talk(topics, _face)
+		return
+	if dialogues.is_empty():
 		return
 	_turn_to(player as Node3D)
 	Dialogue.converse(dialogues[_next], _face)
@@ -29,6 +38,12 @@ func interact(player: Node) -> void:
 		_next += 1
 	elif not repeat_last:
 		_next = 0
+
+
+## Has one particular conversation with her, for a story beat.
+func converse(sequence: DialogueSequence, player: Node3D) -> void:
+	_turn_to(player)
+	Dialogue.converse(sequence, _face)
 
 
 func _turn_to(target: Node3D) -> void:

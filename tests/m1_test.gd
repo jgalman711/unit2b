@@ -84,7 +84,7 @@ func _run() -> void:
 	var prompt := [""]
 	root.get_node("Events").interact_prompt_changed.connect(func(t): prompt[0] = t)
 	await frames(10)
-	check(prompt[0] == "Look into the mirror", "looking at the mirror shows its prompt (got '%s')" % prompt[0])
+	check(prompt[0] == "Take the mirror", "looking at the mirror shows its prompt (got '%s')" % prompt[0])
 
 	# Crouch under nothing, stand back up.
 	Input.action_press("crouch")

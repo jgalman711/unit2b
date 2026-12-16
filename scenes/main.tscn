@@ -37,7 +37,7 @@ editor_description = "The first trip: in the kitchen, facing his wife."
 
 [node name="MirrorStart" type="Marker3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 0, 0.9)
-editor_description = "Back in the present: at the mirror on the bedroom dresser."
+editor_description = "Where he is in the present when the game starts in a later act: at the dresser."
 
 [node name="Travel" type="CanvasLayer" parent="."]
 layer = 5
