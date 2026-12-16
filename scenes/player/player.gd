@@ -1,0 +1,115 @@
+class_name Player
+extends CharacterBody3D
+## First-person player: walk, sprint, crouch, mouse look, flashlight, and a
+## raycast that finds interactables (any node with interact() and get_prompt()).
+
+@export var walk_speed := 2.4
+@export var sprint_speed := 4.4
+@export var crouch_speed := 1.3
+## How fast speed changes, in m/s per second.
+@export var acceleration := 20.0
+@export var mouse_sensitivity := 0.0022
+@export var stand_height := 1.75
+@export var crouch_height := 1.05
+@export var stand_eye := 1.6
+@export var crouch_eye := 0.9
+
+var crouching := false
+var sprinting := false
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _focused: Node = null
+var _prompt := ""
+
+@onready var _head: Node3D = $Head
+@onready var _ray: RayCast3D = $Head/Camera3D/InteractRay
+@onready var _flashlight: SpotLight3D = $Head/Camera3D/Flashlight
+@onready var _collision: CollisionShape3D = $CollisionShape3D
+
+
+func _ready() -> void:
+	_ray.add_exception(self)
+	_set_capsule_height(stand_height)
+	_head.position.y = stand_eye
+	_capture_mouse(true)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotate_y(-event.relative.x * mouse_sensitivity)
+		_head.rotation.x = clampf(_head.rotation.x - event.relative.y * mouse_sensitivity,
+				deg_to_rad(-85.0), deg_to_rad(85.0))
+	elif event.is_action_pressed("pause"):
+		_capture_mouse(false)
+	elif event is InputEventMouseButton and event.pressed \
+			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		_capture_mouse(true)
+	elif event.is_action_pressed("interact") and _focused != null:
+		_focused.interact(self)
+	elif event.is_action_pressed("flashlight"):
+		_flashlight.visible = not _flashlight.visible
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	_update_crouch(delta)
+
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
+	sprinting = Input.is_action_pressed("sprint") and not crouching and input.y < 0.0
+	var speed := crouch_speed if crouching else (sprint_speed if sprinting else walk_speed)
+	velocity.x = move_toward(velocity.x, direction.x * speed, acceleration * delta)
+	velocity.z = move_toward(velocity.z, direction.z * speed, acceleration * delta)
+	move_and_slide()
+
+	_update_focus()
+
+
+func _update_crouch(delta: float) -> void:
+	if Input.is_action_pressed("crouch"):
+		crouching = true
+	elif crouching and _can_stand():
+		crouching = false
+	var shape := _collision.shape as CapsuleShape3D
+	var target_height := crouch_height if crouching else stand_height
+	if not is_equal_approx(shape.height, target_height):
+		_set_capsule_height(move_toward(shape.height, target_height, delta * 4.0))
+	var target_eye := crouch_eye if crouching else stand_eye
+	_head.position.y = lerpf(_head.position.y, target_eye, 1.0 - exp(-12.0 * delta))
+
+
+func _can_stand() -> bool:
+	var shape := _collision.shape as CapsuleShape3D
+	var rise := stand_height - shape.height + 0.05
+	return not test_move(global_transform, Vector3.UP * rise)
+
+
+func _set_capsule_height(h: float) -> void:
+	var shape := _collision.shape as CapsuleShape3D
+	shape.height = h
+	_collision.position.y = h / 2.0
+
+
+func _update_focus() -> void:
+	_focused = _find_interactable(_ray.get_collider() if _ray.is_colliding() else null)
+	var prompt: String = _focused.get_prompt() if _focused != null else ""
+	if prompt != _prompt:
+		_prompt = prompt
+		Events.interact_prompt_changed.emit(prompt)
+
+
+## The collider, or one of its parents, that can be interacted with.
+static func _find_interactable(node: Object) -> Node:
+	var n := node as Node
+	for i in 3:
+		if n == null:
+			return null
+		if n.has_method("interact") and n.has_method("get_prompt"):
+			return n
+		n = n.get_parent()
+	return null
+
+
+func _capture_mouse(capture: bool) -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if capture else Input.MOUSE_MODE_VISIBLE

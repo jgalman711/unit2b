@@ -1,0 +1,72 @@
+class_name Door
+extends Node3D
+## Hinged door. This node sits on the hinge; its first child is the door slab,
+## an AnimatableBody3D with its origin on the hinge. The slab itself is
+## rotated, because an AnimatableBody3D only syncs its collision when its own
+## transform changes, not its parent's. Open state lives in GameState as
+## "<door_id>_open".
+
+const SWING_TIME := 0.45
+
+@export var door_id := ""
+@export var label := "Door"
+## Rotation around the hinge when fully open, in degrees.
+@export var open_angle_deg := 90.0
+## Locked while this GameState flag is false. Empty = never locked.
+@export var unlock_flag := ""
+## False for doors the player may not open yet (shows refuse_message).
+@export var can_open := true
+@export var refuse_message := ""
+
+var _slab: Node3D
+var _tween: Tween
+
+
+func _ready() -> void:
+	_slab = get_child(0)
+	_slab.rotation.y = _angle_for(is_open())
+	Events.flag_changed.connect(_on_flag_changed)
+
+
+func is_open() -> bool:
+	return GameState.get_flag(_open_flag(), false)
+
+
+func is_locked() -> bool:
+	return unlock_flag != "" and not GameState.get_flag(unlock_flag, false)
+
+
+func get_prompt() -> String:
+	if not can_open:
+		return label
+	if is_locked():
+		return "%s (locked)" % label
+	return ("Close " if is_open() else "Open ") + label.to_lower()
+
+
+func interact(_player: Node) -> void:
+	if not can_open:
+		Events.message_shown.emit(refuse_message)
+		return
+	if is_locked():
+		Events.message_shown.emit("It's locked.")
+		return
+	GameState.set_flag(_open_flag(), not is_open())
+
+
+func _open_flag() -> String:
+	return "%s_open" % door_id
+
+
+func _angle_for(open: bool) -> float:
+	return deg_to_rad(open_angle_deg) if open else 0.0
+
+
+func _on_flag_changed(flag_name: String, value: Variant) -> void:
+	if flag_name != _open_flag():
+		return
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_tween.tween_property(_slab, "rotation:y", _angle_for(bool(value)), SWING_TIME) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

@@ -1,0 +1,308 @@
+@tool
+extends Node3D
+## Builds the graybox condo from condo_layout.gd when the scene loads, in the
+## editor and in game. Generated nodes are not saved into the scene; change
+## the layout data, not the nodes.
+##
+## Colour code: grey = structure, blue = interactable, yellow = hiding spot,
+## red = killer entry.
+
+const Layout := preload("res://scenes/condo/condo_layout.gd")
+const DoorScript := preload("res://props/door.gd")
+const SliderScript := preload("res://props/slider_door.gd")
+const PropScript := preload("res://props/labelled_prop.gd")
+
+const LAYER_WORLD := 1
+const LAYER_INTERACT := 2
+
+const COLOURS := {
+	"wall": Color(0.72, 0.72, 0.70),
+	"ceiling": Color(0.6, 0.6, 0.6),
+	"floor_a": Color(0.36, 0.36, 0.38),
+	"floor_b": Color(0.30, 0.30, 0.32),
+	"balcony": Color(0.26, 0.27, 0.28),
+	"structure": Color(0.52, 0.52, 0.52),
+	"door": Color(0.42, 0.40, 0.38),
+	"interact": Color(0.22, 0.42, 0.95),
+	"hide": Color(0.95, 0.78, 0.12),
+	"entry": Color(0.88, 0.12, 0.12),
+	"ritual": Color(0.45, 0.04, 0.04),
+	"glass": Color(0.55, 0.75, 0.85, 0.25),
+	"railing": Color(0.35, 0.35, 0.36),
+}
+
+var _materials := {}
+
+
+func _ready() -> void:
+	_build_floors()
+	_build_walls()
+	_build_ceiling()
+	_build_balcony()
+	_build_openings()
+	_build_furniture()
+	_build_markers()
+	_build_lights()
+
+
+# --- Builders -----------------------------------------------------------------
+
+func _build_floors() -> void:
+	for i in Layout.ROOMS.size():
+		var r: Array = Layout.ROOMS[i]
+		var colour := "floor_a" if i % 2 == 0 else "floor_b"
+		_box("Floor " + r[0], _rect_centre(r[1], r[2], r[3], r[4], -0.1, 0.1),
+				Vector3(r[3], 0.1, r[4]), colour, LAYER_WORLD)
+	for l in Layout.ROOM_LABELS:
+		var label := _label(l[0], Vector3(l[1], 0.01, l[2]), 64, Color(1, 1, 1, 0.35))
+		label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		label.rotation.x = -PI / 2
+
+
+func _build_walls() -> void:
+	var t := Layout.WALL_THICKNESS
+	for w in Layout.WALLS:
+		var horizontal: bool = is_equal_approx(w[1], w[3])
+		var fixed: float = w[1] if horizontal else w[0]
+		var s0: float = (w[0] if horizontal else w[1]) - t / 2.0
+		var s1: float = (w[2] if horizontal else w[3]) + t / 2.0
+		var cuts: Array = []
+		for o in Layout.OPENINGS:
+			var o_horizontal: bool = is_equal_approx(o[2], o[4])
+			if o_horizontal != horizontal:
+				continue
+			if not is_equal_approx(o[2] if horizontal else o[1], fixed):
+				continue
+			var c0: float = minf(o[1], o[3]) if horizontal else minf(o[2], o[4])
+			var c1: float = maxf(o[1], o[3]) if horizontal else maxf(o[2], o[4])
+			if c0 < s0 or c1 > s1:
+				continue
+			cuts.append([c0, c1, Layout.opening_top(o[5])])
+		cuts.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		var cursor := s0
+		for c in cuts:
+			if c[0] > cursor:
+				_wall_piece(horizontal, fixed, cursor, c[0], 0.0, Layout.WALL_HEIGHT)
+			_wall_piece(horizontal, fixed, c[0], c[1], c[2], Layout.WALL_HEIGHT)
+			cursor = c[1]
+		if s1 > cursor:
+			_wall_piece(horizontal, fixed, cursor, s1, 0.0, Layout.WALL_HEIGHT)
+
+
+func _wall_piece(horizontal: bool, fixed: float, s0: float, s1: float, y0: float, y1: float) -> void:
+	var t := Layout.WALL_THICKNESS
+	var along := (s0 + s1) / 2.0
+	var cy := (y0 + y1) / 2.0
+	var centre := Vector3(along, cy, fixed) if horizontal else Vector3(fixed, cy, along)
+	var size := Vector3(s1 - s0, y1 - y0, t) if horizontal else Vector3(t, y1 - y0, s1 - s0)
+	_box("Wall", centre, size, "wall", LAYER_WORLD)
+
+
+func _build_ceiling() -> void:
+	var ceiling := _box("Ceiling", Vector3(6.0, Layout.WALL_HEIGHT + 0.05, 4.5),
+			Vector3(12.15, 0.1, 9.15), "ceiling", LAYER_WORLD)
+	# Hidden in the editor so the layout can be seen from above.
+	ceiling.visible = not Engine.is_editor_hint()
+
+
+func _build_balcony() -> void:
+	var b: Array = Layout.BALCONY
+	_box("Balcony floor", _rect_centre(b[0], b[1], b[2], b[3], -0.1, 0.1),
+			Vector3(b[2], 0.1, b[3]), "balcony", LAYER_WORLD)
+	var x1: float = b[0] + b[2]
+	var y0: float = b[1]
+	var y1: float = b[1] + b[3]
+	var h := Layout.RAILING_HEIGHT
+	_box("Railing", Vector3(x1, h / 2.0, (y0 + y1) / 2.0), Vector3(0.05, h, b[3]), "railing", LAYER_WORLD)
+	_box("Railing", Vector3(b[0] + b[2] / 2.0, h / 2.0, y0), Vector3(b[2], h, 0.05), "railing", LAYER_WORLD)
+	_box("Railing", Vector3(b[0] + b[2] / 2.0, h / 2.0, y1), Vector3(b[2], h, 0.05), "railing", LAYER_WORLD)
+
+
+func _build_openings() -> void:
+	for o in Layout.OPENINGS:
+		match o[5]:
+			"door", "front":
+				_build_door(o)
+			"slider":
+				_build_slider(o)
+
+
+func _build_door(o: Array) -> void:
+	var width: float = o[3] - o[1]
+	var height := Layout.opening_top(o[5]) - 0.05
+	var door := Node3D.new()
+	door.name = o[0]
+	door.position = Vector3(o[1], 0.0, o[2])
+	door.set_script(DoorScript)
+	door.set("door_id", o[0])
+	door.set("label", o[6])
+	door.set("unlock_flag", o[7])
+	if o[5] == "front":
+		door.set("can_open", false)
+		door.set("refuse_message", "Not now. (Front door lock: M5)")
+	var body := AnimatableBody3D.new()
+	body.collision_layer = LAYER_WORLD | LAYER_INTERACT
+	body.collision_mask = 0
+	door.add_child(body)
+	var size := Vector3(width - 0.02, height, 0.05)
+	_attach_box(body, Vector3(width / 2.0, height / 2.0, 0.0), size,
+			"entry" if o[5] == "front" else "door")
+	# Added last: the door script's _ready expects its children to exist.
+	add_child(door)
+
+
+func _build_slider(o: Array) -> void:
+	var span: float = o[4] - o[2]
+	var height := Layout.opening_top("slider") - 0.05
+	var half := span / 2.0
+	var slider := Node3D.new()
+	slider.name = o[0]
+	slider.position = Vector3(o[1], 0.0, o[2])
+	slider.set_script(SliderScript)
+	slider.set("door_id", o[0])
+	slider.set("label", o[6])
+	# The sliding panel covers the half that opens and slides over the other.
+	var open_far: bool = Layout.SLIDERS_OPEN_FAR.has(o[0])
+	var near_z := half / 2.0
+	var far_z := span - half / 2.0
+	slider.set("slide_distance", -(half - 0.1) if open_far else half - 0.1)
+	# Fixed panel on the outer side.
+	var fixed := StaticBody3D.new()
+	fixed.name = "Fixed"
+	fixed.collision_layer = LAYER_WORLD | LAYER_INTERACT
+	slider.add_child(fixed)
+	_attach_box(fixed, Vector3(0.03, height / 2.0, near_z if open_far else far_z),
+			Vector3(0.03, height, half + 0.05), "glass")
+	# Sliding panel on the inner side.
+	var panel := AnimatableBody3D.new()
+	panel.name = "Panel"
+	panel.collision_layer = LAYER_WORLD | LAYER_INTERACT
+	panel.collision_mask = 0
+	panel.position = Vector3(-0.03, 0.0, far_z if open_far else near_z)
+	slider.add_child(panel)
+	_attach_box(panel, Vector3(0.0, height / 2.0, 0.0), Vector3(0.03, height, half + 0.05), "glass")
+	# Added last: the slider script's _ready looks up its "Panel" child.
+	add_child(slider)
+
+
+func _build_furniture() -> void:
+	for f in Layout.FURNITURE:
+		var r: Array = f["rect"]
+		var base: float = f.get("base", 0.0)
+		var h: float = f["h"]
+		var kind: String = f["kind"]
+		var centre := _rect_centre(r[0], r[1], r[2], r[3], base, h)
+		var size := Vector3(r[2], h, r[3])
+		if kind == "structure":
+			_box(f["name"], centre, size, kind, LAYER_WORLD)
+			_label(f["name"], centre + Vector3(0, h / 2.0 + 0.15, 0), 24, Color(1, 1, 1, 0.6))
+		else:
+			_prop(f["name"], f.get("msg", ""), centre, size, kind, LAYER_WORLD | LAYER_INTERACT)
+			_label(f["name"], centre + Vector3(0, h / 2.0 + 0.2, 0), 32, COLOURS[kind].lightened(0.3))
+	var rc: Array = Layout.RITUAL_CIRCLE
+	var circle := MeshInstance3D.new()
+	circle.name = "Ritual circle"
+	var disc := CylinderMesh.new()
+	disc.top_radius = rc[2]
+	disc.bottom_radius = rc[2]
+	disc.height = 0.01
+	disc.material = _material("ritual")
+	circle.mesh = disc
+	circle.position = Vector3(rc[0], 0.006, rc[1])
+	add_child(circle)
+	_label("Ritual circle", Vector3(rc[0], 0.4, rc[1]), 24, COLOURS["entry"].lightened(0.3))
+
+
+func _build_markers() -> void:
+	for m in Layout.MARKERS:
+		var centre := Vector3(m[1], 0.025, m[2])
+		# Interact layer only, so markers never block movement.
+		_prop(m[0], m[4], centre, Vector3(0.5, 0.05, 0.5), m[3], LAYER_INTERACT)
+		_label(m[0], centre + Vector3(0, 0.5, 0), 28, COLOURS[m[3]].lightened(0.3))
+
+
+func _build_lights() -> void:
+	for l in Layout.LIGHTS:
+		var light := OmniLight3D.new()
+		light.name = "Ceiling light"
+		light.position = Vector3(l[0], Layout.WALL_HEIGHT - 0.25, l[1])
+		light.light_color = Color(1.0, 0.86, 0.68)
+		light.light_energy = 1.1
+		light.omni_range = 5.5
+		light.shadow_enabled = true
+		light.add_to_group("house_lights")
+		add_child(light)
+
+
+# --- Helpers ------------------------------------------------------------------
+
+## Centre of a plan rectangle (x, y, width, depth) lifted from base with height h.
+func _rect_centre(x: float, y: float, w: float, d: float, base: float, h: float) -> Vector3:
+	return Vector3(x + w / 2.0, base + h / 2.0, y + d / 2.0)
+
+
+func _box(node_name: String, centre: Vector3, size: Vector3, colour: String, layer: int) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = centre
+	body.collision_layer = layer
+	body.collision_mask = 0
+	add_child(body)
+	_attach_box(body, Vector3.ZERO, size, colour)
+	return body
+
+
+func _prop(label: String, message: String, centre: Vector3, size: Vector3, colour: String, layer: int) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = centre
+	body.collision_layer = layer
+	body.collision_mask = 0
+	body.set_script(PropScript)
+	body.set("label", label)
+	body.set("message", message)
+	add_child(body)
+	_attach_box(body, Vector3.ZERO, size, colour)
+	return body
+
+
+func _attach_box(parent: Node3D, offset: Vector3, size: Vector3, colour: String) -> void:
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = _material(colour)
+	mesh.mesh = box
+	mesh.position = offset
+	parent.add_child(mesh)
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = size
+	shape.shape = box_shape
+	shape.position = offset
+	parent.add_child(shape)
+
+
+func _label(text: String, pos: Vector3, font_size: int, colour: Color) -> Label3D:
+	var label := Label3D.new()
+	label.text = text
+	label.position = pos
+	label.font_size = font_size
+	label.pixel_size = 0.004
+	label.outline_size = 8
+	label.modulate = colour
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(label)
+	return label
+
+
+func _material(key: String) -> StandardMaterial3D:
+	if _materials.has(key):
+		return _materials[key]
+	var mat := StandardMaterial3D.new()
+	var colour: Color = COLOURS[key]
+	mat.albedo_color = colour
+	mat.roughness = 0.9
+	if colour.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_materials[key] = mat
+	return mat

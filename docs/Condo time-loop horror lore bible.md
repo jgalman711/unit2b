@@ -1,0 +1,135 @@
+# Condo time-loop horror: lore bible
+
+Dec 15, 2026 · @Claude Jermaine · updated Dec 16, 2026 with design decisions
+
+## Premise
+
+A man comes home at night from a 3-day business trip and finds his wife dead in the living room of their condo, with occult symbols near her body. While investigating, he finds an ancient occult mirror that sends his mind back into his own body on the night he left, and he tries to change what happens.
+
+The truth he uncovers: after their child died, his wife turned to a cult. She was trying to leave it, and in this cult leaving means death. The killer is the cult's executioner, and he hunts the husband too.
+
+- **Genre:** first-person supernatural horror with a time-loop mechanic. Working title: Unit 2B.
+- **Length:** about 30 minutes.
+- **Engine:** Godot.
+- **Core loop:** learn in the present, act in the past, see the result in the present.
+- **Structure:** linear. No countdown timers; each story beat triggers the next.
+- **Project note:** a short standalone game, separate from the larger game Tadhana.
+
+## Setting
+
+The whole game takes place in Unit 2B, a 2-bedroom condo unit in the Philippines, about 108 square meters, built with two chase loops and many hiding spots. Both timelines are at night.
+
+| Room | Role in the game |
+| --- | --- |
+| Master bedroom | Player's spawn point in the past, where the mirror is picked up. The nursery key is hidden here. The built-in wardrobe has a narrow hidden space behind its back panel, used for hiding. |
+| Nursery (second bedroom) | Their dead child's room. Baby things and ritual circles. Locked in both timelines. Holds the cult lore and the box. |
+| Bathroom | An ordinary room. Its door never locks. |
+| Living, dining and kitchen | Where the wife spends her evening and where her body is found in the present. Water dispenser, calendar and plant are here. |
+| Front door | Killer's first choice of entry. |
+| Balcony | Killer's entry if the front door is locked. A metal shelf stands here. |
+
+Two timelines share the same layout:
+
+- **Present:** night, 3 days later. The power is out, so the unit is lit only by flashlight, moonlight and city glow. The killer has taken the cult's bible and every other piece of evidence of the cult. The crime scene and small details change after each trip to the past.
+- **Past:** the night he left for the trip. Power is on at first. On the original night, the killer cut the power while the wife was still inside, then killed her; that is why the present has no power. Once the player gets her out of the unit, the killer cuts the power after she has left.
+
+Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](https://claude.ai/artifact/Y3iSfeRicSHuqNUCerD12K).
+
+## Characters
+
+- **The husband (player):** comes home from a 3-day business trip to find his wife dead. Only his mind travels, so in the past he is inside his own body. He never opened the nursery door after their child died; he has his own grief, and he knows nothing about the cult until he investigates. Name not set yet.
+- **The wife:** turned to the occult after their child died. She later tried to leave the cult, and leaving means death. She does not believe the husband if he warns her about the murder. In the end she shows a dark side: she is capable of killing. Name not set yet.
+- **The killer:** the cult's executioner, sent to kill her for trying to leave. He is hostile to the player as well: he can kill him, and he is the presence that haunts the player in the past. He sees in the dark. Identity not set yet.
+
+## Story
+
+1. **Present, the return.** The husband comes home at night. The power is out. His wife is dead in the living room with occult symbols near her body.
+2. **Investigation.** He finds the ancient mirror and begins to uncover her involvement in the cult. The nursery is locked; the key is on her body. Inside, the box is already open and empty: the killer has taken the cult's bible out of it, along with all other evidence of the cult. The box's password is still in the box. Beyond that and the symbols near her body, the present holds no trace of the cult.
+3. **First trip.** The mirror sends his mind back to the night he left. He spawns in the master bedroom and cannot leave it, by any exit, until he retrieves the mirror.
+4. **The kitchen line.** When he walks out to the kitchen, his wife laughs that he told her something weird and assures him that nothing bad will happen. He says he does not remember saying that. A short monologue: tonight feels strange, and there are blanks in his memory. The player learns later what she was reacting to.
+5. **Warning fails.** If he tells her about the murder, she does not believe him.
+6. **Getting her out.** He knocks over the water dispenser. She gets mad and goes down to the nearby convenience store to buy water. She leaves her phone behind. She never comes back to the unit during the game.
+7. **Power cut.** After she has left, the killer cuts the electricity, comes in and starts hunting the player. Everything from here on is done while he hunts.
+8. **The nursery.** With her gone, he can search the master bedroom for the nursery key. He opens the nursery and finds the baby things, ritual circles and the cult's lore.
+9. **The box and the phone.** He opens the locked box with the password he found in the present. Inside is the cult's bible, and its front cover carries the cult's occult sign: her phone's unlock pattern. He unlocks her phone and calls the police.
+10. **Hide and seek.** The player keeps surviving by hiding and running until the police siren is heard. The siren makes the killer run away. This is the win: he is not caught, but the wife and husband are saved.
+11. **Ending, the final present.** The wife appears in the present only now that she is saved. Because the killer was never caught, he comes again in the present. This time the wife kills him herself, revealing her dark side. The game ends on a wife capable of killing.
+
+## Time travel rules
+
+The ancient mirror is an occult item, and the only way to move between past and present. The same mirror exists in both timelines.
+
+- **Discovery:** he finds the mirror while investigating in the present. He does not know about it before then.
+- **Mind only:** only his mind travels. Nothing physical comes with him.
+- **Going to the past:** use the mirror in the present.
+- **First arrival in the past:** the player spawns in the master bedroom. Retrieving the mirror is an objective, and no exit of the room opens until he has it. He carries it from then on.
+- **Returning to the present:** use the mirror in the past. It works anywhere, even with the killer close by.
+- **Time pauses:** while he is in one timeline, the other is paused. The past is never reset: each trip back resumes at the exact moment and place he left, and everything he changed is still changed.
+- **Leaving in danger is fatal:** because the past is paused, escaping to the present does not save him from the killer. If the killer was on him when he left, he is killed the instant he returns to the past.
+- **Saving:** the game uses checkpoints. Travelling through the mirror does not save. For now there is only one checkpoint, before the first trip.
+- **The present between trips:** the player checks what his changes in the past did, and finds clues for what to do next in the past.
+- **Death:** if he dies in the past, he also dies in that present. The player restarts from the last checkpoint.
+
+## The nursery and the cult
+
+The second bedroom was meant for their child. After the child died, the wife turned to the occult, and the room now holds baby things and ritual circles. The husband never opened the door because of his own grief.
+
+- **Locked in both timelines.** The wife has the key.
+- **In the present:** the key is on her body.
+- **In the past:** the key is in the master bedroom. He cannot search for it while she is there; she calls out, "Hey, you better hurry up, you don't want to be late for your flight."
+- **The lore:** the nursery is where the player learns about the cult.
+- **The box:** in the past it is locked and holds the cult's bible. In the present it stands open and empty, with its password still in it.
+- **The cult's bible:** kept inside the box. Its front cover carries the cult's occult sign. It exists only in the past; in the present the killer has taken it, along with every other piece of cult evidence.
+- **The occult sign:** a spiral. It is also her phone's unlock pattern: on a 3×3 grid numbered 1 to 9 from the top left, it is drawn in one line as 1, 2, 3, 6, 9, 8, 7, 4, 5.
+- **The symbols near her body** are different from the occult sign. They are the first sign that her death is tied to the cult.
+
+## Puzzles
+
+| Order | Puzzle | Where the answer is | What it unlocks |
+| --- | --- | --- | --- |
+| 1 | The box | Its password is only in the present, inside the box, which stands open and empty there | In the past the box is locked; inside is the cult's bible, whose front cover shows the phone's unlock pattern |
+| 2 | Her phone | Lock pattern is the occult sign (spiral, 1-2-3-6-9-8-7-4-5) on the bible's cover. She leaves the phone behind when she goes out, but it cannot be unlocked until the box is open | Calling the police |
+| 3 | Hide and seek | Survive until the police siren | Killer flees; wife and husband are saved (the win) |
+
+## How the wife survives
+
+- **Getting her out:** knocking over the water dispenser sends her to the convenience store. She does not come back to the unit. This alone is not enough.
+- **Stopping the killer:** the player calls the police on her phone. The siren scares the killer off before he can finish.
+- **Telling her fails:** a direct warning does not work.
+- **She is seen alive only in the final present,** after the killer has fled.
+
+## The killer's entry
+
+Once the wife has left, the killer cuts the power and then comes in. His route depends on what the player left locked, and each entry has its own sound cue.
+
+| Condition | Entry | Sound cue (draft) |
+| --- | --- | --- |
+| Front door unlocked | Front door | Latch click and the door creaking open in the foyer |
+| Front door locked, balcony unlocked | Balcony | Sliding door rattling on its track |
+| Both locked | Lockpick at the front door | Metal scraping in the lock, then the click |
+
+Locking both only delays him, which buys time during hide and seek.
+
+He sees in the dark, so darkness does not hide the player. A hiding spot keeps the player safe unless the killer sees his flashlight on.
+
+## Small past changes
+
+These are not needed to finish the story, but they show that the past shapes the present. Because the past is paused rather than reset, a change stays made once the player has made it.
+
+- **Plant:** water it in the past and it is alive in the present; leave it and it is dead.
+- **Cabinets:** cabinet doors the player opens or closes in the past stay that way in the present.
+- **Fallen metal shelf:** in the present a metal shelf on the balcony has fallen across a sliding door. Fixing it in the past keeps it from falling.
+- **Calendar:** whatever the player draws on the calendar in the past appears on it in the present.
+
+## Open questions
+
+- [ ] Where is the mirror in the present, where did it come from, and how is it tied to the cult?
+- [ ] What does the cult worship?
+- [ ] What is the box's password, and how is it shown in the open box (written inside the lid, a slip of paper)?
+- [ ] The killer took all cult evidence from the present. Do the ritual circles stay in the nursery, and why did he leave symbols near her body?
+- [ ] Where does she leave her phone, and how does the player find it?
+- [ ] Which balcony slider does the fallen shelf block? (Draft: the living-room slider.)
+- [ ] Who is the executioner, and why does he come after the husband too?
+- [ ] What exactly does the wife say in the kitchen, and when does the player learn what it meant?
+- [ ] How many trips make up the 30 minutes, and which clues are found in the present between trips?
+- [ ] Names for the husband, wife and child.

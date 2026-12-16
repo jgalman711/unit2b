@@ -1,0 +1,115 @@
+# Condo floor plan
+
+A 2-bedroom unit of about 108 square meters, built around two loops so the player can always break line of sight during hide and seek. The past starts in the master bedroom with the mirror; the locked nursery holds the cult's secrets.
+
+First blockout. Sizes are in meters and meant as a starting point for the level. Props marked draft (metal shelf, calendar, plant) are placed for testing and can move.
+
+Original drawing: [Condo floor plan artifact](https://claude.ai/artifact/Y3iSfeRicSHuqNUCerD12K). The layout section below is taken from it.
+
+## Chase loops
+
+- **Main loop:** foyer, hallway, kitchen, dining, living, back to foyer. The wall between the hallway and the living room is solid, so the player can run either way around and break line of sight.
+- **Balcony loop:** dining, master bedroom, balcony, living. Two sliding doors make a second circuit away from the bathroom, useful for drawing the killer to the far side of the unit first.
+- **Mirror rule:** the player carries the mirror and can use it anywhere, even near the killer. But the past is paused while he is in the present: if the killer was on him when he left, he is killed the moment he returns.
+- **Killer entry:** front door if unlocked, balcony if only the front is locked, lockpick at the front door if both are locked.
+
+## Hiding spots
+
+1. **Nursery wardrobe.** Only once the nursery is unlocked.
+2. **Hallway linen cabinet.** Tight fit, right next to the bathroom.
+3. **Foyer coat closet.** Close to the front door, where the killer may enter.
+4. **Behind the kitchen island.** Crouch and circle; no door between you and him.
+5. **Hidden space behind the wardrobe.** Tight and dark. Dead end if he finds it.
+6. **Under the master bed.** Good view of his feet at the door.
+7. **Behind the living room sofa.** Quick to reach from the main loop.
+8. **Balcony, behind the AC units.** Exposed if he steps outside.
+
+The killer sees through the dark. A hiding spot only fails if he spots the player's flashlight on while the player is hiding.
+
+## Rooms
+
+| Room | Size (m) | Role |
+| --- | --- | --- |
+| Nursery | 3.4 × 3.6 | Second bedroom, the dead child's room. Locked in both timelines. Crib, ritual circle, the box and the cult lore. |
+| Bathroom | 2 × 3.6 | An ordinary room. The door never locks. |
+| Kitchen | 3 × 4.8 | Two openings and an island to circle. The wife's line is spoken here. Calendar on the wall. |
+| Master bedroom | 3.6 × 4.8 | Past spawn point and the mirror. No exit opens until the mirror is taken. Nursery key hidden here. Built-in wardrobe with a hidden space behind it. |
+| Hallway | 5.4 × 1.2 | Links foyer, nursery, bathroom and kitchen. Linen cabinet. |
+| Foyer | 2.8 × 4.2 | Front door, coat closet, intercom. |
+| Living and dining | 9.2 × 4.2 | Where her body is found in the present. Water dispenser and plant. Sliding door to the balcony. |
+| Balcony | 1.4 × 8.2 | AC condensers, laundry rack, metal shelf. Possible second entry. |
+
+## Layout for the blockout
+
+Coordinates in meters, taken from the original drawing. Origin is the nursery's outer top-left corner; **x** runs east and **y** runs south. In Godot use x → `x` and y → `z`. Lines are wall centrelines.
+
+**Rooms** (x, y, width, depth):
+
+| Room | x | y | Width | Depth |
+| --- | --- | --- | --- | --- |
+| Nursery | 0 | 0 | 3.4 | 3.6 |
+| Bathroom | 3.4 | 0 | 2 | 3.6 |
+| Kitchen | 5.4 | 0 | 3 | 4.8 |
+| Master bedroom | 8.4 | 0 | 3.6 | 4.8 |
+| Built-in wardrobe (inside master) | 10.4 | 0 | 1.6 | 1.6 |
+| Hallway | 0 | 3.6 | 5.4 | 1.2 |
+| Foyer | 0 | 4.8 | 2.8 | 4.2 |
+| Living and dining | 2.8 | 4.8 | 9.2 | 4.2 |
+| Balcony | 12 | 0.4 | 1.4 | 8.2 |
+
+**Openings:**
+
+| Between | Type | Wall line | Span |
+| --- | --- | --- | --- |
+| Nursery and hallway | Door (locked) | y = 3.6 | x 2.2 to 3.0 |
+| Bathroom and hallway | Door (never locks) | y = 3.6 | x 3.8 to 4.6 |
+| Hallway and kitchen | Open | x = 5.4 | y 3.8 to 4.6 |
+| Hallway and foyer | Open | y = 4.8 | x 0.4 to 2.0 |
+| Kitchen and dining | Open | y = 4.8 | x 6.4 to 8.0 |
+| Master bedroom and dining | Door | y = 4.8 | x 8.8 to 9.6 |
+| Wardrobe and master bedroom | Door | y = 1.6 | x 10.8 to 11.6 |
+| Foyer and living | Open | x = 2.8 | y 6.0 to 8.4 |
+| Front door (killer entry 1) | Front door | y = 9.0 | x 0.6 to 1.6 |
+| Master bedroom and balcony | Slider | x = 12 | y 1.0 to 3.6 |
+| Living and balcony (killer entry 2) | Slider | x = 12 | y 5.6 to 8.2 |
+
+**Furniture and props** (x, y, width, depth; names marked * are guesses where the drawing has no label):
+
+| Item | x | y | Width | Depth |
+| --- | --- | --- | --- | --- |
+| Crib | 0.3 | 0.3 | 0.9 | 0.6 |
+| Box | 0.15 | 2.95 | 0.5 | 0.35 |
+| Nursery wardrobe | 2.85 | 0.2 | 0.5 | 1.8 |
+| Shower* | 3.5 | 0.1 | 1.8 | 0.9 |
+| Toilet* | 3.6 | 1.4 | 0.5 | 0.6 |
+| Vanity* | 4.9 | 2.0 | 0.45 | 1.0 |
+| Kitchen counter, top run* | 5.5 | 0.1 | 2.8 | 0.6 |
+| Kitchen counter, side run* | 5.5 | 0.1 | 0.6 | 3.0 |
+| Fridge* | 7.6 | 0.8 | 0.7 | 0.7 |
+| Kitchen island | 6.6 | 2.0 | 1.2 | 0.8 |
+| Master bed | 8.6 | 1.8 | 2.0 | 1.8 |
+| Linen cabinet | 0.1 | 3.65 | 0.9 | 0.4 |
+| Coat closet | 0.1 | 5.0 | 0.6 | 1.8 |
+| TV console* | 4.2 | 4.9 | 2.4 | 0.3 |
+| Sofa | 4.4 | 7.6 | 2.4 | 0.8 |
+| Dining table* | 8.6 | 5.6 | 1.6 | 1.0 |
+| Water dispenser | 8.0 | 4.9 | 0.38 | 0.38 |
+| Plant (draft) | 3.1 | 8.4 | 0.5 | 0.5 |
+| AC condenser 1 | 12.2 | 0.6 | 1.0 | 0.6 |
+| AC condenser 2 | 12.2 | 1.3 | 1.0 | 0.6 |
+| Metal shelf (draft) | 12.9 | 4.6 | 0.4 | 1.0 |
+
+**Points** (x, y):
+
+| Point | x | y |
+| --- | --- | --- |
+| Mirror and past spawn | 8.75 | 0.9 |
+| Nursery key search spot | 10.4 | 4.55 |
+| Ritual circle centre (radius 0.75) | 1.7 | 1.3 |
+| Calendar (kitchen wall, draft) | 6.9 | 0.95 |
+
+Hiding spot markers, in the order of the list above: (3.1, 1.1), (0.55, 3.85), (0.4, 5.9), (7.2, 2.4), (11.2, 0.8), (9.6, 2.7), (5.6, 8.7), (12.7, 2.15).
+
+The master bedroom slider opens on its south half (y 2.3 to 3.6), because the AC condensers sit outside its north half. The living-room slider opens on its north half.
+
+The metal shelf is not in the original drawing. It is placed beside the living-room slider as a draft; in the present it has fallen across that slider unless the player fixed it in the past.

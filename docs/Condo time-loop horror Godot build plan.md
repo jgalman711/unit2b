@@ -1,0 +1,237 @@
+# Condo time-loop horror: Godot build plan
+
+Dec 16, 2026 · @Claude Jermaine · updated Dec 16, 2026 with design decisions
+
+A build plan for Unit 2B (working title), the 30-minute first-person horror game set in condo Unit 2B, described in the [lore bible](https://claude.ai/artifact/Qgu48udEgozBi3jxtRCaFS) and [floor plan](https://claude.ai/artifact/Y3iSfeRicSHuqNUCerD12K), written to be handed to Claude Code one milestone at a time.
+
+## Scope and tech choices
+
+Build a playable graybox of the whole game first, then swap in free Megascans art once the loop is fun.
+
+| Choice | Decision |
+| --- | --- |
+| Engine | Godot 4.8 stable (released December 10, 2026), GDScript, Forward+ renderer |
+| Camera | First person, walk, crouch, sprint, interact with raycast |
+| Length | About 30 minutes for a first playthrough |
+| Structure | Linear. No countdown timers: each story beat triggers the next. The only timed stretch is waiting for the police siren. |
+| Time of day | Night in both timelines. Departure is at night. |
+| Power | On in the past until the wife has left; then the killer cuts it. Off for the whole present. |
+| Saving | Checkpoints at story beats. Mirror travel does not save. |
+| Art pass 1 | Placeholder primitives (CSG and MeshInstance3D boxes, capsules, cylinders) |
+| Art pass 2 | Only free Quixel Megascans from Fab, plus simple modelled pieces where Megascans has no match |
+| HUD | Objective list in the upper left; interact prompt at screen centre |
+| Out of scope | Combat, inventory grids, multiple endings, voice acting beyond placeholder lines |
+
+## Phases and milestones
+
+Each milestone ends with something playable. Hand Claude Code one milestone at a time and playtest before moving on.
+
+| Phase | Milestone | Done when |
+| --- | --- | --- |
+| 1. Graybox | M1 Player and condo blockout | You can walk the whole 2BR unit in primitives, open doors, crouch and interact with labelled boxes. |
+| 1. Graybox | M2 Timelines and mirror | Using the mirror swaps past and present, each timeline pauses while the other plays, checkpoints save, and death reloads the last checkpoint. |
+| 1. Graybox | M3 State and small changes | Plant, cabinets, metal shelf and calendar carry over from past to present. |
+| 1. Graybox | M4 Wife and power | The wife follows her routine, says her kitchen line, blocks the key search, and leaves for good after the dispenser falls; the killer then cuts the power. |
+| 1. Graybox | M5 Killer | After the power cut, the executioner picks his entry from lock states, plays its sound cue, searches, chases, and kills on contact. Hiding works. |
+| 1. Graybox | M6 Puzzles and ending | Nursery key, box, phone pattern, police call, siren, killer flees, final present and ending all play start to finish. |
+| 2. Art | M7 Megascans pass | Graybox meshes are swapped for Megascans props and surfaces room by room, with gaps filled by simple modelled pieces. |
+| 2. Art | M8 Lighting and audio | Night lighting before and after the power cut, flashlight, ambient sound, entry cues, siren. |
+| 3. Polish | M9 Playtest and tune | A first-time player finishes in about 30 minutes. Hints, AI and the siren wait tuned from playtests. |
+
+## Project structure and core systems
+
+One condo layout is shared by both timelines. A single `GameState` autoload owns every flag, and each scene reads it on load.
+
+```
+res://
+  autoload/
+    game_state.gd      # flags, timeline, checkpoints
+    events.gd          # signal bus
+    objectives.gd      # HUD objective list
+  scenes/
+    main.tscn          # loads condo + timeline overlay
+    condo/condo_shell.tscn        # walls, floors, doors (shared)
+    condo/past_overlay.tscn       # wife, lights on, killer, past-only props
+    condo/present_overlay.tscn    # body, symbols, power off, present-only props
+    player/player.tscn
+    npc/wife.tscn
+    npc/killer.tscn
+    ui/hud.tscn
+  props/               # interactables: door, lock, dispenser, box, phone...
+  art/graybox/  art/megascans/
+  audio/
+```
+
+**GameState** (autoload) holds:
+
+- `timeline`: `PAST` or `PRESENT`.
+- `flags`: a dictionary of booleans and small values, for example `front_locked`, `balcony_locked`, `mirror_taken`, `dispenser_knocked`, `wife_left`, `power_cut`, `killer_inside`, `nursery_unlocked`, `box_opened`, `phone_unlocked`, `police_called`, `killer_fled`, `plant_watered`, `shelf_fixed`, `cabinets` (id to open or closed), `calendar_marks` (list of stroke data).
+- `player_positions`: where the player was in each timeline when he left it, so each trip resumes in place.
+- `knowledge`: what the player has learned in any timeline, such as `box_password_known`. Knowledge is never lost on death.
+- `save_checkpoint(id)` writes the whole state to `user://checkpoint.json` at a story beat.
+- `load_checkpoint()` restores that file after a death, keeping knowledge.
+
+**Rules for every interactable:** it reads its state from `GameState` in `_ready()`, writes changes back through `GameState.set_flag()`, and never stores lasting state on itself.
+
+**Events** (signal bus): `timeline_changed`, `flag_changed(name, value)`, `power_cut`, `killer_entered(route)`, `player_died`, `police_called`, `siren_started`, `objective_changed`, `checkpoint_reached(id)`.
+
+## Mirror travel and past-to-present changes
+
+The past is one continuous night. While the player is in one timeline, the other is paused: nothing in the past moves until he comes back, and nothing is reset.
+
+1. **First trip:** interact with the mirror in the present. Fade with a distortion shader, swap `present_overlay` for `past_overlay`, place the player at the master bedroom spawn.
+2. **Retrieve the mirror:** objective "Retrieve the magic mirror." Every exit of the master bedroom (the door and the balcony slider) stays shut until `mirror_taken` is set.
+3. **Past to present:** interact with the carried mirror. Allowed anywhere, even near the killer. Store the player's past position, pause the past (wife, killer, physics), rebuild the present overlay from the flags, and place the player where he last was in the present.
+4. **Present to past (later trips):** restore the past exactly as it was paused, including the player's position and the wife's and killer's states.
+5. **Returning into danger:** if the killer was chasing the player or within reach when he left, the player is killed on arrival in the past. Tune "within reach" in a resource.
+6. **Death:** play a short death sting, then `load_checkpoint()`.
+7. **Memory blanks:** on arrival in the past after the first trip, play a brief disorientation effect. This sells the "blanks in memory" theme cheaply.
+
+**Checkpoints:** for now there is only one, before the first trip. Any death sends the player back to it, with knowledge kept. If more are added later, never save while the killer is chasing the player, or a reload could put him straight back into a death.
+
+**The present between trips:** the player checks what his changes in the past did, and finds clues for what to do next in the past. The present holds no cult evidence: the killer took the cult's bible out of the box, and everything else. What the present does give is the box's password, still in the open box.
+
+**Small changes**, each a flag plus two prop variants. They show in the present the next time the player arrives there:
+
+| Change | Past action | Present result | Flag |
+| --- | --- | --- | --- |
+| Plant | Water it | Alive instead of dead | `plant_watered` |
+| Cabinets | Open or close any cabinet door | Same doors open or closed | `cabinets` |
+| Metal shelf (balcony) | Fix it so it cannot fall | Standing instead of fallen across a balcony slider | `shelf_fixed` |
+| Calendar | Draw on it | Same drawing appears | `calendar_marks` |
+
+**Calendar drawing:** render strokes into a `SubViewport` texture on the calendar mesh. Save strokes as point lists in `calendar_marks` and redraw them in the present.
+
+## Wife, dispenser trick and power cut
+
+**Wife** (`npc/wife.tscn`): a simple state machine on a `NavigationAgent3D`, no combat.
+
+| State | Behaviour |
+| --- | --- |
+| `KITCHEN` | Idles in the kitchen. First time the player enters, plays the line: she laughs that he said something weird and promises nothing bad will happen. Player answers he does not remember. Then the memory-blanks monologue. |
+| `GUARD_BEDROOM` | While she is home, if the player searches the master bedroom key spot, she calls out "Hey, you better hurry up, you don't want to be late for your flight" and the search is cancelled. |
+| `WARNED` | If the player chooses to warn her, she laughs it off. Nothing changes. |
+| `ANGRY` | Triggered by `dispenser_knocked`. Short angry line, takes her keys and walks to the front door. Her phone stays behind. |
+| `GONE` | Leaves the unit and never comes back during the game. Sets `wife_left`, which starts the killer's sequence. |
+
+**Dispenser:** a `RigidBody3D` jug on a stand. Player shoves it, it falls and spills (decal plus particles). Sets `dispenser_knocked`.
+
+**Power cut:** after `wife_left`, the killer cuts the power after a short scripted beat (length in a resource; it is not a countdown the player races). Emit `power_cut`: turn off all `Light3D` nodes in the `house_lights` group, stop appliance hums, play a breaker clunk, switch the WorldEnvironment to the dark profile. The present always loads with the dark profile.
+
+**Lighting setup:**
+
+- Past, power on: warm interior lights, city glow through windows.
+- Past and present, power off: moonlight and city glow only, plus the player's phone flashlight (a `SpotLight3D` on the camera).
+- Graybox (phase 1): no global illumination. Direct lights and a WorldEnvironment ambient term only, with a separate environment for power on and power off. This keeps iteration fast and needs no baking.
+- Art pass (M8): bake `LightmapGI` twice, once for power on and once for power off, and swap the baked data when the power is cut. The flashlight and any moving light stay dynamic. Fall back to `VoxelGI` only if lightmap bakes cause problems; it is slower to run but quicker to iterate.
+
+## Killer AI and hide and seek
+
+The executioner is one `CharacterBody3D` with a `NavigationAgent3D` and a small state machine. There is no arrival timer: he comes only after the wife has left, cuts the power, then enters and hunts the player from that moment until the siren.
+
+**Entry route**, chosen from lock flags at the moment he enters:
+
+| Front door | Balcony | Route | Extra delay | Sound cue |
+| --- | --- | --- | --- | --- |
+| Unlocked | Any | Front door | None | Latch click, door creak in the foyer |
+| Locked | Unlocked | Balcony slider | Short | Slider rattling on its track |
+| Locked | Locked | Lockpick at front door | Longer | Metal scraping in the lock, then a click |
+
+Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can hear where he is coming from. Locking both only buys time.
+
+**States:**
+
+| State | Behaviour |
+| --- | --- |
+| `CUT_POWER` | Off screen. Waits the scripted beat after `wife_left`, then emits `power_cut`. |
+| `ENTER` | Plays the route's cue and animation, then walks in. |
+| `SEARCH` | Visits a weighted list of room waypoints and checks hiding spots near him. |
+| `INVESTIGATE` | Walks to the last noise the player made (sprinting, knocked props, doors). |
+| `CHASE` | Sees the player via raycast vision cone (around 90 degrees, 12 m, blocked by walls only; he sees in the dark). Runs at slightly under sprint speed so chase loops work. |
+| `KILL` | Contact, or finding the player in a hiding spot. Player dies and reloads the last checkpoint. |
+| `FLEE` | On `siren_started`, runs to the nearest exit and despawns. Sets `killer_fled`. This is the win. |
+
+**Player stealth:** crouching halves noise; sprinting is loud. Darkness does not hide the player. Hiding spots are `Area3D` interactables that move the camera to a fixed peek pose: wardrobe hidden space, under the bed, behind the sofa, linen cabinet, coat closet, behind the kitchen island, balcony behind AC units, nursery wardrobe once unlocked. A hidden player is safe unless his flashlight is on while the killer can see the spot; then he is found. The bathroom is not a hiding spot and never locks.
+
+**Final hide and seek:** after `police_called`, wait for the siren (tune around 90 to 120 seconds; the one timed stretch in the game). When it ends, play the siren from outside the windows and emit `siren_started`.
+
+## Puzzles, ending and HUD
+
+**Critical path of the winning run:**
+
+1. Retrieve the mirror in the master bedroom.
+2. Hear the wife's kitchen line.
+3. Knock over the dispenser; she leaves for the store for good, leaving her phone behind.
+4. The killer cuts the power, comes in and starts hunting. Steps 5 to 10 are all done while he hunts.
+5. Search the master bedroom for the nursery key (blocked while she is home).
+6. Unlock the nursery and learn the cult lore.
+7. Open the box with the password found in the present. Inside is the cult's bible; its front cover shows the occult sign, the phone's unlock pattern.
+8. Find her phone and unlock it with the occult sign.
+9. Call the police.
+10. Survive hide and seek until the siren; the killer flees (the win).
+11. Return through the mirror to the final present.
+
+**Puzzle implementation:**
+
+| Puzzle | Interaction | Answer source | Sets |
+| --- | --- | --- | --- |
+| Nursery key | Search spot in master bedroom | Present: key on her body opens the nursery there | `nursery_unlocked` |
+| Box | Close-up UI with a combination or symbol dial | Present: in the box itself, which stands open and empty there | `box_opened` |
+| Phone | 3x3 pattern lock UI; refuses input until `box_opened` | Occult sign on the cover of the cult's bible, found inside the box: spiral 1-2-3-6-9-8-7-4-5 (grid numbered 1 to 9 from the top left) | `phone_unlocked` |
+| Police call | Dial screen on the unlocked phone, short call line | None | `police_called` |
+
+Store the answers in one `puzzle_data.tres` resource so they can change without touching code. The box password, the rest of the box's contents and where her phone is left are still open in the lore; a placeholder is fine for the graybox.
+
+**Ending:** on arrival in the present with `killer_fled`, load the final present: power still out, wife alive (the first time she appears in the present). A scripted sequence brings the executioner back; the wife kills him herself. Cut to black on her, with no player control during the kill. Credits.
+
+**HUD** (`ui/hud.tscn`, a `CanvasLayer`):
+
+- Upper left: objective list from `objectives.gd`. One current objective in bold, finished ones fade out. Examples: "Find out what happened", "Retrieve the magic mirror", "Get her out of the unit", "Find the nursery key", "Open the box", "Unlock her phone", "Call the police", "Survive until the police arrive".
+- Centre: small dot and an interact prompt when the raycast hits an interactable.
+- Timeline indicator: a subtle tint or icon showing past or present.
+- No health bar; one hit kills.
+
+## Graybox and Megascans art plan
+
+**Graybox (phase 1).** Build the shell from the floor plan's layout section at 1 Godot unit = 1 m, walls 2.7 m high and 0.15 m thick, doors 0.9 x 2.1 m. Use CSG boxes for walls and big furniture, then convert to meshes once the layout is final. Colour-code: grey for structure, blue for interactables, yellow for hiding spots, red for killer entries.
+
+| Room | Size (m) | Graybox contents |
+| --- | --- | --- |
+| Master bedroom | 3.6 x 4.8 | Bed, built-in wardrobe with hidden space, mirror on dresser, key search spot, balcony slider |
+| Nursery | 3.4 x 3.6 | Crib, ritual circle decal, box (past: locked, holds the cult bible; present: open, empty except the password), wardrobe, locked door |
+| Bathroom | 2 x 3.6 | Shower, toilet, vanity, door that never locks |
+| Kitchen | 3 x 4.8 | L counter, island, fridge, calendar on wall |
+| Hallway | 5.4 x 1.2 | Linen cabinet |
+| Foyer | 2.8 x 4.2 | Front door with lock, coat closet |
+| Living and dining | 9.2 x 4.2 | Sofa, TV console, dining table, water dispenser, plant, body spot (present) |
+| Balcony | 1.4 x 8.2 | AC condensers, laundry rack, metal shelf, two sliders |
+
+**Megascans (phase 2).** Megascans became free again on Fab in November 2026, and coverage says the whole library of about 23,000 assets is now free. Before downloading, check that each Fab listing shows a free price and the Standard license, and keep a log of every asset used. Download as FBX or glTF with 2K textures for most props (4K only for hero items like the mirror), and let Godot import them.
+
+Megascans is strong on scanned surfaces, small props, food and plants, and weak on modern furniture and appliances. Plan for that:
+
+| Room | Megascans can cover | Gap: model simply and texture with Megascans surfaces |
+| --- | --- | --- |
+| All rooms | Floor tiles, wood flooring, plaster and painted walls, concrete ceiling, fabric and leather surfaces, dust and stain decals | Walls, doors, door frames, windows, sliders, light switches, outlets |
+| Master bedroom | Books, bottles, candles, clothes and fabric scans, small decor | Bed, built-in wardrobe, dresser, the ancient mirror frame (or find an antique scan) |
+| Nursery | Toys and fabric scans if available, candles, bones or occult-feeling debris, chalk and paint decals for the ritual circle, old books for the cult bible | Crib, box, wardrobe |
+| Bathroom | Ceramic tiles, toiletries, towels, grime decals | Toilet, sink, shower, vanity cabinet |
+| Kitchen | Food, dishes, cutlery, jars, bottles, cleaning items | Counters, cabinets, fridge, stove, calendar |
+| Living and dining | Plants (Megaplants), books, rugs, cushions, glass and ceramics | Sofa, TV, console, dining set, water dispenser and jug, phone |
+| Balcony | Potted plants, concrete, rust and grime decals | AC condensers, laundry rack, railing, metal shelf |
+| Present only | Blood and stain decals, debris, scattered items | Body (simple mannequin), police tape |
+
+Keep every gap item as a simple low-poly model so the art pass stays small, and swap graybox meshes room by room.
+
+## Handing this to Claude Code
+
+1. Create an empty Godot 4.8 project and a git repository, and add a `CLAUDE.md` that points to this plan and the lore bible.
+2. Give Claude Code one milestone per session, for example: "Build M2 from the plan: mirror travel and checkpoints. Keep everything graybox."
+3. Ask it to keep all story values (lines, puzzle answers, AI tuning, the siren wait) in resources, not in code.
+4. After each milestone, playtest in the editor and note what felt wrong before starting the next.
+5. Before the art pass, have Claude Code list every graybox mesh by room so it can be matched to the Megascans table above.
+
+## Sources
+
+- [Godot 4.8 stable release coverage](https://www.warp2search.net/story/godot-48-stable-release-putting-all-the-pieces-together-lands-december-10-2026/)
+- [Epic has made Megascans free again, CG Channel](https://cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time)

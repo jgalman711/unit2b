@@ -1,0 +1,16 @@
+extends Node
+## Global signal bus. Emit and connect here instead of wiring scenes to each other.
+
+signal timeline_changed(timeline: int)
+signal flag_changed(flag_name: String, value: Variant)
+signal power_cut
+signal killer_entered(route: StringName)
+signal player_died
+signal police_called
+signal siren_started
+signal objective_changed
+signal checkpoint_reached(id: String)
+## Text for the centre interact prompt; "" hides it.
+signal interact_prompt_changed(text: String)
+## A short line shown on the HUD (interaction results, locked doors, debug).
+signal message_shown(text: String)

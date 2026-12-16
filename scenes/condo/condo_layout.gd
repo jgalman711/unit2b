@@ -1,0 +1,155 @@
+extends RefCounted
+## Graybox layout of Unit 2B, from docs/Condo floor plan.md ("Layout for the blockout").
+## Plan coordinates in meters: origin at the nursery's outer top-left corner,
+## x runs east, y runs south. In Godot, plan x -> x and plan y -> z.
+## Wall lines are centrelines.
+
+const WALL_HEIGHT := 2.7
+const WALL_THICKNESS := 0.15
+
+## Height of the wall gap for each opening type; the wall above it is a header.
+const OPENING_TOPS := {
+	"door": 2.1,
+	"front": 2.1,
+	"slider": 2.2,
+	"open": 2.4,
+}
+
+## [x1, y1, x2, y2] wall centrelines. Openings are cut out of these.
+const WALLS := [
+	[0.0, 0.0, 12.0, 0.0],    # north exterior
+	[0.0, 0.0, 0.0, 9.0],     # west exterior
+	[0.0, 9.0, 12.0, 9.0],    # south exterior (front door)
+	[12.0, 0.0, 12.0, 9.0],   # east exterior (balcony sliders)
+	[0.0, 3.6, 5.4, 3.6],     # nursery and bathroom / hallway
+	[3.4, 0.0, 3.4, 3.6],     # nursery / bathroom
+	[5.4, 0.0, 5.4, 4.8],     # bathroom and hallway / kitchen
+	[8.4, 0.0, 8.4, 4.8],     # kitchen / master bedroom
+	[0.0, 4.8, 12.0, 4.8],    # hallway, kitchen, master / foyer, living
+	[2.8, 4.8, 2.8, 9.0],     # foyer / living
+	[10.4, 0.0, 10.4, 1.6],   # built-in wardrobe, west side
+	[10.4, 1.6, 12.0, 1.6],   # built-in wardrobe, south side
+]
+
+## id, x1, y1, x2, y2, type, label, unlock flag ("" = never locked).
+## Hinged doors are hinged at (x1, y1) and swing north into the room.
+const OPENINGS := [
+	["nursery_door", 2.2, 3.6, 3.0, 3.6, "door", "Nursery door", "nursery_unlocked"],
+	["bathroom_door", 3.8, 3.6, 4.6, 3.6, "door", "Bathroom door", ""],
+	["hall_kitchen", 5.4, 3.8, 5.4, 4.6, "open", "", ""],
+	["hall_foyer", 0.4, 4.8, 2.0, 4.8, "open", "", ""],
+	["kitchen_dining", 6.4, 4.8, 8.0, 4.8, "open", "", ""],
+	["master_door", 8.8, 4.8, 9.6, 4.8, "door", "Bedroom door", ""],
+	["wardrobe_door", 10.8, 1.6, 11.6, 1.6, "door", "Wardrobe door", ""],
+	["foyer_living", 2.8, 6.0, 2.8, 8.4, "open", "", ""],
+	["front_door", 0.6, 9.0, 1.6, 9.0, "front", "Front door", ""],
+	["master_slider", 12.0, 1.0, 12.0, 3.6, "slider", "Balcony slider", ""],
+	["living_slider", 12.0, 5.6, 12.0, 8.2, "slider", "Balcony slider", ""],
+]
+
+## Sliders whose far (south) half opens instead of the near half. The master
+## slider opens south because the AC condensers sit outside its north half.
+const SLIDERS_OPEN_FAR := ["master_slider"]
+
+## name, x, y, width, depth. Floors are laid per room.
+const ROOMS := [
+	["Nursery", 0.0, 0.0, 3.4, 3.6],
+	["Bathroom", 3.4, 0.0, 2.0, 3.6],
+	["Kitchen", 5.4, 0.0, 3.0, 4.8],
+	["Master bedroom", 8.4, 0.0, 3.6, 4.8],
+	["Hallway", 0.0, 3.6, 5.4, 1.2],
+	["Foyer", 0.0, 4.8, 2.8, 4.2],
+	["Living and dining", 2.8, 4.8, 9.2, 4.2],
+]
+
+## Room name labels painted on the floor: name, x, y.
+const ROOM_LABELS := [
+	["Nursery", 1.7, 3.1],
+	["Bathroom", 4.4, 1.3],
+	["Kitchen", 6.9, 1.6],
+	["Master bedroom", 9.7, 0.9],
+	["Wardrobe", 11.2, 1.2],
+	["Hallway", 4.0, 4.25],
+	["Foyer", 1.4, 8.1],
+	["Living and dining", 7.6, 8.5],
+	["Balcony", 12.5, 4.0],
+]
+
+## Balcony slab (x, y, width, depth) and railing height. Open to the sky.
+const BALCONY := [12.0, 0.4, 1.4, 8.2]
+const RAILING_HEIGHT := 1.1
+
+## Furniture and props.
+## kind: "structure" (grey), "interact" (blue), "hide" (yellow), "entry" (red).
+## rect is [x, y, width, depth]; h is height; base lifts it off the floor.
+## msg is what interacting shows (placeholder until the milestone that builds it).
+const FURNITURE := [
+	# Nursery
+	{"name": "Crib", "rect": [0.3, 0.3, 0.9, 0.6], "h": 1.0, "kind": "structure"},
+	{"name": "Box", "rect": [0.15, 2.95, 0.5, 0.35], "h": 0.4, "kind": "interact",
+		"msg": "The box. Locked in the past, open and empty in the present. (Puzzle: M6)"},
+	{"name": "Nursery wardrobe", "rect": [2.85, 0.2, 0.5, 1.8], "h": 2.0, "kind": "hide",
+		"msg": "Hiding spot: nursery wardrobe. (Hiding: M5)"},
+	# Bathroom
+	{"name": "Shower", "rect": [3.5, 0.1, 1.8, 0.9], "h": 0.12, "kind": "structure"},
+	{"name": "Toilet", "rect": [3.6, 1.4, 0.5, 0.6], "h": 0.75, "kind": "structure"},
+	{"name": "Vanity", "rect": [4.9, 2.0, 0.45, 1.0], "h": 0.85, "kind": "structure"},
+	# Kitchen
+	{"name": "Counter", "rect": [5.5, 0.1, 2.8, 0.6], "h": 0.9, "kind": "structure"},
+	{"name": "Counter", "rect": [5.5, 0.7, 0.6, 2.4], "h": 0.9, "kind": "structure"},
+	{"name": "Fridge", "rect": [7.6, 0.8, 0.7, 0.7], "h": 1.8, "kind": "structure"},
+	{"name": "Kitchen island", "rect": [6.6, 2.0, 1.2, 0.8], "h": 0.9, "kind": "hide",
+		"msg": "Hiding spot: behind the kitchen island. (Hiding: M5)"},
+	{"name": "Calendar", "rect": [6.65, 0.08, 0.5, 0.03], "base": 1.3, "h": 0.6, "kind": "interact",
+		"msg": "The calendar. Drawings made in the past show in the present. (M3)"},
+	# Master bedroom
+	{"name": "Dresser", "rect": [8.5, 0.4, 0.5, 1.0], "h": 0.8, "kind": "structure"},
+	{"name": "Ancient mirror", "rect": [8.55, 0.75, 0.25, 0.3], "base": 0.8, "h": 0.5, "kind": "interact",
+		"msg": "The ancient mirror. (Mirror travel: M2)"},
+	{"name": "Master bed", "rect": [8.6, 1.8, 2.0, 1.8], "h": 0.55, "kind": "hide",
+		"msg": "Hiding spot: under the master bed. (Hiding: M5)"},
+	{"name": "Nightstand (key spot)", "rect": [10.2, 4.3, 0.45, 0.4], "h": 0.6, "kind": "interact",
+		"msg": "Where the nursery key is hidden in the past. (M4)"},
+	# Hallway
+	{"name": "Linen cabinet", "rect": [0.1, 3.7, 0.9, 0.4], "h": 2.0, "kind": "hide",
+		"msg": "Hiding spot: hallway linen cabinet. (Hiding: M5)"},
+	# Foyer
+	{"name": "Coat closet", "rect": [0.1, 5.0, 0.6, 1.8], "h": 2.2, "kind": "hide",
+		"msg": "Hiding spot: foyer coat closet. (Hiding: M5)"},
+	# Living and dining
+	{"name": "TV console", "rect": [4.2, 4.9, 2.4, 0.3], "h": 0.5, "kind": "structure"},
+	{"name": "Sofa", "rect": [4.4, 7.6, 2.4, 0.8], "h": 0.85, "kind": "hide",
+		"msg": "Hiding spot: behind the sofa. (Hiding: M5)"},
+	{"name": "Dining table", "rect": [8.6, 5.6, 1.6, 1.0], "h": 0.75, "kind": "structure"},
+	{"name": "Water dispenser", "rect": [8.0, 4.9, 0.38, 0.38], "h": 1.1, "kind": "interact",
+		"msg": "The water dispenser. Knocking it over sends her to the store. (M4)"},
+	{"name": "Plant", "rect": [3.1, 8.4, 0.5, 0.5], "h": 1.0, "kind": "interact",
+		"msg": "The plant. Water it in the past and it lives in the present. (M3)"},
+	# Balcony
+	{"name": "AC condenser", "rect": [12.2, 0.6, 1.0, 0.6], "h": 0.8, "kind": "structure"},
+	{"name": "AC condenser", "rect": [12.2, 1.3, 1.0, 0.6], "h": 0.8, "kind": "structure"},
+	{"name": "Metal shelf", "rect": [12.9, 4.6, 0.4, 1.0], "h": 1.6, "kind": "interact",
+		"msg": "The metal shelf. Fix it in the past or it falls across the slider. (M3)"},
+	{"name": "Laundry rack", "rect": [12.4, 8.0, 0.8, 0.45], "h": 1.2, "kind": "structure"},
+]
+
+## Floor markers that do not block movement: name, x, y, kind, message.
+const MARKERS := [
+	["Hidden space behind wardrobe", 11.2, 0.6, "hide", "Hiding spot: the hidden space behind the wardrobe. (Hiding: M5)"],
+	["Behind the AC units", 12.7, 2.15, "hide", "Hiding spot: balcony, behind the AC units. (Hiding: M5)"],
+	["Killer entry: front door", 1.1, 8.55, "entry", "Killer entry 1: front door, or lockpick if both are locked. (M5)"],
+	["Killer entry: balcony", 12.6, 6.9, "entry", "Killer entry 2: balcony slider, if only the front is locked. (M5)"],
+]
+
+## Ritual circle decal in the nursery: x, y, radius.
+const RITUAL_CIRCLE := [1.7, 1.3, 0.75]
+
+## Ceiling lights (the house_lights group): x, y.
+const LIGHTS := [
+	[1.7, 1.8], [4.4, 1.8], [6.9, 2.4], [10.0, 3.2], [11.2, 0.8],
+	[2.7, 4.2], [1.4, 6.9], [5.5, 6.9], [9.5, 6.9],
+]
+
+
+static func opening_top(type: String) -> float:
+	return OPENING_TOPS.get(type, 2.1)

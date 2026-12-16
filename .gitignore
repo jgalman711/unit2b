@@ -1,0 +1,9 @@
+# Godot 4
+.godot/
+/android/
+
+# Exports
+/build/
+
+# Windows download markers (copied in from Windows under WSL)
+*:Zone.Identifier
