@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="1_sequence"]
+[ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://dialogue/speakers/wife.tres" id="sp_wife"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Are you serious? That was all the water we had!"
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Forget it. I'll go down to the store and buy some."
+
+[resource]
+script = ExtResource("1_sequence")
+id = "wife_dispenser"
+is_draft = true
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2")])

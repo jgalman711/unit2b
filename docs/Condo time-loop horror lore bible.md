@@ -38,16 +38,18 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 ## Characters
 
 - **The husband (player):** comes home from a 3-day business trip to find his wife dead. Only his mind travels, so in the past he is inside his own body. He never opened the nursery door after their child died; he has his own grief, and he knows nothing about the cult until he investigates. Name not set yet.
-- **The wife:** turned to the occult after their child died. She later tried to leave the cult, and leaving means death. She does not believe the husband if he warns her about the murder. In the end she shows a dark side: she is capable of killing. Name not set yet.
+- **The wife:** turned to the occult after their child died. She later tried to leave the cult, and leaving means death. She does not believe the husband when he warns her about the murder. In the end she shows a dark side: she is capable of killing. Name not set yet.
 - **The killer:** the cult's executioner, sent to kill her for trying to leave. He is hostile to the player as well: he can kill him, and he is the presence that haunts the player in the past. He sees in the dark. Identity not set yet.
 
 ## Story
 
+**Intro, the night he leaves (3 days before the present).** It opens in the master bedroom: he is holding the mirror, then puts it down. Nothing comments on it. His future self has just been in his body, warned his wife and left; he remembers none of it. In the kitchen she teases him about something "weird" he said earlier and promises that nothing bad will happen. She never says what it was, and he thinks he was only packing. It ends when he walks out of the front door. Then "3 days later" and the story below.
+
 1. **Present, the return.** The husband comes home at night. The power is out. His wife is dead in the living room with occult symbols near her body.
 2. **Investigation.** He finds the ancient mirror and begins to uncover her involvement in the cult. The nursery is locked; the key is on her body. Inside, the box is already open and empty: the killer has taken the cult's bible out of it, along with all other evidence of the cult. The box's password is still in the box. Beyond that and the symbols near her body, the present holds no trace of the cult.
 3. **First trip.** The mirror sends his mind back to the night he left. He spawns in the master bedroom and cannot leave it, by any exit, until he retrieves the mirror.
-4. **The kitchen line.** When he walks out to the kitchen, his wife laughs that he told her something weird and assures him that nothing bad will happen. He says he does not remember saying that. A short monologue: tonight feels strange, and there are blanks in his memory. The player learns later what she was reacting to.
-5. **Warning fails.** If he tells her about the murder, she does not believe him.
+4. **The warning.** He has arrived before the moment the intro opens. In the kitchen he tells his wife that someone is coming to kill her. She laughs it off.
+5. **The loop closes.** This is the "weird" thing she meant in the intro, and the player realises it here: she had already been warned that night, by him.
 6. **Getting her out.** He knocks over the water dispenser. She gets mad and goes down to the nearby convenience store to buy water. She leaves her phone behind. She never comes back to the unit during the game.
 7. **Power cut.** After she has left, the killer cuts the electricity, comes in and starts hunting the player. Everything from here on is done while he hunts.
 8. **The nursery.** With her gone, he can search the master bedroom for the nursery key. He opens the nursery and finds the baby things, ritual circles and the cult's lore.
@@ -59,7 +61,7 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 
 The ancient mirror is an occult item, and the only way to move between past and present. The same mirror exists in both timelines.
 
-- **Discovery:** he finds the mirror while investigating in the present. He does not know about it before then.
+- **Discovery:** he finds the mirror while investigating in the present. He does not know about it before then, as far as he remembers: the intro shows him holding it on the night he left, without explaining it. His future self had been using it.
 - **Mind only:** only his mind travels. Nothing physical comes with him.
 - **Going to the past:** use the mirror in the present.
 - **First arrival in the past:** the player spawns in the master bedroom. Retrieving the mirror is an objective, and no exit of the room opens until he has it. He carries it from then on.
@@ -123,6 +125,7 @@ These are not needed to finish the story, but they show that the past shapes the
 
 ## Open questions
 
+- [ ] The past pauses when he goes back to the present, but the intro shows that night carrying on after his future self left the body. Which trip ends there, and how does that fit the pause rule?
 - [ ] Where is the mirror in the present, where did it come from, and how is it tied to the cult?
 - [ ] What does the cult worship?
 - [ ] What is the box's password, and how is it shown in the open box (written inside the lid, a slip of paper)?
@@ -130,6 +133,6 @@ These are not needed to finish the story, but they show that the past shapes the
 - [ ] Where does she leave her phone, and how does the player find it?
 - [ ] Which balcony slider does the fallen shelf block? (Draft: the living-room slider.)
 - [ ] Who is the executioner, and why does he come after the husband too?
-- [ ] What exactly does the wife say in the kitchen, and when does the player learn what it meant?
+- [x] What exactly does the wife say in the kitchen, and when does the player learn what it meant? (The intro goodbye, `dialogue/lines/intro_goodbye.tres`; the player learns it when he warns her on the first trip.)
 - [ ] How many trips make up the 30 minutes, and which clues are found in the present between trips?
 - [ ] Names for the husband, wife and child.

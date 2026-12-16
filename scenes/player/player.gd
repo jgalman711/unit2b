@@ -14,6 +14,8 @@ extends CharacterBody3D
 @export var stand_eye := 1.6
 @export var crouch_eye := 0.9
 
+## False while a scene moves him: no walking, looking round or interacting.
+var controls_enabled := true
 var crouching := false
 var sprinting := false
 
@@ -22,6 +24,7 @@ var _focused: Node = null
 var _prompt := ""
 
 @onready var _head: Node3D = $Head
+@onready var _camera: Camera3D = $Head/Camera3D
 @onready var _ray: RayCast3D = $Head/Camera3D/InteractRay
 @onready var _flashlight: SpotLight3D = $Head/Camera3D/Flashlight
 @onready var _collision: CollisionShape3D = $CollisionShape3D
@@ -34,8 +37,20 @@ func _ready() -> void:
 	_capture_mouse(true)
 
 
+func get_camera() -> Camera3D:
+	return _camera
+
+
+## Puts him somewhere at once, standing still. Angles in radians.
+func place(at: Vector3, yaw: float, pitch := 0.0) -> void:
+	global_position = at
+	rotation = Vector3(0.0, yaw, 0.0)
+	_head.rotation.x = pitch
+	velocity = Vector3.ZERO
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and controls_enabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		_head.rotation.x = clampf(_head.rotation.x - event.relative.y * mouse_sensitivity,
 				deg_to_rad(-85.0), deg_to_rad(85.0))
@@ -44,6 +59,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		_capture_mouse(true)
+	elif not controls_enabled:
+		return
 	elif event.is_action_pressed("interact") and _focused != null:
 		_focused.interact(self)
 	elif event.is_action_pressed("flashlight"):
@@ -55,7 +72,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	_update_crouch(delta)
 
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") \
+			if controls_enabled else Vector2.ZERO
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	sprinting = Input.is_action_pressed("sprint") and not crouching and input.y < 0.0
 	var speed := crouch_speed if crouching else (sprint_speed if sprinting else walk_speed)
@@ -67,7 +85,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_crouch(delta: float) -> void:
-	if Input.is_action_pressed("crouch"):
+	if Input.is_action_pressed("crouch") and controls_enabled:
 		crouching = true
 	elif crouching and _can_stand():
 		crouching = false
@@ -92,7 +110,7 @@ func _set_capsule_height(h: float) -> void:
 
 
 func _update_focus() -> void:
-	_focused = _find_interactable(_ray.get_collider() if _ray.is_colliding() else null)
+	_focused = _find_interactable(_ray.get_collider() if controls_enabled and _ray.is_colliding() else null)
 	var prompt: String = _focused.get_prompt() if _focused != null else ""
 	if prompt != _prompt:
 		_prompt = prompt

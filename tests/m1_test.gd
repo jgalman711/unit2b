@@ -3,6 +3,8 @@ extends SceneTree
 ## closed doors block, locked nursery stays shut, interact ray finds props.
 ## Run from the repo root: godot --headless -s tests/m1_test.gd
 
+const STEP := 0.05
+
 var fails := 0
 
 func _initialize() -> void:
@@ -17,6 +19,7 @@ func frames(n: int) -> void:
 
 func _run() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
+	main.play_intro = false
 	root.add_child(main)
 	var gs = root.get_node("GameState")
 	var player: CharacterBody3D = main.get_node("Player")
@@ -55,11 +58,22 @@ func _run() -> void:
 	await frames(60)
 	for d in doors + arches + sliders:
 		check(not _blocked(player, d), d[0] + " is passable when open")
+	var reached := _walkable(player, Vector2(1.4, 7.5))
+	var places := spots.duplicate()
+	places.merge({"the mirror": Vector2(9.4, 0.9), "the key spot": Vector2(11.0, 4.35), "the counter": Vector2(6.9, 1.5),
+		"the box": Vector2(1.1, 3.0), "the water dispenser": Vector2(8.2, 5.7), "the plant": Vector2(3.5, 7.9), "the metal shelf": Vector2(12.5, 5.1)})
+	for place in places:
+		check(reached.has(Vector2i((places[place] / STEP).round())), "can be walked to from the foyer: " + place)
+
 	for s in sliders:
 		main.get_node("CondoShell/" + s[0]).interact(player)
 	await frames(60)
 	for s in sliders:
 		check(_blocked(player, s), s[0] + " blocks when closed")
+
+	check(_fits(player, Vector3(6.9, 0.05, 1.5)), "there is room between the counter and the island")
+	check(not player.test_move(Transform3D(Basis(), Vector3(5.85, 0.05, 3.5)), Vector3(0, 0, -1.4)), "the island can be passed on the west")
+	check(not player.test_move(Transform3D(Basis(), Vector3(7.91, 0.05, 3.5)), Vector3(0, 0, -1.6)), "the island can be passed on the east")
 
 	# Interact ray: stand in front of the mirror, look at it.
 	player.global_position = Vector3(9.6, 0.0, 0.9)
@@ -80,6 +94,34 @@ func _run() -> void:
 
 	print("\n%d failure(s)" % fails)
 	quit(1 if fails else 0)
+
+## Every point on a fine grid the standing player can walk to from a start.
+func _walkable(player: CharacterBody3D, from: Vector2) -> Dictionary:
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.3
+	shape.height = 1.7
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	var space := player.get_world_3d().direct_space_state
+	var reached := {}
+	var seen := {}
+	var open: Array[Vector2i] = [Vector2i((from / STEP).round())]
+	while not open.is_empty():
+		var c: Vector2i = open.pop_back()
+		if seen.has(c):
+			continue
+		seen[c] = true
+		query.transform.origin = Vector3(c.x * STEP, 0.9, c.y * STEP)
+		if not space.intersect_shape(query, 1).is_empty():
+			continue
+		reached[c] = true
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			open.append(c + d)
+	return reached
+
+func _fits(player: CharacterBody3D, at: Vector3) -> bool:
+	return not player.test_move(Transform3D(Basis(), at), Vector3(0.01, 0, 0))
 
 ## True if the player capsule cannot move straight through the opening.
 func _blocked(player: CharacterBody3D, d: Array) -> bool:

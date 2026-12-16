@@ -103,6 +103,11 @@ func _build_ceiling() -> void:
 			Vector3(12.15, 0.1, 9.15), "ceiling", LAYER_WORLD)
 	# Hidden in the editor so the layout can be seen from above.
 	ceiling.visible = not Engine.is_editor_hint()
+	var c: Array = Layout.CORRIDOR
+	# Starts past the main ceiling's edge.
+	var corridor := _box("Corridor ceiling", Vector3(c[0] + c[2] / 2.0, Layout.WALL_HEIGHT + 0.05, c[1] + c[3] / 2.0 + 0.075),
+			Vector3(c[2] + 0.15, 0.1, c[3]), "ceiling", LAYER_WORLD)
+	corridor.visible = ceiling.visible
 
 
 func _build_balcony() -> void:
@@ -138,8 +143,10 @@ func _build_door(o: Array) -> void:
 	door.set("label", o[6])
 	door.set("unlock_flag", o[7])
 	if o[5] == "front":
-		door.set("can_open", false)
-		door.set("refuse_message", "Not now. (Front door lock: M5)")
+		door.set("usable_flag", "front_door_usable")
+		door.set("refuse_message", "I can't leave yet.")
+		# Out into the corridor, so it never swings into the player leaving.
+		door.set("open_angle_deg", -90.0)
 	var body := AnimatableBody3D.new()
 	body.collision_layer = LAYER_WORLD | LAYER_INTERACT
 	body.collision_mask = 0
@@ -197,8 +204,10 @@ func _build_furniture() -> void:
 			_box(f["name"], centre, size, kind, LAYER_WORLD)
 			_label(f["name"], centre + Vector3(0, h / 2.0 + 0.15, 0), 24, Color(1, 1, 1, 0.6))
 		else:
-			_prop(f["name"], f.get("msg", ""), centre, size, kind, LAYER_WORLD | LAYER_INTERACT)
-			_label(f["name"], centre + Vector3(0, h / 2.0 + 0.2, 0), 32, COLOURS[kind].lightened(0.3))
+			var prop := _prop(f["name"], f.get("msg", ""), centre, size, kind, LAYER_WORLD | LAYER_INTERACT,
+					f.get("gone_flag", ""))
+			# A child of its prop, so it is hidden with it.
+			_label(f["name"], Vector3(0, h / 2.0 + 0.2, 0), 32, COLOURS[kind].lightened(0.3), prop)
 	var rc: Array = Layout.RITUAL_CIRCLE
 	var circle := MeshInstance3D.new()
 	circle.name = "Ritual circle"
@@ -217,21 +226,26 @@ func _build_markers() -> void:
 	for m in Layout.MARKERS:
 		var centre := Vector3(m[1], 0.025, m[2])
 		# Interact layer only, so markers never block movement.
-		_prop(m[0], m[4], centre, Vector3(0.5, 0.05, 0.5), m[3], LAYER_INTERACT)
-		_label(m[0], centre + Vector3(0, 0.5, 0), 28, COLOURS[m[3]].lightened(0.3))
+		var marker := _prop(m[0], m[4], centre, Vector3(0.5, 0.05, 0.5), m[3], LAYER_INTERACT)
+		_label(m[0], Vector3(0, 0.5, 0), 28, COLOURS[m[3]].lightened(0.3), marker)
 
 
 func _build_lights() -> void:
 	for l in Layout.LIGHTS:
-		var light := OmniLight3D.new()
-		light.name = "Ceiling light"
-		light.position = Vector3(l[0], Layout.WALL_HEIGHT - 0.25, l[1])
-		light.light_color = Color(1.0, 0.86, 0.68)
-		light.light_energy = 1.1
-		light.omni_range = 5.5
-		light.shadow_enabled = true
-		light.add_to_group("house_lights")
-		add_child(light)
+		_ceiling_light(l).add_to_group("house_lights")
+	_ceiling_light(Layout.CORRIDOR_LIGHT)
+
+
+func _ceiling_light(at: Array) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	light.name = "Ceiling light"
+	light.position = Vector3(at[0], Layout.WALL_HEIGHT - 0.25, at[1])
+	light.light_color = Color(1.0, 0.86, 0.68)
+	light.light_energy = 1.1
+	light.omni_range = 5.5
+	light.shadow_enabled = true
+	add_child(light)
+	return light
 
 
 # --- Helpers ------------------------------------------------------------------
@@ -252,7 +266,8 @@ func _box(node_name: String, centre: Vector3, size: Vector3, colour: String, lay
 	return body
 
 
-func _prop(label: String, message: String, centre: Vector3, size: Vector3, colour: String, layer: int) -> StaticBody3D:
+func _prop(label: String, message: String, centre: Vector3, size: Vector3, colour: String, layer: int,
+		gone_flag := "") -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = label
 	body.position = centre
@@ -261,6 +276,7 @@ func _prop(label: String, message: String, centre: Vector3, size: Vector3, colou
 	body.set_script(PropScript)
 	body.set("label", label)
 	body.set("message", message)
+	body.set("gone_flag", gone_flag)
 	add_child(body)
 	_attach_box(body, Vector3.ZERO, size, colour)
 	return body
@@ -282,7 +298,7 @@ func _attach_box(parent: Node3D, offset: Vector3, size: Vector3, colour: String)
 	parent.add_child(shape)
 
 
-func _label(text: String, pos: Vector3, font_size: int, colour: Color) -> Label3D:
+func _label(text: String, pos: Vector3, font_size: int, colour: Color, parent: Node3D = self) -> Label3D:
 	var label := Label3D.new()
 	label.text = text
 	label.position = pos
@@ -291,7 +307,7 @@ func _label(text: String, pos: Vector3, font_size: int, colour: Color) -> Label3
 	label.outline_size = 8
 	label.modulate = colour
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	add_child(label)
+	parent.add_child(label)
 	return label
 
 

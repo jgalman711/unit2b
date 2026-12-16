@@ -14,8 +14,9 @@ const SWING_TIME := 0.45
 @export var open_angle_deg := 90.0
 ## Locked while this GameState flag is false. Empty = never locked.
 @export var unlock_flag := ""
-## False for doors the player may not open yet (shows refuse_message).
-@export var can_open := true
+## Shows refuse_message instead of opening while this GameState flag is false.
+## Empty = always usable.
+@export var usable_flag := ""
 @export var refuse_message := ""
 
 var _slab: Node3D
@@ -36,8 +37,12 @@ func is_locked() -> bool:
 	return unlock_flag != "" and not GameState.get_flag(unlock_flag, false)
 
 
+func is_usable() -> bool:
+	return usable_flag == "" or GameState.get_flag(usable_flag, false)
+
+
 func get_prompt() -> String:
-	if not can_open:
+	if not is_usable():
 		return label
 	if is_locked():
 		return "%s (locked)" % label
@@ -45,7 +50,7 @@ func get_prompt() -> String:
 
 
 func interact(_player: Node) -> void:
-	if not can_open:
+	if not is_usable():
 		Events.message_shown.emit(refuse_message)
 		return
 	if is_locked():

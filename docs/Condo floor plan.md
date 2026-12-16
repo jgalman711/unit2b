@@ -32,7 +32,7 @@ The killer sees through the dark. A hiding spot only fails if he spots the playe
 | --- | --- | --- |
 | Nursery | 3.4 × 3.6 | Second bedroom, the dead child's room. Locked in both timelines. Crib, ritual circle, the box and the cult lore. |
 | Bathroom | 2 × 3.6 | An ordinary room. The door never locks. |
-| Kitchen | 3 × 4.8 | Two openings and an island to circle. The wife's line is spoken here. Calendar on the wall. |
+| Kitchen | 3 × 4.8 | Two openings and an island to circle. The goodbye (intro) and the warning (first trip) happen here. Calendar on the wall. |
 | Master bedroom | 3.6 × 4.8 | Past spawn point and the mirror. No exit opens until the mirror is taken. Nursery key hidden here. Built-in wardrobe with a hidden space behind it. |
 | Hallway | 5.4 × 1.2 | Links foyer, nursery, bathroom and kitchen. Linen cabinet. |
 | Foyer | 2.8 × 4.2 | Front door, coat closet, intercom. |
@@ -56,6 +56,7 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Foyer | 0 | 4.8 | 2.8 | 4.2 |
 | Living and dining | 2.8 | 4.8 | 9.2 | 4.2 |
 | Balcony | 12 | 0.4 | 1.4 | 8.2 |
+| Corridor outside the front door (not in the drawing; the intro ends there) | -1 | 9 | 4 | 1.8 |
 
 **Openings:**
 
@@ -84,15 +85,15 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Toilet* | 3.6 | 1.4 | 0.5 | 0.6 |
 | Vanity* | 4.9 | 2.0 | 0.45 | 1.0 |
 | Kitchen counter, top run* | 5.5 | 0.1 | 2.8 | 0.6 |
-| Kitchen counter, side run* | 5.5 | 0.1 | 0.6 | 3.0 |
+| Kitchen counter, side run* | 5.5 | 0.1 | 0.6 | 1.4 |
 | Fridge* | 7.6 | 0.8 | 0.7 | 0.7 |
-| Kitchen island | 6.6 | 2.0 | 1.2 | 0.8 |
-| Master bed | 8.6 | 1.8 | 2.0 | 1.8 |
+| Kitchen island | 6.3 | 2.3 | 1.2 | 0.8 |
+| Master bed (queen size) | 8.6 | 2.38 | 2.0 | 1.5 |
 | Linen cabinet | 0.1 | 3.65 | 0.9 | 0.4 |
 | Coat closet | 0.1 | 5.0 | 0.6 | 1.8 |
 | TV console* | 4.2 | 4.9 | 2.4 | 0.3 |
 | Sofa | 4.4 | 7.6 | 2.4 | 0.8 |
-| Dining table* | 8.6 | 5.6 | 1.6 | 1.0 |
+| Dining table* | 8.6 | 6.0 | 1.6 | 1.0 |
 | Water dispenser | 8.0 | 4.9 | 0.38 | 0.38 |
 | Plant (draft) | 3.1 | 8.4 | 0.5 | 0.5 |
 | AC condenser 1 | 12.2 | 0.6 | 1.0 | 0.6 |
@@ -104,12 +105,14 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Point | x | y |
 | --- | --- | --- |
 | Mirror and past spawn | 8.75 | 0.9 |
-| Nursery key search spot | 10.4 | 4.55 |
+| Nursery key search spot (nightstand) | 11.65 | 4.5 |
 | Ritual circle centre (radius 0.75) | 1.7 | 1.3 |
 | Calendar (kitchen wall, draft) | 6.9 | 0.95 |
 
-Hiding spot markers, in the order of the list above: (3.1, 1.1), (0.55, 3.85), (0.4, 5.9), (7.2, 2.4), (11.2, 0.8), (9.6, 2.7), (5.6, 8.7), (12.7, 2.15).
+Hiding spot markers, in the order of the list above: (3.1, 1.1), (0.55, 3.85), (0.4, 5.9), (6.9, 2.7), (11.2, 0.8), (9.6, 3.1), (5.6, 8.7), (12.7, 2.15).
 
 The master bedroom slider opens on its south half (y 2.3 to 3.6), because the AC condensers sit outside its north half. The living-room slider opens on its north half.
+
+**Moved from the drawing (2026-12-16)** so a 0.6 m wide player fits through, with about 0.7 m or more on each way round: the bed (it sealed off the mirror corner), the nightstand, the kitchen side counter and island (the island could not be circled, nor the calendar reached) and the dining table (it blocked the way from the bedroom door to the kitchen). `tests/m1_test.gd` checks that every room and important prop can be walked to.
 
 The metal shelf is not in the original drawing. It is placed beside the living-room slider as a draft; in the present it has fallen across that slider unless the player fixed it in the past.

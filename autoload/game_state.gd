@@ -35,6 +35,14 @@ func set_flag(flag_name: String, value: Variant) -> void:
 	Events.flag_changed.emit(flag_name, value)
 
 
+## Forgets every world flag (not knowledge). Listeners hear each one go false.
+func clear_flags() -> void:
+	var old := flags.keys()
+	flags = {}
+	for flag_name: String in old:
+		Events.flag_changed.emit(flag_name, false)
+
+
 func knows(key: String) -> bool:
 	return knowledge.get(key, false)
 

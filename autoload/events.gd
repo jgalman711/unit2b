@@ -14,3 +14,7 @@ signal checkpoint_reached(id: String)
 signal interact_prompt_changed(text: String)
 ## A short line shown on the HUD (interaction results, locked doors, debug).
 signal message_shown(text: String)
+## The dialogue line to show as a subtitle; null clears it.
+signal subtitle_changed(line: DialogueLine)
+## A dialogue sequence played to its end (not when it was cut off).
+signal dialogue_finished(id: String)

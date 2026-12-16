@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/condo/condo_shell.tscn" id="2_condo"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="5_wife"]
+[ext_resource type="PackedScene" path="res://scenes/npc/killer.tscn" id="6_killer"]
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 1
@@ -25,3 +27,14 @@ environment = SubResource("Environment_night")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 8.2)
 
 [node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="PresentStart" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 8.2)
+
+[node name="Previews" type="Node3D" parent="."]
+
+[node name="Wife" parent="Previews" instance=ExtResource("5_wife")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.55, 0, 1.15)
+
+[node name="Killer" parent="Previews" instance=ExtResource("6_killer")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.6, 0, 7.5)

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="IntroData" format=3]
+
+[ext_resource type="Script" path="res://scenes/intro/intro_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/intro_goodbye.tres" id="2_goodbye"]
+
+[resource]
+script = ExtResource("1_data")
+fade_in_time = 2.5
+hold_time = 2.0
+release_time = 1.6
+goodbye = ExtResource("2_goodbye")
+talk_objective = "Say goodbye to your wife"
+leave_objective = "Leave for the airport"
+fade_out_time = 1.2
+card_text = "3 days later"
+card_time = 3.0

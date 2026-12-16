@@ -1,0 +1,124 @@
+extends SceneTree
+## Plays the intro from the bedroom to the present, walking with real input.
+## Run from the repo root: godot --headless -s tests/intro_test.gd
+
+var fails := 0
+var player: CharacterBody3D
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(cond: bool, what: String) -> void:
+	print(("PASS  " if cond else "FAIL  ") + what)
+	if not cond: fails += 1
+
+func frames(n: int) -> void:
+	for i in n: await physics_frame
+
+## Waits until the condition holds; false after too long.
+func until(cond: Callable, seconds: float) -> bool:
+	for i in int(seconds * 60):
+		if cond.call(): return true
+		await physics_frame
+	return cond.call()
+
+## Walks in a straight line to a plan point.
+func walk_to(x: float, z: float) -> bool:
+	var target := Vector3(x, 0, z)
+	Input.action_press("move_forward")
+	var there := false
+	for i in 600:
+		var to := target - player.global_position
+		to.y = 0
+		if to.length() < 0.15:
+			there = true
+			break
+		player.rotation.y = atan2(-to.x, -to.z)
+		await physics_frame
+	Input.action_release("move_forward")
+	await frames(10)
+	return there
+
+func walk(points: Array) -> bool:
+	for p in points:
+		if not await walk_to(p[0], p[1]):
+			print("      stuck at ", player.global_position, " going to ", p)
+			return false
+	return true
+
+func _run() -> void:
+	var gs = root.get_node("GameState")
+	var objectives = root.get_node("Objectives")
+	var dialogue = root.get_node("Dialogue")
+	var said := []
+	root.get_node("Events").message_shown.connect(func(t): said.append(t))
+	root.get_node("Events").subtitle_changed.connect(func(l): if l != null: said.append(l.text))
+	var prompts := []
+	root.get_node("Events").interact_prompt_changed.connect(func(t): if t != "": prompts.append(t))
+
+	var main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	player = main.get_node("Player")
+	var intro = main.get_node("Intro")
+	var shell = main.get_node("CondoShell")
+	var mirror = shell.get_node("Ancient mirror")
+	var held = intro.get_node_or_null("HeldMirror")
+	if held == null: held = player.get_camera().get_node("HeldMirror")
+
+	# 1. Holding the mirror, then putting it down.
+	await frames(30)
+	check(player.global_position.distance_to(Vector3(9.6, 0, 0.9)) < 0.1, "he starts in the master bedroom")
+	check(held.is_visible_in_tree() and held.get_parent() == player.get_camera(), "he is holding the mirror")
+	check(not mirror.visible, "it is not on the dresser as well")
+	check(not player.controls_enabled, "he cannot move yet")
+	check(await until(func(): return player.controls_enabled, 10.0), "he lets go of it and can move")
+	check(not held.visible and mirror.visible, "the mirror is on the dresser")
+	await frames(20)
+	check(said.is_empty() and prompts.is_empty(), "nothing is said or prompted about the mirror (got %s %s)" % [said, prompts])
+	check(mirror.find_children("*", "Label3D", false, false).all(func(l): return not l.visible), "its graybox label is hidden")
+	check(objectives.current == "Say goodbye to your wife", "then he is told to say goodbye")
+
+	# The front door will not open yet.
+	var front = shell.get_node("front_door")
+	front.interact(player)
+	check(not front.is_open(), "the front door stays shut before the goodbye")
+
+	# 2. Through the bedroom door to the kitchen.
+	shell.get_node("master_door").interact(player)
+	await frames(40)
+	check(await walk([[9.8, 2.02], [10.95, 2.03], [10.95, 4.3], [9.2, 4.3], [9.2, 5.4], [7.2, 5.65], [7.2, 4.0], [5.9, 3.6], [5.9, 2.0], [6.55, 1.95]]), "he can walk from the bedroom to his wife")
+	player.rotation.y = 0.0
+	player.get_node("Head").rotation.x = deg_to_rad(-10)
+	await frames(5)
+	check(player._focused == intro.get_node("Wife"), "he can talk to her")
+	intro.get_node("Wife").interact(player)
+	check(dialogue.is_playing(), "they talk")
+	check(await until(func(): return objectives.current == "Leave for the airport", 40.0), "after it he has to leave")
+	intro.get_node("Wife").interact(player)
+	check(dialogue._sequence.id == "wife_guard_bedroom", "talking again: she hurries him")
+
+	# 3. Out of the front door.
+	check(await walk([[5.9, 2.0], [5.9, 3.6], [4.8, 4.2], [1.2, 4.2], [1.1, 8.2]]), "he can walk to the front door")
+	front.interact(player)
+	check(front.is_open(), "the front door opens")
+	await frames(40)
+	Input.action_press("move_forward")
+	player.rotation.y = PI
+	check(await until(func(): return intro._leaving, 5.0), "walking out ends the intro")
+	Input.action_release("move_forward")
+	check(player.is_on_floor() and player.global_position.z > 9.2, "he is outside the unit")
+	check(not player.controls_enabled, "he stops")
+
+	# 4. Three days later.
+	check(await until(func(): return player.controls_enabled, 15.0), "the present starts")
+	check(gs.timeline == gs.Timeline.PRESENT, "it is the present")
+	check(player.global_position.distance_to(Vector3(1.4, 0, 8.2)) < 0.1, "he is at the front door, inside")
+	check(gs.flags.is_empty(), "nothing carries over from the intro (got %s)" % gs.flags)
+	check(absf(shell.get_node("master_door")._slab.rotation.y) < 0.01 and absf(front._slab.rotation.y) < 0.01, "the doors are shut again")
+	check(objectives.current == "Find out what happened", "the first objective shows")
+	check(mirror.find_children("*", "Label3D", false, false).all(func(l): return l.visible), "the graybox labels are back")
+	check(not main.get_node("Previews").visible, "the wife and killer are not standing about")
+	check(await until(func(): return main.get_node_or_null("Intro") == null, 6.0), "the intro is gone")
+
+	print("\n%d failure(s)" % fails)
+	quit(1 if fails else 0)

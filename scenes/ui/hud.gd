@@ -1,15 +1,18 @@
 extends CanvasLayer
-## HUD: objective list (upper left), centre dot and interact prompt, and a
-## short message line for interactions.
+## HUD: objective list (upper left), centre dot and interact prompt, a short
+## message line for interactions, and dialogue subtitles at the bottom.
 
 const MESSAGE_TIME := 3.0
 const FADE_TIME := 2.5
+const SUBTITLE_WIDTH := 1100.0
 
 var _objectives: VBoxContainer
 var _current: Label
 var _prompt: Label
 var _message: Label
 var _message_tween: Tween
+var _subtitle_panel: PanelContainer
+var _subtitle: RichTextLabel
 
 
 func _ready() -> void:
@@ -37,15 +40,50 @@ func _ready() -> void:
 
 	_message = _make_label(24, Color(0.95, 0.92, 0.85))
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_band(_message, 0.8, 0.0)
+	_band(_message, 0.72, 0.0)
 	_message.offset_left = 240.0
 	_message.offset_right = -240.0
 	root.add_child(_message)
 
+	_build_subtitle(root)
+
 	Events.objective_changed.connect(_on_objective_changed)
 	Events.interact_prompt_changed.connect(_on_prompt_changed)
 	Events.message_shown.connect(_on_message)
+	Events.subtitle_changed.connect(_on_subtitle_changed)
 	_on_objective_changed()
+
+
+## A dark strip near the bottom that fits its text and grows upward.
+func _build_subtitle(root: Control) -> void:
+	_subtitle_panel = PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0.6)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 20.0
+	style.content_margin_right = 20.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 10.0
+	_subtitle_panel.add_theme_stylebox_override("panel", style)
+	_subtitle_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_subtitle_panel.anchor_left = 0.5
+	_subtitle_panel.anchor_right = 0.5
+	_subtitle_panel.anchor_top = 0.93
+	_subtitle_panel.anchor_bottom = 0.93
+	_subtitle_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_subtitle_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_subtitle_panel.visible = false
+	root.add_child(_subtitle_panel)
+
+	_subtitle = RichTextLabel.new()
+	_subtitle.fit_content = true
+	_subtitle.scroll_active = false
+	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle.custom_minimum_size.x = SUBTITLE_WIDTH
+	_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_subtitle.add_theme_font_size_override("normal_font_size", 30)
+	_subtitle_panel.add_child(_subtitle)
 
 
 func _make_label(font_size: int, colour: Color) -> Label:
@@ -85,7 +123,7 @@ func _on_objective_changed() -> void:
 
 
 func _on_prompt_changed(text: String) -> void:
-	_prompt.text = "[E]  " + text if text != "" else ""
+	_prompt.text = "[E / Click]  " + text if text != "" else ""
 
 
 func _on_message(text: String) -> void:
@@ -96,3 +134,17 @@ func _on_message(text: String) -> void:
 	_message_tween = create_tween()
 	_message_tween.tween_interval(MESSAGE_TIME)
 	_message_tween.tween_property(_message, "modulate:a", 0.0, 0.6)
+
+
+func _on_subtitle_changed(line: DialogueLine) -> void:
+	_subtitle_panel.visible = line != null
+	if line == null:
+		return
+	_subtitle.clear()
+	if line.speaker != null and line.speaker.display_name != "":
+		_subtitle.push_color(line.speaker.colour)
+		_subtitle.add_text(line.speaker.display_name + ":  ")
+		_subtitle.pop()
+	_subtitle.add_text(line.text)
+	# Shrink back after a longer line.
+	_subtitle_panel.reset_size()

@@ -18,7 +18,7 @@ Build a playable graybox of the whole game first, then swap in free Megascans ar
 | Power | On in the past until the wife has left; then the killer cuts it. Off for the whole present. |
 | Saving | Checkpoints at story beats. Mirror travel does not save. |
 | Art pass 1 | Placeholder primitives (CSG and MeshInstance3D boxes, capsules, cylinders) |
-| Art pass 2 | Only free Quixel Megascans from Fab, plus simple modelled pieces where Megascans has no match |
+| Art pass 2 | Only free Quixel Megascans from Fab and the Old Furniture Pack (see [assets.md](assets.md)), plus simple modelled pieces where Megascans has no match |
 | HUD | Objective list in the upper left; interact prompt at screen centre |
 | Out of scope | Combat, inventory grids, multiple endings, voice acting beyond placeholder lines |
 
@@ -31,7 +31,7 @@ Each milestone ends with something playable. Hand Claude Code one milestone at a
 | 1. Graybox | M1 Player and condo blockout | You can walk the whole 2BR unit in primitives, open doors, crouch and interact with labelled boxes. |
 | 1. Graybox | M2 Timelines and mirror | Using the mirror swaps past and present, each timeline pauses while the other plays, checkpoints save, and death reloads the last checkpoint. |
 | 1. Graybox | M3 State and small changes | Plant, cabinets, metal shelf and calendar carry over from past to present. |
-| 1. Graybox | M4 Wife and power | The wife follows her routine, says her kitchen line, blocks the key search, and leaves for good after the dispenser falls; the killer then cuts the power. |
+| 1. Graybox | M4 Wife and power | The wife follows her routine, brushes off his warning, blocks the key search, and leaves for good after the dispenser falls; the killer then cuts the power. |
 | 1. Graybox | M5 Killer | After the power cut, the executioner picks his entry from lock states, plays its sound cue, searches, chases, and kills on contact. Hiding works. |
 | 1. Graybox | M6 Puzzles and ending | Nursery key, box, phone pattern, police call, siren, killer flees, final present and ending all play start to finish. |
 | 2. Art | M7 Megascans pass | Graybox meshes are swapped for Megascans props and surfaces room by room, with gaps filled by simple modelled pieces. |
@@ -108,9 +108,9 @@ The past is one continuous night. While the player is in one timeline, the other
 
 | State | Behaviour |
 | --- | --- |
-| `KITCHEN` | Idles in the kitchen. First time the player enters, plays the line: she laughs that he said something weird and promises nothing bad will happen. Player answers he does not remember. Then the memory-blanks monologue. |
+| `KITCHEN` | Idles in the kitchen. On the first trip the player has to warn her: someone is coming to kill her. She laughs it off (`wife_warned`). This is the "weird" thing she mentions in the intro. |
 | `GUARD_BEDROOM` | While she is home, if the player searches the master bedroom key spot, she calls out "Hey, you better hurry up, you don't want to be late for your flight" and the search is cancelled. |
-| `WARNED` | If the player chooses to warn her, she laughs it off. Nothing changes. |
+| `WARNED` | After the warning. She does not believe him; nothing changes. |
 | `ANGRY` | Triggered by `dispenser_knocked`. Short angry line, takes her keys and walks to the front door. Her phone stays behind. |
 | `GONE` | Leaves the unit and never comes back during the game. Sets `wife_left`, which starts the killer's sequence. |
 
@@ -157,10 +157,12 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 ## Puzzles, ending and HUD
 
+**Intro** (built 2026-12-16, `scenes/intro/`): on the night he leaves, he puts the mirror down in the master bedroom, talks to his wife in the kitchen (she teases him about something "weird" he said earlier) and walks out of the front door. Black, "3 days later", then the present. All world flags are cleared at its end.
+
 **Critical path of the winning run:**
 
 1. Retrieve the mirror in the master bedroom.
-2. Hear the wife's kitchen line.
+2. Warn the wife in the kitchen; she brushes it off.
 3. Knock over the dispenser; she leaves for the store for good, leaving her phone behind.
 4. The killer cuts the power, comes in and starts hunting. Steps 5 to 10 are all done while he hunts.
 5. Search the master bedroom for the nursery key (blocked while she is home).

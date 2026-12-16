@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/intro/intro.gd" id="1_intro"]
+[ext_resource type="Resource" path="res://scenes/intro/intro_data.tres" id="2_data"]
+[ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="3_wife"]
+[ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="4_sequence"]
+[ext_resource type="Resource" path="res://dialogue/lines/intro_goodbye.tres" id="5_goodbye"]
+[ext_resource type="Resource" path="res://dialogue/lines/wife_guard_bedroom.tres" id="6_hurry"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_mirror"]
+albedo_color = Color(0.22, 0.42, 0.95, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_mirror"]
+material = SubResource("Mat_mirror")
+size = Vector3(0.3, 0.5, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_exit"]
+size = Vector3(3.8, 2, 1)
+
+[sub_resource type="LabelSettings" id="Label_card"]
+font_size = 44
+
+[node name="Intro" type="Node3D"]
+script = ExtResource("1_intro")
+data = ExtResource("2_data")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 0, 0.9)
+
+[node name="HeldMirror" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, 0, -0.1, -0.6)
+mesh = SubResource("Mesh_mirror")
+
+[node name="MirrorRest" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.68, 1.05, 0.9)
+
+[node name="Wife" parent="." instance=ExtResource("3_wife")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.55, 0, 1.15)
+dialogues = Array[ExtResource("4_sequence")]([ExtResource("5_goodbye"), ExtResource("6_hurry")])
+repeat_last = true
+
+[node name="ExitArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 10.2)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExitArea"]
+shape = SubResource("Shape_exit")
+
+[node name="Screen" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Black" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Card" type="Label" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+label_settings = SubResource("Label_card")
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="1_sequence"]
+[ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://dialogue/speakers/husband.tres" id="sp_husband"]
+[ext_resource type="Resource" path="res://dialogue/speakers/wife.tres" id="sp_wife"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "All packed?"
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "Yeah. It's only three days."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "So, are you done being weird?"
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "Weird how?"
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "What you said to me earlier. You looked so serious."
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "Earlier? I was packing."
+
+[sub_resource type="Resource" id="line_7"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "(laughs) Okay, stop. Nothing bad is going to happen. I promise."
+
+[sub_resource type="Resource" id="line_8"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "...Okay."
+
+[sub_resource type="Resource" id="line_9"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Hey, you better hurry up, you don't want to be late for your flight."
+
+[resource]
+script = ExtResource("1_sequence")
+id = "intro_goodbye"
+is_draft = false
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7"), SubResource("line_8"), SubResource("line_9")])

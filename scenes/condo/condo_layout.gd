@@ -29,6 +29,10 @@ const WALLS := [
 	[2.8, 4.8, 2.8, 9.0],     # foyer / living
 	[10.4, 0.0, 10.4, 1.6],   # built-in wardrobe, west side
 	[10.4, 1.6, 12.0, 1.6],   # built-in wardrobe, south side
+	[-1.0, 9.0, -0.15, 9.0],  # corridor outside the front door, north side
+	[-1.0, 9.0, -1.0, 10.8],  # corridor, west end
+	[3.0, 9.0, 3.0, 10.8],    # corridor, east end
+	[-1.0, 10.8, 3.0, 10.8],  # corridor, south side
 ]
 
 ## id, x1, y1, x2, y2, type, label, unlock flag ("" = never locked).
@@ -60,7 +64,13 @@ const ROOMS := [
 	["Hallway", 0.0, 3.6, 5.4, 1.2],
 	["Foyer", 0.0, 4.8, 2.8, 4.2],
 	["Living and dining", 2.8, 4.8, 9.2, 4.2],
+	["Corridor", -1.0, 9.0, 4.0, 1.8],
 ]
+
+## The short piece of building corridor outside the front door: x, y, width,
+## depth, and its light, which is the building's and not in house_lights.
+const CORRIDOR := [-1.0, 9.0, 4.0, 1.8]
+const CORRIDOR_LIGHT := [1.0, 9.9]
 
 ## Room name labels painted on the floor: name, x, y.
 const ROOM_LABELS := [
@@ -96,19 +106,20 @@ const FURNITURE := [
 	{"name": "Vanity", "rect": [4.9, 2.0, 0.45, 1.0], "h": 0.85, "kind": "structure"},
 	# Kitchen
 	{"name": "Counter", "rect": [5.5, 0.1, 2.8, 0.6], "h": 0.9, "kind": "structure"},
-	{"name": "Counter", "rect": [5.5, 0.7, 0.6, 2.4], "h": 0.9, "kind": "structure"},
+	{"name": "Counter", "rect": [5.5, 0.7, 0.6, 0.8], "h": 0.9, "kind": "structure"},
 	{"name": "Fridge", "rect": [7.6, 0.8, 0.7, 0.7], "h": 1.8, "kind": "structure"},
-	{"name": "Kitchen island", "rect": [6.6, 2.0, 1.2, 0.8], "h": 0.9, "kind": "hide",
+	{"name": "Kitchen island", "rect": [6.3, 2.3, 1.2, 0.8], "h": 0.9, "kind": "hide",
 		"msg": "Hiding spot: behind the kitchen island. (Hiding: M5)"},
 	{"name": "Calendar", "rect": [6.65, 0.08, 0.5, 0.03], "base": 1.3, "h": 0.6, "kind": "interact",
 		"msg": "The calendar. Drawings made in the past show in the present. (M3)"},
 	# Master bedroom
 	{"name": "Dresser", "rect": [8.5, 0.4, 0.5, 1.0], "h": 0.8, "kind": "structure"},
-	{"name": "Ancient mirror", "rect": [8.55, 0.75, 0.25, 0.3], "base": 0.8, "h": 0.5, "kind": "interact",
+	{"name": "Ancient mirror", "rect": [8.64, 0.75, 0.08, 0.3], "base": 0.8, "h": 0.5, "kind": "interact",
+		"gone_flag": "mirror_taken",
 		"msg": "The ancient mirror. (Mirror travel: M2)"},
-	{"name": "Master bed", "rect": [8.6, 1.8, 2.0, 1.8], "h": 0.55, "kind": "hide",
+	{"name": "Master bed", "rect": [8.6, 2.38, 2.0, 1.5], "h": 0.55, "kind": "hide",
 		"msg": "Hiding spot: under the master bed. (Hiding: M5)"},
-	{"name": "Nightstand (key spot)", "rect": [10.2, 4.3, 0.45, 0.4], "h": 0.6, "kind": "interact",
+	{"name": "Nightstand (key spot)", "rect": [11.42, 4.3, 0.45, 0.4], "h": 0.6, "kind": "interact",
 		"msg": "Where the nursery key is hidden in the past. (M4)"},
 	# Hallway
 	{"name": "Linen cabinet", "rect": [0.1, 3.7, 0.9, 0.4], "h": 2.0, "kind": "hide",
@@ -120,7 +131,7 @@ const FURNITURE := [
 	{"name": "TV console", "rect": [4.2, 4.9, 2.4, 0.3], "h": 0.5, "kind": "structure"},
 	{"name": "Sofa", "rect": [4.4, 7.6, 2.4, 0.8], "h": 0.85, "kind": "hide",
 		"msg": "Hiding spot: behind the sofa. (Hiding: M5)"},
-	{"name": "Dining table", "rect": [8.6, 5.6, 1.6, 1.0], "h": 0.75, "kind": "structure"},
+	{"name": "Dining table", "rect": [8.6, 6.0, 1.6, 1.0], "h": 0.75, "kind": "structure"},
 	{"name": "Water dispenser", "rect": [8.0, 4.9, 0.38, 0.38], "h": 1.1, "kind": "interact",
 		"msg": "The water dispenser. Knocking it over sends her to the store. (M4)"},
 	{"name": "Plant", "rect": [3.1, 8.4, 0.5, 0.5], "h": 1.0, "kind": "interact",
