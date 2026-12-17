@@ -1,19 +1,18 @@
 class_name NurserySearch
 extends Node3D
 ## Act 1, from his return on: locking the door has not saved her; she lies
-## somewhere else. He goes back and asks her where the nursery key is, gets it in
-## the present from the nightstand, and finds the password of the box in the
-## nursery.
+## somewhere else. If he locks the balcony windows too, the neighbor's note tells
+## him where she would be safe. He sends her there, the power goes out, and Act 1
+## is over.
 ##
-## On the side: if he locks the balcony window too, the neighbor's note tells him
-## where she would be safe. He sends her there, the power goes out, and Act 1 is
-## over. He can do that before or after the nursery.
+## The nursery (the key in the nightstand, the box's password) is built here but
+## belongs to Act 2: nothing tells him where the key is yet (`KEY_SPOT`).
 ##
 ## He can travel whenever he likes, so this part runs on in both timelines. The
 ## objective stays the same for as long as she is dead.
 
 ## Knowledge, in the order he gains it. `needs` and `learns` in
-## dialogue/topics/wife_past.tres use the first two.
+## dialogue/topics/wife_past.tres use the first.
 const STILL_DEAD := "still_dead_known"
 const KEY_SPOT := "key_spot_known"
 const PASSWORD := "box_password_known"

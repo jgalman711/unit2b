@@ -20,8 +20,9 @@ extends Resource
 @export var box_lines: DialogueSequence
 
 @export_group("The neighbor")
-## Seconds from her leaving to the power cut.
-@export var power_cut_delay := 4.0
+## Seconds from her leaving to the power cut, which starts Act 2. At least
+## 15 (user, 2026-12-18).
+@export var power_cut_delay := 15.0
 ## Shown then, until Act 2 is built.
 @export var act_over := ""
 

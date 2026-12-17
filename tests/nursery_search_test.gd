@@ -1,6 +1,7 @@
 extends SceneTree
-## Act 1, the nursery search, starting straight in it: she is still dead, he asks her about the key,
-## then the nursery and the box. Run from the repo root: godot --headless -s tests/nursery_search_test.gd
+## Act 1 after the first trip, starting straight in it: she is still dead, he talks to her (not about
+## the key), then the nursery and the box, which belong to Act 2 and are reached here by hand. Run
+## from the repo root: godot --headless -s tests/nursery_search_test.gd
 
 var fails := 0
 var player: CharacterBody3D
@@ -85,37 +86,32 @@ func _run() -> void:
 	press("interact")
 	await frames(30)
 	check(view.visible and not player.can_act() and not main.get_node("HUD")._dot.visible, "what he can say shows")
-	check(view._buttons.size() == 4, "four options (got %d)" % view._buttons.size())
+	check(view._buttons.size() == 3, "three options, none about the nursery (got %d)" % view._buttons.size())
+	check(not view._buttons.any(func(b): return "nursery" in b.text or "key" in b.text), "she is not asked about the key")
 	press("move_back")
 	await frames(2)
 	check(view._focused() == 1, "S goes down the list")
 	press("move_forward")
 	await frames(2)
-	check(view._focused() == 0 and "nursery" in view._buttons[0].text, "W goes up, to the key")
+	check(view._focused() == 0 and "mirror" in view._buttons[0].text, "W goes up, to the mirror")
 	press("interact")
 	await frames(5)
-	check(not view.visible and dialogue._sequence != null and dialogue._sequence.id == "wife_nursery_key", "E picks it and she answers")
-	check(not gs.knows("key_spot_known"), "he does not know yet")
+	check(not view.visible and dialogue._sequence != null and dialogue._sequence.id == "wife_mirror", "E picks it and she answers")
 	for i in 4:
 		await frames(20)
 		dialogue.advance()
-	check(gs.knows("key_spot_known") and objectives.current == "Prevent the murder of your wife", "now he knows where the key is")
 	await frames(20)
 	check(view.visible and dialogue.in_conversation(), "he can go on asking")
 	check(view._buttons[0].get_theme_color("font_color") == view.ASKED_COLOUR, "what he has asked is dimmed")
-	view._buttons[1].pressed.emit()
-	check(dialogue._sequence != null and dialogue._sequence.id == "wife_mirror", "clicking an option picks it")
-	for i in 4:
-		await frames(20)
-		dialogue.advance()
-	await frames(20)
 	var three := InputEventKey.new()
-	three.physical_keycode = KEY_4
+	three.physical_keycode = KEY_3
 	three.pressed = true
 	Input.parse_input_event(three)
 	await frames(5)
-	check(not view.visible and not dialogue.is_playing() and player.can_act(), "4 picks the last one, which ends it")
+	check(not view.visible and not dialogue.is_playing() and player.can_act(), "3 picks the last one, which ends it")
 
+	# The nursery is for Act 2, which will say how he learns where the key is.
+	gs.learn("key_spot_known")
 	drawer.interact(player)
 	panel.interact(player)
 	check(drawer.is_open() and not panel.is_removed() and dialogue._sequence.id == "wife_guard_bedroom", "in the past she stops him at the false bottom")
@@ -204,8 +200,8 @@ func _run() -> void:
 	await aim(Vector3(6.55, 0, 1.95), wife.global_position + Vector3(0, 1.3, 0))
 	player._focused.interact(player)
 	await frames(5)
-	check(dialogue._choices.size() == 6 and "2A" in dialogue._choices[4].text, "now he can ask her to go to 2A")
-	dialogue.choose(4)
+	check(dialogue._choices.size() == 5 and "2A" in dialogue._choices[3].text, "now he can ask her to go to 2A")
+	dialogue.choose(3)
 	for i in 3:
 		await frames(20)
 		dialogue.advance()
@@ -226,7 +222,9 @@ func _run() -> void:
 	await frames(300)
 	check(not gs.get_flag("power_cut"), "that night waits while he is away")
 	await travel()
-	await frames(260)
+	await frames(500)
+	check(not gs.get_flag("power_cut"), "not straight away")
+	await frames(500)
 	check(gs.get_flag("power_cut") and lights.all(func(l): return not l.visible), "then the power goes out")
 	check(messages.back() == "(End of Act 1. The hunt comes next.)" and objectives.current == "Prevent the murder of your wife", "and Act 1 is over")
 
