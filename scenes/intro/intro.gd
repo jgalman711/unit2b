@@ -7,7 +7,7 @@ extends Node3D
 ##      taking over his body (Act 2 starts here, on the same line); the game
 ##      does not say so.
 ##   3. He wakes up in the bedroom wardrobe, a mirror in his hands and a secret
-##      compartment open in front of him. The player puts the mirror back.
+##      compartment open in front of him. He puts the mirror back.
 ##   4. He says goodbye to his wife and walks out of the front door. Black, the
 ##      title card, then `finished`.
 ##
@@ -28,7 +28,6 @@ var _leaving := false
 @onready var _held_mirror: Node3D = $HeldMirror
 @onready var _wake_spot: Marker3D = $WakeSpot
 @onready var _rest: Marker3D = $MirrorRest
-@onready var _hook: InteractSpot = $MirrorRest/Hook
 @onready var _exit: Area3D = $ExitArea
 @onready var _eyes: Eyelids = $Screen/Eyes
 @onready var _black: ColorRect = $Screen/Black
@@ -39,7 +38,6 @@ func _ready() -> void:
 	_card.text = data.card_text
 	_card.modulate.a = 0.0
 	Events.dialogue_finished.connect(_on_dialogue_finished)
-	_hook.used.connect(_put_mirror_back)
 	_exit.body_entered.connect(_on_exit_entered)
 
 
@@ -73,12 +71,9 @@ func _on_dialogue_finished(id: String) -> void:
 		data.packed.id:
 			_black_out()
 		data.wake_lines.id:
-			_hook.enabled = true
-			_player.only_use = _hook
-			_player.controls_enabled = true
+			_put_mirror_back()
 		data.compartment_lines.id:
 			GameState.set_flag(PANEL_FLAG, false)
-			_player.only_use = null
 			_player.controls_enabled = true
 			Objectives.set_objective(data.goodbye_objective)
 		data.goodbye.id:
@@ -110,8 +105,6 @@ func _black_out() -> void:
 
 
 func _put_mirror_back() -> void:
-	_hook.enabled = false
-	_player.controls_enabled = false
 	_held_mirror.reparent(self)
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(_held_mirror, "global_transform", _rest.global_transform, data.return_time)
@@ -133,7 +126,6 @@ func _leave() -> void:
 		return
 	_leaving = true
 	_player.controls_enabled = false
-	_player.only_use = null
 	Dialogue.stop()
 	var fade := create_tween()
 	fade.tween_property(_black, "color:a", 1.0, data.fade_out_time)

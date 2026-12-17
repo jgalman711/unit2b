@@ -157,7 +157,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 ## Puzzles, ending and HUD
 
-**Intro** (built 2026-12-16, revised 2026-12-18, `scenes/intro/`): on the night he leaves, he is ready to go in the master bedroom and talks to his wife in the kitchen. He blacks out on her line about the charger, the same line Act 2 opens with, in the same place. He wakes up in the wardrobe holding the mirror (click-through lines), the player puts it back in the compartment, says goodbye (she teases him about something "weird" he said earlier) and walks out of the front door. Black, "3 days later", then the present. All world flags are cleared at its end.
+**Intro** (built 2026-12-16, revised 2026-12-18, `scenes/intro/`): on the night he leaves, he is ready to go in the master bedroom and talks to his wife in the kitchen. He blacks out on her line about the charger, the same line Act 2 opens with, in the same place. He wakes up in the wardrobe holding the mirror (click-through lines), puts it back in the compartment, says goodbye (she teases him about something "weird" he said earlier) and walks out of the front door. Black, "3 days later", then the present. All world flags are cleared at its end.
 
 **Act 1, coming home** (built 2026-12-17, `scenes/act1/`): the present, power out. Objective "Find your wife"; he calls out, then the flashlight hint. Walking into the living room he sees her body sitting slumped on the sofa in the moonlight, a large occult circle on the floor under it: the camera turns to her and he speaks (click through). Sets `body_found`, objective "Investigate the murder of your wife". He reads the letter in her hand (`letter_read`), finds the mirror in the wardrobe and uses it: black, and he is in the past.
 

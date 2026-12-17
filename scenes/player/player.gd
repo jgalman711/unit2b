@@ -29,8 +29,6 @@ const MIRROR_LOWERED := Vector3(0.05, -0.5, -0.4)
 
 ## False while a scene moves him: no walking, looking round or interacting.
 var controls_enabled := true
-## While set he stands still: he can only look round and use this.
-var only_use: Node = null
 var crouching := false
 var sprinting := false
 
@@ -153,7 +151,7 @@ func _physics_process(delta: float) -> void:
 	_update_crouch(delta)
 
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") \
-			if can_act() and only_use == null else Vector2.ZERO
+			if can_act() else Vector2.ZERO
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	sprinting = Input.is_action_pressed("sprint") and not crouching and input.y < 0.0
 	var speed := crouch_speed if crouching else (sprint_speed if sprinting else walk_speed)
@@ -197,8 +195,6 @@ func _set_capsule_height(h: float) -> void:
 
 func _update_focus() -> void:
 	_focused = _find_interactable(_ray.get_collider() if can_act() and _ray.is_colliding() else null)
-	if only_use != null and _focused != only_use:
-		_focused = null
 	var prompt: String = _focused.get_prompt() if _focused != null else ""
 	if prompt != _prompt:
 		_prompt = prompt
