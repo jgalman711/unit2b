@@ -79,6 +79,18 @@ func interact(_player: Node) -> void:
 	GameState.set_flag(_open_flag(), not is_open())
 
 
+## Someone tries it from the other side: the slab jolts a little, and holds.
+func rattle() -> void:
+	if is_open():
+		return
+	if _tween:
+		_tween.kill()
+	var give := deg_to_rad(signf(open_angle_deg) * 1.2)
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	for angle: float in [give, give * 0.3, give * 0.8, 0.0]:
+		_tween.tween_property(_slab, "rotation:y", angle, 0.07)
+
+
 func _open_flag() -> String:
 	return "%s_open" % door_id
 

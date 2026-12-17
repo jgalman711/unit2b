@@ -6,6 +6,8 @@ extends SliderDoor
 ##   one not locked: he just slid that one open, the living-room one if both are;
 ##   both locked: he broke the glass of the living-room one by the latch, reached
 ##   in and opened it.
+## In the past he does that in Act 2 (scenes/act2/break_in.gd), which sets
+## broken_flag(): from then on the latch no longer holds it.
 
 const LIVING := "living_slider"
 const BEDROOM := "master_slider"
@@ -40,6 +42,11 @@ func lock_flag() -> String:
 	return "%s_locked" % door_id
 
 
+## Set in the past when the killer breaks the glass by the latch.
+func broken_flag() -> String:
+	return "%s_broken" % door_id
+
+
 ## Set in the present: he has shut it again since.
 func shut_since_flag() -> String:
 	return "%s_shut_since" % door_id
@@ -52,16 +59,17 @@ func was_entered() -> bool:
 
 
 func is_broken() -> bool:
-	return was_entered() and all_locked()
+	return GameState.get_flag(broken_flag(), false) or (was_entered() and all_locked())
 
 
 func is_open() -> bool:
 	return not GameState.get_flag(shut_since_flag(), false) if was_entered() else super()
 
 
-## Only matters that night: in the present he is inside and can just open it.
+## Only matters that night, until the glass is broken: in the present he is
+## inside and can just open it.
 func is_locked() -> bool:
-	return GameState.timeline == GameState.Timeline.PAST and is_window_locked(door_id)
+	return GameState.timeline == GameState.Timeline.PAST and is_window_locked(door_id) and not is_broken()
 
 
 func get_prompt() -> String:
@@ -90,7 +98,7 @@ func _update() -> void:
 func _on_flag_changed(flag_name: String, value: Variant) -> void:
 	if flag_name == shut_since_flag() and was_entered():
 		_slide(is_open())
-	elif flag_name in [Door.FRONT_LOCKED_FLAG, LIVING + "_locked", BEDROOM + "_locked"]:
+	elif flag_name in [Door.FRONT_LOCKED_FLAG, LIVING + "_locked", BEDROOM + "_locked", broken_flag()]:
 		_update()
 	elif not was_entered():
 		super(flag_name, value)

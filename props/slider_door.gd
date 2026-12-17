@@ -40,6 +40,18 @@ func interact(_player: Node) -> void:
 		GameState.set_flag(_open_flag(), not is_open())
 
 
+## Someone tries it while it is locked: the panel jolts on its track, and holds.
+func rattle() -> void:
+	if is_open():
+		return
+	if _tween:
+		_tween.kill()
+	var give := signf(slide_distance) * 0.012
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	for z: float in [give, 0.0, give * 0.7, 0.0]:
+		_tween.tween_property(_panel, "position:z", _closed_z + z, 0.06)
+
+
 func _is_quiet() -> bool:
 	return quiet_in_intro and GameState.get_flag(LabelledProp.SILENT_FLAG, false)
 

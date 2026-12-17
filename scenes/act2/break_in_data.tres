@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BreakInData" format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/break_in_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_front_door.tres" id="2_door"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_window.tres" id="3_window"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_glass.tres" id="4_glass"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_latch.tres" id="5_latch"]
+
+[resource]
+script = ExtResource("1_data")
+door_delay = 20.0
+door_tries = 3
+door_try_gap = 1.3
+window_delay = 20.0
+window_tries = 2
+window_try_gap = 1.1
+break_pause = 1.5
+reach_time = 1.6
+open_wait = 0.8
+door_lines = ExtResource("2_door")
+window_lines = ExtResource("3_window")
+glass_lines = ExtResource("4_glass")
+latch_lines = ExtResource("5_latch")
+next_step = "(The hunt comes next.)"

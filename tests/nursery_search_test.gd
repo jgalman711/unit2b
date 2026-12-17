@@ -226,7 +226,7 @@ func _run() -> void:
 	check(not gs.get_flag("power_cut"), "not straight away")
 	await frames(500)
 	check(gs.get_flag("power_cut") and lights.all(func(l): return not l.visible), "then the power goes out")
-	check(messages.back() == "(End of Act 1. The hunt comes next.)" and objectives.current == "Prevent the murder of your wife", "and Act 1 is over")
+	check(main._part == main.BREAK_IN_PART and objectives.current == "Prevent the murder of your wife", "and Act 2 begins: the break-in")
 
 	# The front door does not let him out.
 	gs.set_flag("front_door_open", true)

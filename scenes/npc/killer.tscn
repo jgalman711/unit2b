@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/npc/killer.gd" id="1_killer"]
+
 
 [sub_resource type="StandardMaterial3D" id="Mat_clothes"]
 albedo_color = Color(0.5, 0.05, 0.05, 1)
@@ -39,6 +41,7 @@ material = SubResource("Mat_hair")
 size = Vector3(0.262, 0.324, 0.137)
 
 [node name="Killer" type="CharacterBody3D"]
+script = ExtResource("1_killer")
 collision_layer = 8
 collision_mask = 1
 

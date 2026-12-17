@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="1_wife"]
 [ext_resource type="Resource" path="res://dialogue/topics/wife_past.tres" id="2_topics"]
 [ext_resource type="Resource" path="res://dialogue/lines/wife_neighbor.tres" id="3_leaving"]
+[ext_resource type="PackedScene" path="res://scenes/npc/killer.tscn" id="4_killer"]
 
 [sub_resource type="BoxShape3D" id="Shape_doorway"]
 size = Vector3(1, 2.1, 0.1)
@@ -41,6 +42,45 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 9.7)
 
 [node name="Neighbor" type="Marker3D" parent="WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 9.9)
+
+[node name="Killer" parent="." instance=ExtResource("4_killer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 0, 2.2)
+present_at_start = false
+editor_description = "Not there until Act 2's break-in (scenes/act2/break_in.gd) brings him onto the balcony."
+
+[node name="KillerWay" type="Node3D" parent="."]
+editor_description = "The break-in (break_in.gd): where the killer shows up on the balcony (Start, by the AC units; a draft, how he gets onto the balcony is open), where he stands outside each window (<window>_outside), and his way in through it (<window>_inside, in order)."
+
+[node name="Start" type="Marker3D" parent="KillerWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 0, 2.2)
+
+[node name="living_slider_outside" type="Marker3D" parent="KillerWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.55, 0, 5.95)
+
+[node name="living_slider_inside" type="Node3D" parent="KillerWay"]
+
+[node name="Sill" type="Marker3D" parent="KillerWay/living_slider_inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0, 6.25)
+
+[node name="In" type="Marker3D" parent="KillerWay/living_slider_inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0, 6.25)
+
+[node name="Stop" type="Marker3D" parent="KillerWay/living_slider_inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 0, 6.4)
+
+[node name="master_slider_outside" type="Marker3D" parent="KillerWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.55, 0, 3.2)
+
+[node name="master_slider_inside" type="Node3D" parent="KillerWay"]
+
+[node name="Sill" type="Marker3D" parent="KillerWay/master_slider_inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0, 2.95)
+
+[node name="In" type="Marker3D" parent="KillerWay/master_slider_inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0, 2.95)
+
+[node name="Stop" type="Marker3D" parent="KillerWay/master_slider_inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 3.0)
 
 [node name="Doorway" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.05, 9)

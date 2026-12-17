@@ -3,7 +3,7 @@ extends Node3D
 ## Act 1, from his return on: locking the door has not saved her; she lies
 ## somewhere else. If he locks the balcony windows too, the neighbor's note tells
 ## him where she would be safe. He sends her there, the power goes out, and Act 1
-## is over.
+## is over: main.gd starts Act 2 then.
 ##
 ## The nursery (the key in the nightstand, the box's password) is built here but
 ## belongs to Act 2: nothing tells him where the key is yet (`KEY_SPOT`).
@@ -44,8 +44,7 @@ func _process(delta: float) -> void:
 		return
 	_power_cut_in -= delta
 	if _power_cut_in < 0.0:
-		Events.power_cut.emit()
-		Events.message_shown.emit(data.act_over)
+		Events.power_cut.emit()  # Act 2: main.gd moves on to the break-in
 
 
 func _physics_process(_delta: float) -> void:

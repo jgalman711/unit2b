@@ -2,21 +2,25 @@ extends Node3D
 ## Game entry point. Plays the game in parts: 0 is the intro, on the night he
 ## leaves. Act 1 runs until his wife leaves the unit: 1 he comes home in the
 ## present, 2 the first trip to the past, 3 finding out why, from his return on.
-## Act 2, once she is gone, is not built yet. Where to start is set in
-## res://game_config.cfg.
+## Act 2 starts with the power cut once she is gone: 4 the killer breaks in; the
+## hunt is not built yet. Where to start is set in res://game_config.cfg.
 ##
 ## Also does the travelling: the mirror swaps the timelines whenever he uses it,
 ## and he arrives where he last was on the other side. Both overlays stay
 ## loaded; the one he is not in is hidden and paused.
 
 const CONFIG_PATH := "res://game_config.cfg"
+## Act 1's last part; the ones before it end when he uses the mirror.
 const LAST_PART := 3
+## Act 2's first part, started by the power cut.
+const BREAK_IN_PART := 4
 const POWER_CUT_FLAG := "power_cut"
 
 const IntroScene := preload("res://scenes/intro/intro.tscn")
 const HomecomingScene := preload("res://scenes/act1/homecoming.tscn")
 const FirstTripScene := preload("res://scenes/act1/first_trip.tscn")
 const NurserySearchScene := preload("res://scenes/act1/nursery_search.tscn")
+const BreakInScene := preload("res://scenes/act2/break_in.tscn")
 const PastOverlay := preload("res://scenes/condo/past_overlay.tscn")
 const PresentOverlay := preload("res://scenes/condo/present_overlay.tscn")
 const PowerOnEnvironment := preload("res://scenes/condo/env_power_on.tres")
@@ -77,11 +81,17 @@ func _ready() -> void:
 			_set_homecoming_done()
 			_enter(GameState.Timeline.PAST, _past_start)
 			_start_part(2)
-		_:
+		3:
 			_set_homecoming_done()
 			_set_first_trip_done()
 			_enter(GameState.Timeline.PRESENT, _mirror_start)
 			_start_part(3)
+		_:
+			_set_homecoming_done()
+			_set_first_trip_done()
+			_set_act1_done()
+			_enter(GameState.Timeline.PAST, _mirror_start)
+			_start_part(BREAK_IN_PART)
 
 
 static func _configured_part() -> int:
@@ -91,9 +101,10 @@ static func _configured_part() -> int:
 	var act := int(config.get_value("start", "act", 0))
 	if act <= 0:
 		return 0
-	if act > 1:
-		push_warning("game_config.cfg: act %d is not built yet, starting Act 1" % act)
-		return 1
+	if act >= 2:
+		if act > 2:
+			push_warning("game_config.cfg: act %d is not built yet, starting Act 2" % act)
+		return BREAK_IN_PART
 	return clampi(int(config.get_value("start", "part", 1)), 1, LAST_PART)
 
 
@@ -132,6 +143,11 @@ func _start_part(part: int) -> void:
 			_part_node = NurserySearchScene.instantiate()
 			add_child(_part_node)
 			(_part_node as NurserySearch).begin(_player, body_face)
+		BREAK_IN_PART:
+			_part_node = BreakInScene.instantiate()
+			add_child(_part_node)
+			var past: Node3D = _overlays[GameState.Timeline.PAST]
+			(_part_node as BreakIn).begin(_player, past.get_node("Killer"), $CondoShell, past.get_node("KillerWay"))
 
 
 ## What his homecoming leaves behind, for starting after it.
@@ -148,6 +164,18 @@ func _set_first_trip_done() -> void:
 	GameState.learn(AncientMirror.FOUND)
 	GameState.set_flag(Door.FRONT_LOCKED_FLAG, true)
 	GameState.store_player_position(GameState.Timeline.PAST, _mirror_start.global_position, _mirror_start.global_rotation.y)
+
+
+## What Act 1 leaves behind: everything locked, she has gone to 2A, and the
+## power is out.
+func _set_act1_done() -> void:
+	GameState.set_timeline(GameState.Timeline.PAST)
+	GameState.learn(NurserySearch.STILL_DEAD)
+	GameState.learn("neighbor_note_known")
+	for window: String in [EntryWindow.LIVING, EntryWindow.BEDROOM]:
+		GameState.set_flag("%s_locked" % window, true)
+	GameState.set_flag(Wife.LEFT_FLAG, true)
+	GameState.set_flag(POWER_CUT_FLAG, true)
 
 
 ## Through the mirror: he looks into it, black, and he opens his eyes on the
@@ -188,6 +216,8 @@ func _travel() -> void:
 func _cut_power() -> void:
 	GameState.set_flag(POWER_CUT_FLAG, true)
 	_update_power()
+	if play_story and _part == LAST_PART:
+		_start_part(BREAK_IN_PART)
 
 
 ## Switches the unit to a timeline. He stands where he last was in it, or at

@@ -21,5 +21,5 @@ func interact(player: Node) -> void:
 
 
 func _can_turn() -> bool:
-	return GameState.timeline == GameState.Timeline.PAST and not window.is_open() \
+	return GameState.timeline == GameState.Timeline.PAST and not window.is_open() and not window.is_broken() \
 			and not GameState.get_flag(LabelledProp.SILENT_FLAG, false)

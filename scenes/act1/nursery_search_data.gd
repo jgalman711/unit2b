@@ -23,8 +23,6 @@ extends Resource
 ## Seconds from her leaving to the power cut, which starts Act 2. At least
 ## 15 (user, 2026-12-18).
 @export var power_cut_delay := 15.0
-## Shown then, until Act 2 is built.
-@export var act_over := ""
 
 ## Shown when he arrives in the past with the password, until that is built.
 @export var next_step := ""
