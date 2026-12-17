@@ -166,7 +166,7 @@ func _travel() -> void:
 	# Acts 1 and 2 end when he uses the mirror.
 	var act_over := _act < LAST_ACT
 	if act_over:
-		Objectives.clear()
+		Objectives.finish()
 
 	await _open_eyes()
 	_player.controls_enabled = true

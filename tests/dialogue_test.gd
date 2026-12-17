@@ -65,7 +65,7 @@ func _run() -> void:
 		player._unhandled_input(key)
 		check(dialogue.is_playing(), "pressing E on her starts her dialogue")
 	await frames(2)
-	check(hud._subtitle_panel.visible and hud._subtitle.get_parsed_text().begins_with("Husband:"),
+	check(hud._subtitle_panel.visible and hud._subtitle.get_parsed_text().begins_with("Wife:"),
 			"the subtitle shows who speaks (got '%s')" % hud._subtitle.get_parsed_text())
 	check(player._prompt == "", "no prompt while they talk")
 	check(hud._subtitle_hint.visible and not hud._dot.visible, "the hint to click shows, the centre dot does not")

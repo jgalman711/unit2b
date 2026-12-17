@@ -45,8 +45,9 @@ The lore bible has open questions (cult symbol, box password, phone location, na
 - **The mirror:** once taken (`mirror_taken`) it is used anywhere with Q: `Events.mirror_used`, and `main.gd` swaps the timelines. On the first trip he has to take it in the past too, which uses it at once. It only shows while he uses it. Both overlays stay loaded, the other one hidden and paused. He can travel at any time, so story code must not assume the timeline.
 - **Puzzle answers** are in `props/puzzle_data.tres` (the box password is a placeholder). The box (`props/cult_box.tscn`) is open in the present, locked in the past until `box_opened`.
 - **Start act:** `game_config.cfg`, `[start] act` = 0 intro, 1 Act 1, 2 Act 2, 3 Act 3. `main.gd` runs the acts; when adding one, raise `LAST_ACT` and set there what the act before it leaves behind. Tests set `start_act` on `main.tscn`'s root instead, and `play_story = false` for the unit without its story.
+- **Pause menu** (`scenes/ui/pause_menu.gd`, Esc): stops the tree; resume, options, quit. The player's own settings (mouse speed, volume, fullscreen) are in the `Settings` autoload, saved to `user://settings.cfg`. On the HUD an objective fades after `OBJECTIVE_TIME`, and shows again while paused.
 - **Letters** are `LetterText` resources in `dialogue/letters/`, read full screen (`LetterView`); wait for `Events.letter_closed(id)`.
-- **The nursery key** is in the false drawer of `props/nightstand.tscn`, which has no prompt until `GameState.knows("key_spot_known")`.
+- **The nursery key** is under the false bottom (`props/false_bottom.gd`) of the top drawer in `props/nightstand.tscn`, which has no prompt until `GameState.knows("key_spot_known")`.
 - **Intro** (`scenes/intro/`): runs first (start act 0). Timings, texts and its dialogue are in `intro_data.tres`. While flag `intro_playing` is on, `LabelledProp`s have no label, prompt or message: **nothing may comment on the mirror**. It ends with `GameState.clear_flags()`.
 
 ## Level building

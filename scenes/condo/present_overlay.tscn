@@ -16,13 +16,13 @@ size = Vector2(3.1, 3.1)
 [node name="PresentOverlay" type="Node3D"]
 
 [node name="WifeBody" parent="." instance=ExtResource("1_body")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.6, 0.42, 7.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.42, 7.27)
 
 [node name="OccultCircle" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.006, 7.3)
 cast_shadow = 0
 mesh = SubResource("Mesh_circle")
-editor_description = "On the floor under the sofa she lies on. Placeholder drawing: the lore bible has not settled the symbol, only that it is not the phone's spiral."
+editor_description = "On the floor under the sofa she sits on. Placeholder drawing: the lore bible has not settled the symbol, only that it is not the phone's spiral."
 
 [node name="Label" type="Label3D" parent="OccultCircle"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.25, -1.1)

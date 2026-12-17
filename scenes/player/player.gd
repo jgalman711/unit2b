@@ -117,11 +117,10 @@ func place(at: Vector3, yaw: float, pitch := 0.0) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and can_act() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		_head.rotation.x = clampf(_head.rotation.x - event.relative.y * mouse_sensitivity,
+		var speed := mouse_sensitivity * Settings.mouse_sensitivity
+		rotate_y(-event.relative.x * speed)
+		_head.rotation.x = clampf(_head.rotation.x - event.relative.y * speed,
 				deg_to_rad(-85.0), deg_to_rad(85.0))
-	elif event.is_action_pressed("pause"):
-		_capture_mouse(false)
 	elif event is InputEventMouseButton and event.pressed \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		_capture_mouse(true)

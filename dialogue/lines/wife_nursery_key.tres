@@ -18,7 +18,7 @@ text = "Please. I need to see it."
 [sub_resource type="Resource" id="line_3"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_wife")
-text = "It's in the nightstand, in a little box. The bottom is a false drawer."
+text = "It's in the nightstand. The top drawer has a false bottom."
 
 [sub_resource type="Resource" id="line_4"]
 script = ExtResource("2_line")

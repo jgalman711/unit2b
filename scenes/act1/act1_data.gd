@@ -14,13 +14,11 @@ extends Resource
 @export var body_lines: DialogueSequence
 @export var body_objective := ""
 @export var letter: LetterText
-## Once he has read the letter.
-@export var mirror_objective := ""
-## Once he has the mirror.
-@export var use_objective := ""
+## Shown once he has the mirror.
+@export var mirror_hint := ""
 ## He notices her from this far, if she is in view with nothing between.
-@export var notice_distance := 3.0
+@export var notice_distance := 1.7
 ## How far off the middle of the screen she can be, in degrees.
 @export var notice_angle := 32.0
 ## This close he notices her whichever way he looks.
-@export var touch_distance := 1.2
+@export var touch_distance := 0.9

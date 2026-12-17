@@ -72,13 +72,16 @@ func _run() -> void:
 	root.get_node("Events").subtitle_changed.connect(func(l): if l != null: said.append(l.text))
 	await click_through(dialogue)
 	check(not said.any(func(t): return "key" in t or "nursery" in t), "nothing is said about the key")
-	check(player.can_act() and objectives.current == "Find the mirror and go back to the present", "then he has to find the mirror")
+	check(not said.any(func(t): return "circle" in t), "nor about the circle")
+	check(player.can_act() and objectives.current == "Prevent the murder of your wife", "then he has to prevent it")
 	await frames(40)
+
+	check(dialogue.is_playing() and dialogue._sequence.id == "act2_mirror", "he says that he needs the mirror")
 
 	# Asking again straight away: the nursery is not on his mind yet.
 	wife.interact(player)
 	check(dialogue.is_choosing() and not player.can_act(), "talking to her again gives him options")
-	check(dialogue._choices.size() == 2, "but not yet the circle or the key")
+	check(dialogue._choices.size() == 2, "but not yet the key")
 	dialogue.choose(1)
 	check(not dialogue.is_playing() and player.can_act(), "never mind")
 

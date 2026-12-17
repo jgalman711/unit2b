@@ -105,10 +105,10 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Point | x | y |
 | --- | --- | --- |
 | Mirror and past spawn | 8.75 | 0.9 |
-| Nursery key (nightstand, false drawer) | 11.65 | 4.5 |
+| Nursery key (nightstand, top drawer, under a false bottom) | 11.65 | 4.5 |
 | Ritual circle centre (radius 0.75) | 1.7 | 1.3 |
 | Calendar (kitchen wall, draft) | 6.9 | 0.95 |
-| Her body (present), lying on the sofa, head to the west | 5.6 | 7.15 |
+| Her body (present), sitting on the sofa | 5.6 | 7.27 |
 | Occult circle (present), on the floor under the sofa (radius 1.55) | 5.6 | 7.3 |
 
 Hiding spot markers, in the order of the list above: (3.1, 1.1), (0.55, 3.85), (0.4, 5.9), (6.9, 2.7), (11.2, 0.8), (9.6, 3.1), (5.6, 8.3), (12.7, 2.15).

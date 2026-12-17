@@ -9,9 +9,9 @@
 script = ExtResource("1_data")
 check_objective = "See if she's alive"
 body_lines = ExtResource("2_body")
-notice_distance = 3.0
+notice_distance = 1.7
 notice_angle = 32.0
-touch_distance = 1.2
+touch_distance = 0.9
 ask_objective = "Go back and ask her about the nursery key  [Q]"
 key_objective = "Get the nursery key from the nightstand, in the present"
 nursery_objective = "Open the nursery"

@@ -1,7 +1,7 @@
 class_name Act3
 extends Node3D
 ## Act 3: the warning has not saved her. He goes back and asks her where the
-## nursery key is, gets it in the present from the false drawer, and finds the
+## nursery key is, gets it in the present from the nightstand, and finds the
 ## password of the box in the nursery. Built up to there; next he takes it to
 ## the past.
 ##
@@ -48,7 +48,7 @@ func _on_dialogue_finished(id: String) -> void:
 
 
 func _on_flag_changed(flag_name: String, _value: Variant) -> void:
-	if flag_name == KeyBox.KEY_FLAG:
+	if flag_name == NurseryKey.KEY_FLAG:
 		_show_objective()
 
 
@@ -71,7 +71,7 @@ func _show_objective() -> void:
 		objective = data.return_objective
 	elif _in_nursery:
 		objective = data.search_objective
-	elif GameState.get_flag(KeyBox.KEY_FLAG, false):
+	elif GameState.get_flag(NurseryKey.KEY_FLAG, false):
 		objective = data.nursery_objective
 	elif GameState.knows(KEY_SPOT):
 		objective = data.key_objective

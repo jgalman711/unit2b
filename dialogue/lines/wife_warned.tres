@@ -7,50 +7,70 @@
 
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("2_line")
-speaker = ExtResource("sp_husband")
-text = "You're alive. Oh God, you're alive."
+speaker = ExtResource("sp_wife")
+text = "Did you pack your charger? You always forget it."
 
 [sub_resource type="Resource" id="line_2"]
 script = ExtResource("2_line")
-speaker = ExtResource("sp_wife")
-text = "(laughs) What are you talking about?"
+speaker = ExtResource("sp_husband")
+text = "...What?"
 
 [sub_resource type="Resource" id="line_3"]
 script = ExtResource("2_line")
-speaker = ExtResource("sp_husband")
-text = "Listen to me! Someone is coming here. He's going to kill you."
+speaker = ExtResource("sp_wife")
+text = "For your trip. Your flight is tonight, remember?"
 
 [sub_resource type="Resource" id="line_4"]
 script = ExtResource("2_line")
-speaker = ExtResource("sp_wife")
-text = "Very funny. Go finish packing."
+speaker = ExtResource("sp_husband")
+text = "My trip? I just got back."
 
 [sub_resource type="Resource" id="line_5"]
 script = ExtResource("2_line")
-speaker = ExtResource("sp_husband")
-text = "I'm not joking! I saw you on the couch. There was blood, and a circle on the floor..."
+speaker = ExtResource("sp_wife")
+text = "(laughs) Back from where? You haven't even left yet."
 
 [sub_resource type="Resource" id="line_6"]
 script = ExtResource("2_line")
-speaker = ExtResource("sp_wife")
-text = "...What circle?"
+speaker = ExtResource("sp_husband")
+text = "No... You were on the couch. There was blood. You were cold."
 
 [sub_resource type="Resource" id="line_7"]
 script = ExtResource("2_line")
-speaker = ExtResource("sp_husband")
-text = "You know something about it."
+speaker = ExtResource("sp_wife")
+text = "Hey. Did you fall asleep in there? You had a bad dream, that's all."
 
 [sub_resource type="Resource" id="line_8"]
 script = ExtResource("2_line")
-speaker = ExtResource("sp_wife")
-text = "I don't. You're scaring me."
+speaker = ExtResource("sp_husband")
+text = "It wasn't a dream. I touched you."
 
 [sub_resource type="Resource" id="line_9"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "Just lock the door. Please. Don't let anyone in."
+text = "...Tonight. I leave tonight. Then it hasn't happened yet."
 
 [sub_resource type="Resource" id="line_10"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "What hasn't happened yet?"
+
+[sub_resource type="Resource" id="line_11"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "Listen to me. Someone is going to come here. He's going to kill you."
+
+[sub_resource type="Resource" id="line_12"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Okay, that's not funny."
+
+[sub_resource type="Resource" id="line_13"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "I'm not joking! Lock the door. Please. Don't let anyone in."
+
+[sub_resource type="Resource" id="line_14"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_wife")
 text = "Okay, okay. You're being so weird right now."
@@ -59,4 +79,4 @@ text = "Okay, okay. You're being so weird right now."
 script = ExtResource("1_sequence")
 id = "wife_warned"
 is_draft = true
-lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7"), SubResource("line_8"), SubResource("line_9"), SubResource("line_10")])
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7"), SubResource("line_8"), SubResource("line_9"), SubResource("line_10"), SubResource("line_11"), SubResource("line_12"), SubResource("line_13"), SubResource("line_14")])

@@ -11,6 +11,8 @@ signal player_died
 signal police_called
 signal siren_started
 signal objective_changed
+## The pause menu opened (true) or closed.
+signal pause_changed(paused: bool)
 signal checkpoint_reached(id: String)
 ## Text for the centre interact prompt; "" hides it.
 signal interact_prompt_changed(text: String)

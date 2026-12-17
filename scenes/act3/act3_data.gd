@@ -7,9 +7,9 @@ extends Resource
 ## When he finds that she is still dead.
 @export var body_lines: DialogueSequence
 ## See Player.sees().
-@export var notice_distance := 3.0
+@export var notice_distance := 1.7
 @export var notice_angle := 32.0
-@export var touch_distance := 1.2
+@export var touch_distance := 0.9
 
 @export_group("The key")
 ## Go back and talk to his wife.

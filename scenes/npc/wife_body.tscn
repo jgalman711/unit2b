@@ -1,80 +1,168 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://props/letter.gd" id="1_letter"]
-[ext_resource type="Resource" path="res://dialogue/letters/wife_letter.tres" id="3_text"]
-[ext_resource type="PackedScene" path="res://scenes/npc/wife_figure.tscn" id="2_figure"]
+[ext_resource type="Resource" path="res://dialogue/letters/wife_letter.tres" id="2_text"]
 
-[sub_resource type="BoxShape3D" id="Shape_body"]
-size = Vector3(0.6, 0.35, 1.7)
+[sub_resource type="StandardMaterial3D" id="Mat_clothes"]
+albedo_color = Color(0.62, 0.45, 0.72, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_skin"]
+albedo_color = Color(0.86, 0.72, 0.64, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_hair"]
+albedo_color = Color(0.12, 0.09, 0.08, 1)
+roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="Mat_blood"]
 albedo_color = Color(0.2, 0.01, 0.01, 1)
 roughness = 0.25
 
-[sub_resource type="CylinderMesh" id="Mesh_blood"]
-material = SubResource("Mat_blood")
-top_radius = 0.5
-bottom_radius = 0.5
-height = 0.008
-
 [sub_resource type="StandardMaterial3D" id="Mat_paper"]
 albedo_color = Color(0.93, 0.9, 0.82, 1)
 roughness = 1.0
 
+[sub_resource type="SphereMesh" id="Mesh_head"]
+material = SubResource("Mat_skin")
+radius = 0.105
+height = 0.232
+
+[sub_resource type="BoxMesh" id="Mesh_torso"]
+material = SubResource("Mat_clothes")
+size = Vector3(0.4, 0.583, 0.24)
+
+[sub_resource type="BoxMesh" id="Mesh_hair"]
+material = SubResource("Mat_hair")
+size = Vector3(0.221, 0.32, 0.116)
+
+[sub_resource type="BoxMesh" id="Mesh_armL"]
+material = SubResource("Mat_clothes")
+size = Vector3(0.1, 0.587, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_armR"]
+material = SubResource("Mat_clothes")
+size = Vector3(0.1, 0.623, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_thigh"]
+material = SubResource("Mat_clothes")
+size = Vector3(0.152, 0.16, 0.46)
+
+[sub_resource type="BoxMesh" id="Mesh_shin"]
+material = SubResource("Mat_clothes")
+size = Vector3(0.13, 0.43, 0.13)
+
+[sub_resource type="BoxMesh" id="Mesh_foot"]
+material = SubResource("Mat_skin")
+size = Vector3(0.1, 0.07, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_stain"]
+material = SubResource("Mat_blood")
+size = Vector3(0.2, 0.3, 0.01)
+
+[sub_resource type="CylinderMesh" id="Mesh_pool"]
+material = SubResource("Mat_blood")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.008
+
 [sub_resource type="BoxMesh" id="Mesh_paper"]
 material = SubResource("Mat_paper")
-size = Vector3(0.15, 0.004, 0.21)
+size = Vector3(0.21, 0.004, 0.15)
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(0.8, 0.85, 0.4)
 
 [sub_resource type="BoxShape3D" id="Shape_letter"]
-size = Vector3(0.3, 0.2, 0.36)
+size = Vector3(0.36, 0.22, 0.26)
 
 [node name="WifeBody" type="StaticBody3D"]
-editor_description = "Lies on her back, head towards +Z, one arm hanging 0.42 m down off the seat she is placed on."
+editor_description = "Slumped sitting on the sofa, facing -Z. The origin is on the seat, 0.42 m up, under her hips."
 collision_layer = 2
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.02)
 shape = SubResource("Shape_body")
 
-[node name="Figure" parent="." instance=ExtResource("2_figure")]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.14, -0.81)
+[node name="Figure" type="Node3D" parent="."]
 
-[node name="ArmL" parent="Figure" index="3"]
-transform = Transform3D(0.98, 0.2, 0, 0.051, -0.25, 0.967, 0.193, -0.947, -0.255, -0.365, 1.381, 0.227)
+[node name="Torso" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9877, -0.1549, 0.0218, 0.1564, 0.9781, -0.1375, 0, 0.1392, 0.9903, -0.0449, 0.2836, 0.0404)
+mesh = SubResource("Mesh_torso")
 
-[node name="ArmR" parent="Figure" index="4"]
-transform = Transform3D(0.85, 0.53, 0, -0.53, 0.85, 0, 0, 0, 1, 0.05, 1.03, -0.18)
+[node name="Head" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9703, -0.2052, -0.1282, 0.2419, 0.8229, 0.5142, 0, -0.5299, 0.848, -0.1203, 0.6802, 0.0311)
+mesh = SubResource("Mesh_head")
 
-[node name="Blood" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.9, 0.02, 0.004, 0.25)
-mesh = SubResource("Mesh_blood")
+[node name="Hair" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9703, -0.2052, -0.1282, 0.2419, 0.8229, 0.5142, 0, -0.5299, 0.848, -0.1231, 0.6915, 0.1064)
+mesh = SubResource("Mesh_hair")
+
+[node name="ArmL" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9279, -0.3729, -0, 0.1843, 0.4585, -0.8694, 0.3242, 0.8067, 0.4941, -0.2195, 0.3446, -0.1631)
+mesh = SubResource("Mesh_armL")
+
+[node name="ArmR" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9121, -0.4099, 0, 0.3591, 0.7991, -0.4821, 0.1976, 0.4397, 0.8761, 0.2924, 0.3087, -0.0631)
+mesh = SubResource("Mesh_armR")
+
+[node name="ThighL" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, 0.9945, -0.1225, 0.085, -0.2338)
+mesh = SubResource("Mesh_thigh")
+
+[node name="ShinL" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, 0.9945, -0.1449, -0.165, -0.4676)
+mesh = SubResource("Mesh_shin")
+
+[node name="FootL" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, 0.9945, -0.1523, -0.385, -0.5376)
+mesh = SubResource("Mesh_foot")
+
+[node name="ThighR" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9877, 0, -0.1564, 0, 1, 0, 0.1564, 0, 0.9877, 0.1336, 0.085, -0.2324)
+mesh = SubResource("Mesh_thigh")
+
+[node name="ShinR" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9877, 0, -0.1564, 0, 1, 0, 0.1564, 0, 0.9877, 0.1673, -0.165, -0.4647)
+mesh = SubResource("Mesh_shin")
+
+[node name="FootR" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9877, 0, -0.1564, 0, 1, 0, 0.1564, 0, 0.9877, 0.1782, -0.385, -0.5347)
+mesh = SubResource("Mesh_foot")
+
+[node name="Stain" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.9877, -0.1549, 0.0218, 0.1564, 0.9781, -0.1375, 0, 0.1392, 0.9903, -0.0117, 0.2658, -0.085)
+mesh = SubResource("Mesh_stain")
+
+[node name="Pool" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 0.8, 0.12, 0.004, -0.1)
+mesh = SubResource("Mesh_pool")
 
 [node name="Letter" type="StaticBody3D" parent="."]
-transform = Transform3D(0.94, 0.342, 0, -0.342, 0.94, 0, 0, 0, 1, -0.21, 0.3, -0.06)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.172, -0.33)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_letter")
-letter = ExtResource("3_text")
-editor_description = "In the hand that lies on her stomach."
+letter = ExtResource("2_text")
+needs_flag = "body_found"
+editor_description = "On her lap, under her hand."
 
 [node name="Paper" type="MeshInstance3D" parent="Letter"]
 mesh = SubResource("Mesh_paper")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Letter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 shape = SubResource("Shape_letter")
 
 [node name="Face" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.69)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.63, -0.019)
 
 [node name="Label" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 pixel_size = 0.004
 billboard = 1
 modulate = Color(0.86, 0.72, 0.64, 1)
 text = "Wife's body (placeholder)"
 font_size = 28
 outline_size = 8
-
-[editable path="Figure"]

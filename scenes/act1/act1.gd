@@ -50,9 +50,8 @@ func _on_dialogue_finished(id: String) -> void:
 func _on_letter_closed(id: String) -> void:
 	if id == data.letter.id and not GameState.get_flag(AncientMirror.LETTER_FLAG, false):
 		GameState.set_flag(AncientMirror.LETTER_FLAG, true)
-		Objectives.set_objective(data.mirror_objective)
 
 
 func _on_flag_changed(flag_name: String, value: Variant) -> void:
 	if flag_name == AncientMirror.TAKEN_FLAG and value == true:
-		Objectives.set_objective(data.use_objective)
+		Events.message_shown.emit(data.mirror_hint)

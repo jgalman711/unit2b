@@ -20,6 +20,7 @@ GameState="*res://autoload/game_state.gd"
 Events="*res://autoload/events.gd"
 Objectives="*res://autoload/objectives.gd"
 Dialogue="*res://autoload/dialogue.gd"
+Settings="*res://autoload/settings.gd"
 
 [display]
 

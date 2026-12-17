@@ -159,11 +159,11 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 **Intro** (built 2026-12-16, `scenes/intro/`): on the night he leaves, he puts the mirror down in the master bedroom, talks to his wife in the kitchen (she teases him about something "weird" he said earlier) and walks out of the front door. Black, "3 days later", then the present. All world flags are cleared at its end.
 
-**Act 1, coming home** (built 2026-12-17, `scenes/act1/`): the present, power out. Objective "Find your wife"; he calls out, then the flashlight hint. Walking into the living room he sees her body lying on the sofa in the moonlight, a large occult circle on the floor under it: the camera turns to her and he speaks (click through). Sets `body_found`, objective "Find out what happened". He reads the letter in her hand (`letter_read`), objective "Find the mirror in the bedroom", takes the mirror from the dresser and uses it: black, and he is in the past.
+**Act 1, coming home** (built 2026-12-17, `scenes/act1/`): the present, power out. Objective "Find your wife"; he calls out, then the flashlight hint. Walking into the living room he sees her body sitting slumped on the sofa in the moonlight, a large occult circle on the floor under it: the camera turns to her and he speaks (click through). Sets `body_found`, objective "Investigate the murder of your wife". He reads the letter in her hand (`letter_read`), takes the mirror from the dresser and uses it: black, and he is in the past.
 
-**Act 2, the first trip** (built 2026-12-17, `scenes/act2/`): he is suddenly in the kitchen and warns his wife in a panic (`wife_warned.tres`). Objective "Find the mirror and go back to the present": taking it from the bedroom dresser sends him back, and leaves him where the intro opens.
+**Act 2, the first trip** (built 2026-12-17, `scenes/act2/`): he is suddenly in the kitchen, confused, while his wife casually talks about his trip; once he understands, he warns her (`wife_warned.tres`). Objective "Prevent the murder of your wife". He needs the mirror to get back: taking it from the bedroom dresser sends him back, and leaves him where the intro opens.
 
-**Act 3, the key and the nursery** (built 2026-12-17, `scenes/act3/`): "See if she's alive". She is still dead (`still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present from the false drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`), objective "Take the password back to that night". Next: getting her out and opening the box in the past.
+**Act 3, the key and the nursery** (built 2026-12-17, `scenes/act3/`): "See if she's alive". She is still dead (`still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present, under the false bottom of the nightstand's top drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`), objective "Take the password back to that night". Next: getting her out and opening the box in the past.
 
 **Starting later:** `act` in `game_config.cfg` (0 intro, 1 Act 1, 2 Act 2, 3 Act 3). Each new act adds a number, and what it leaves behind is set in `main.gd`.
 
@@ -185,7 +185,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 | Puzzle | Interaction | Answer source | Sets |
 | --- | --- | --- | --- |
-| Nursery key | Small box in the false drawer of the master bedroom nightstand, both timelines; needs knowledge `key_spot_known` | His wife, when he asks her after the first trip | `nursery_unlocked` |
+| Nursery key | Under the false bottom of the top drawer of the master bedroom nightstand, both timelines; needs knowledge `key_spot_known` | His wife, when he asks her after the first trip | `nursery_unlocked` |
 | Box | Close-up UI with a combination or symbol dial | Present: in the box itself, which stands open and empty there | `box_opened` |
 | Phone | 3x3 pattern lock UI; refuses input until `box_opened` | Occult sign on the cover of the cult's bible, found inside the box: spiral 1-2-3-6-9-8-7-4-5 (grid numbered 1 to 9 from the top left) | `phone_unlocked` |
 | Police call | Dial screen on the unlocked phone, short call line | None | `police_called` |
@@ -196,7 +196,7 @@ Store the answers in one `puzzle_data.tres` resource so they can change without 
 
 **HUD** (`ui/hud.tscn`, a `CanvasLayer`):
 
-- Upper left: objective list from `objectives.gd`. One current objective in bold, finished ones fade out. Examples: "Find out what happened", "Get her out of the unit", "Find the nursery key", "Open the box", "Unlock her phone", "Call the police", "Survive until the police arrive".
+- Upper left: objective list from `objectives.gd`. Each shows for a while and fades, and shows again while paused (Esc: resume, options, quit). One current objective in bold, finished ones fade out. Examples: "Find out what happened", "Get her out of the unit", "Find the nursery key", "Open the box", "Unlock her phone", "Call the police", "Survive until the police arrive".
 - Centre: small dot and an interact prompt when the raycast hits an interactable.
 - Timeline indicator: a subtle tint or icon showing past or present.
 - No health bar; one hit kills.

@@ -17,12 +17,12 @@ text = "Nothing changed."
 [sub_resource type="Resource" id="line_3"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "That circle. She knew something about it."
+text = "Why would anyone want to kill her?"
 
 [sub_resource type="Resource" id="line_4"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "The nursery... She's the only one who has the key."
+text = "The nursery. She always keeps it locked, and she has the only key."
 
 [resource]
 script = ExtResource("1_sequence")

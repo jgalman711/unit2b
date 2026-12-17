@@ -4,10 +4,18 @@ extends CanvasLayer
 
 const MESSAGE_TIME := 3.0
 const FADE_TIME := 2.5
+## An objective goes away after this long, and shows again while paused.
+const OBJECTIVE_TIME := 7.0
+## Over the pause menu, so its shade does not dim the objective.
+const PAUSED_LAYER := 11
 const SUBTITLE_WIDTH := 1100.0
 
 var _objectives: VBoxContainer
 var _current: Label
+var _current_tween: Tween
+var _objective_layer: CanvasLayer
+## How visible the objective was when the game was paused.
+var _alpha_before_pause := 0.0
 var _prompt: Label
 var _message: Label
 var _message_tween: Tween
@@ -25,7 +33,10 @@ func _ready() -> void:
 
 	_objectives = VBoxContainer.new()
 	_objectives.position = Vector2(36, 30)
-	root.add_child(_objectives)
+	_objective_layer = CanvasLayer.new()
+	_objective_layer.layer = layer
+	add_child(_objective_layer)
+	_objective_layer.add_child(_objectives)
 	_current = _make_label(28, Color.WHITE)
 	_objectives.add_child(_current)
 
@@ -53,6 +64,7 @@ func _ready() -> void:
 	root.add_child(ChoiceView.new())
 
 	Events.objective_changed.connect(_on_objective_changed)
+	Events.pause_changed.connect(_on_pause_changed)
 	Events.interact_prompt_changed.connect(_on_prompt_changed)
 	Events.message_shown.connect(_on_message)
 	Events.subtitle_changed.connect(_on_subtitle_changed)
@@ -134,6 +146,20 @@ func _on_objective_changed() -> void:
 		tween.tween_property(done, "modulate:a", 0.0, FADE_TIME)
 		tween.tween_callback(done.queue_free)
 	_current.text = Objectives.current
+	_current.modulate.a = 1.0
+	if _current_tween:
+		_current_tween.kill()
+	_current_tween = create_tween()
+	_current_tween.tween_interval(OBJECTIVE_TIME)
+	_current_tween.tween_property(_current, "modulate:a", 0.0, FADE_TIME)
+
+
+## Its fade stands still meanwhile and goes on afterwards.
+func _on_pause_changed(paused: bool) -> void:
+	if paused:
+		_alpha_before_pause = _current.modulate.a
+	_current.modulate.a = 1.0 if paused else _alpha_before_pause
+	_objective_layer.layer = PAUSED_LAYER if paused else layer
 
 
 func _on_prompt_changed(text: String) -> void:
