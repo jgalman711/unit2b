@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="Act2Data" format=3]
+[gd_resource type="Resource" script_class="FirstTripData" format=3]
 
-[ext_resource type="Script" path="res://scenes/act2/act2_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scenes/act1/first_trip_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://dialogue/lines/wife_warned.tres" id="2_warning"]
 
 [resource]

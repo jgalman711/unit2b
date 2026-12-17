@@ -108,6 +108,7 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Loose panel, the false back of the wardrobe (its east half opens) | 11.2 | 0.76 |
 | Where he wakes up in the intro, inside the wardrobe | 11.54 | 1.17 |
 | First arrival in the past (kitchen) | 6.55 | 1.95 |
+| Her body once the front door was locked (floor, west of the dining table) | 7.7 | 7.25 |
 | Nursery key (nightstand, top drawer, under a false bottom) | 11.65 | 4.5 |
 | Ritual circle centre (radius 0.75) | 1.7 | 1.3 |
 | Calendar (kitchen wall, draft) | 6.9 | 0.95 |

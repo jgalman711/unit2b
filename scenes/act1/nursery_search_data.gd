@@ -1,10 +1,10 @@
-class_name Act3Data
+class_name NurserySearchData
 extends Resource
-## Texts and distances of Act 3.
+## Texts and distances of the nursery search.
 
 @export_group("Her body")
 @export var check_objective := ""
-## When he finds that she is still dead.
+## When he finds her in the new place.
 @export var body_lines: DialogueSequence
 ## See Player.sees().
 @export var notice_distance := 1.7

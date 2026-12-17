@@ -7,25 +7,20 @@
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "No... No. I warned her."
+text = "It's empty. Someone took what was in here."
 
 [sub_resource type="Resource" id="line_2"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "Nothing changed."
+text = "There are numbers scratched inside the lid."
 
 [sub_resource type="Resource" id="line_3"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "Why would anyone want to kill her?"
-
-[sub_resource type="Resource" id="line_4"]
-script = ExtResource("2_line")
-speaker = ExtResource("sp_husband")
-text = "The nursery. She always keeps it locked, and she has the only key."
+text = "...That's our baby's birthday."
 
 [resource]
 script = ExtResource("1_sequence")
-id = "act3_body"
+id = "act1_box"
 is_draft = true
-lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4")])
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3")])

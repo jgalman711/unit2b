@@ -16,6 +16,6 @@ text = "She kept everything."
 
 [resource]
 script = ExtResource("1_sequence")
-id = "act3_nursery"
+id = "act1_nursery"
 is_draft = true
 lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2")])

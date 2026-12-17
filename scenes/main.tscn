@@ -39,7 +39,7 @@ editor_description = "The first trip: in the kitchen, facing his wife."
 
 [node name="MirrorStart" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0, 2.1)
-editor_description = "In front of the bedroom wardrobe, where the mirror is hidden: where he is when the game starts in Act 3."
+editor_description = "In front of the bedroom wardrobe, where the mirror is hidden: where he is when the game starts with the nursery search."
 
 [node name="Travel" type="CanvasLayer" parent="."]
 layer = 5

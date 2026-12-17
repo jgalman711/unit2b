@@ -19,18 +19,8 @@ script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
 text = "She's cold..."
 
-[sub_resource type="Resource" id="line_4"]
-script = ExtResource("2_line")
-speaker = ExtResource("sp_husband")
-text = "What are these marks?"
-
-[sub_resource type="Resource" id="line_5"]
-script = ExtResource("2_line")
-speaker = ExtResource("sp_husband")
-text = "There's something in her hand."
-
 [resource]
 script = ExtResource("1_sequence")
 id = "act1_body"
 is_draft = true
-lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3")])

@@ -34,7 +34,7 @@ func _run() -> void:
 	var objectives = root.get_node("Objectives")
 	settings.path = TEST_SETTINGS
 	var main = load("res://scenes/main.tscn").instantiate()
-	main.start_act = 1
+	main.start_part = 1
 	main.play_story = false
 	root.add_child(main)
 	var menu = main.get_node("PauseMenu")

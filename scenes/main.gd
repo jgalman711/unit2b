@@ -1,26 +1,28 @@
 extends Node3D
-## Game entry point. Plays the acts in order: 0 the intro on the night he
-## leaves, 1 he comes home in the present, 2 the first trip to the past, 3 from
-## his return on. Which one to start with is set in res://game_config.cfg.
+## Game entry point. Plays the game in parts: 0 is the intro, on the night he
+## leaves. Act 1 runs until his wife leaves the unit: 1 he comes home in the
+## present, 2 the first trip to the past, 3 finding out why, from his return on.
+## Act 2, once she is gone, is not built yet. Where to start is set in
+## res://game_config.cfg.
 ##
 ## Also does the travelling: the mirror swaps the timelines whenever he uses it,
 ## and he arrives where he last was on the other side. Both overlays stay
 ## loaded; the one he is not in is hidden and paused.
 
 const CONFIG_PATH := "res://game_config.cfg"
-const LAST_ACT := 3
+const LAST_PART := 3
 
 const IntroScene := preload("res://scenes/intro/intro.tscn")
-const Act1Scene := preload("res://scenes/act1/act1.tscn")
-const Act2Scene := preload("res://scenes/act2/act2.tscn")
-const Act3Scene := preload("res://scenes/act3/act3.tscn")
+const HomecomingScene := preload("res://scenes/act1/homecoming.tscn")
+const FirstTripScene := preload("res://scenes/act1/first_trip.tscn")
+const NurserySearchScene := preload("res://scenes/act1/nursery_search.tscn")
 const PastOverlay := preload("res://scenes/condo/past_overlay.tscn")
 const PresentOverlay := preload("res://scenes/condo/present_overlay.tscn")
 const PowerOnEnvironment := preload("res://scenes/condo/env_power_on.tres")
 const PowerOffEnvironment := preload("res://scenes/condo/env_power_off.tres")
 
-## The act to start with; -1 = the one in game_config.cfg. Tests set it.
-@export var start_act := -1
+## The part to start with; -1 = the one in game_config.cfg. Tests set it.
+@export var start_part := -1
 ## Off = the unit without its story, for walking round and for tests.
 @export var play_story := true
 @export_group("Travelling")
@@ -36,9 +38,9 @@ const PowerOffEnvironment := preload("res://scenes/condo/env_power_off.tres")
 @export var moon_energy_lit := 0.4
 
 var _intro: Intro = null
-## The act being played, and its node.
-var _act := 0
-var _act_node: Node = null
+## The part being played, and its node.
+var _part := 0
+var _part_node: Node = null
 var _travelling := false
 ## Whether his flashlight was on when he left each timeline.
 var _flashlights := {}
@@ -64,30 +66,33 @@ func _ready() -> void:
 		_overlays[timeline] = scene.instantiate()
 		add_child(_overlays[timeline])
 		_set_active(_overlays[timeline], false)
-	match start_act if start_act >= 0 else _configured_act():
+	match start_part if start_part >= 0 else _configured_part():
 		0:
 			_start_intro()
 		1:
 			_start_home()
 		2:
-			_set_act1_done()
+			_set_homecoming_done()
 			_enter(GameState.Timeline.PAST, _past_start)
-			_start_act(2)
+			_start_part(2)
 		_:
-			_set_act1_done()
-			_set_act2_done()
+			_set_homecoming_done()
+			_set_first_trip_done()
 			_enter(GameState.Timeline.PRESENT, _mirror_start)
-			_start_act(3)
+			_start_part(3)
 
 
-static func _configured_act() -> int:
+static func _configured_part() -> int:
 	var config := ConfigFile.new()
 	if config.load(CONFIG_PATH) != OK:
 		return 0  # an exported game without the file plays from the beginning
 	var act := int(config.get_value("start", "act", 0))
-	if act < 0 or act > LAST_ACT:
-		push_warning("game_config.cfg: there is no act %d yet (0 to %d)" % [act, LAST_ACT])
-	return clampi(act, 0, LAST_ACT)
+	if act <= 0:
+		return 0
+	if act > 1:
+		push_warning("game_config.cfg: act %d is not built yet, starting Act 1" % act)
+		return 1
+	return clampi(int(config.get_value("start", "part", 1)), 1, LAST_PART)
 
 
 func _start_intro() -> void:
@@ -101,50 +106,51 @@ func _start_intro() -> void:
 func _start_home() -> void:
 	_intro = null
 	_enter(GameState.Timeline.PRESENT, _present_start)
-	_start_act(1)
+	_start_part(1)
 
 
-func _start_act(act: int) -> void:
-	_act = act
-	if _act_node != null:
-		_act_node.queue_free()
-		_act_node = null
+func _start_part(part: int) -> void:
+	_part = part
+	if _part_node != null:
+		_part_node.queue_free()
+		_part_node = null
 	if not play_story:
 		return
-	var body_face: Node3D = _overlays[GameState.Timeline.PRESENT].get_node("WifeBody/Face")
-	match act:
+	var body_face: Node3D = _overlays[GameState.Timeline.PRESENT].body_face()
+	match part:
 		1:
-			_act_node = Act1Scene.instantiate()
-			add_child(_act_node)
-			(_act_node as Act1).begin(_player, body_face)
+			_part_node = HomecomingScene.instantiate()
+			add_child(_part_node)
+			(_part_node as Homecoming).begin(_player, body_face)
 		2:
-			_act_node = Act2Scene.instantiate()
-			add_child(_act_node)
-			(_act_node as Act2).begin(_player, _overlays[GameState.Timeline.PAST].get_node("Wife"))
+			_part_node = FirstTripScene.instantiate()
+			add_child(_part_node)
+			(_part_node as FirstTrip).begin(_player, _overlays[GameState.Timeline.PAST].get_node("Wife"))
 		3:
-			_act_node = Act3Scene.instantiate()
-			add_child(_act_node)
-			(_act_node as Act3).begin(_player, body_face)
+			_part_node = NurserySearchScene.instantiate()
+			add_child(_part_node)
+			(_part_node as NurserySearch).begin(_player, body_face)
 
 
-## What Act 1 leaves behind, for starting after it.
-func _set_act1_done() -> void:
+## What his homecoming leaves behind, for starting after it.
+func _set_homecoming_done() -> void:
 	GameState.set_timeline(GameState.Timeline.PRESENT)
-	GameState.set_flag(Act1.FOUND_FLAG, true)
-	GameState.set_flag(AncientMirror.LETTER_FLAG, true)
+	GameState.set_flag(Homecoming.FOUND_FLAG, true)
+	GameState.set_flag(Homecoming.LETTER_FLAG, true)
 	GameState.set_flag(AncientMirror.TAKEN_FLAG, true)
 
 
-func _set_act2_done() -> void:
+func _set_first_trip_done() -> void:
 	GameState.set_timeline(GameState.Timeline.PAST)
 	GameState.set_flag(AncientMirror.TAKEN_FLAG, true)
+	GameState.set_flag(Door.FRONT_LOCKED_FLAG, true)
 	GameState.store_player_position(GameState.Timeline.PAST, _mirror_start.global_position, _mirror_start.global_rotation.y)
 
 
 ## Through the mirror: he looks into it, black, and he opens his eyes on the
 ## other side with empty hands.
 func _travel() -> void:
-	if _travelling:
+	if _travelling or (_part_node is Homecoming and not (_part_node as Homecoming).may_travel()):
 		return
 	_travelling = true
 	_player.controls_enabled = false
@@ -161,16 +167,19 @@ func _travel() -> void:
 		_enter(GameState.Timeline.PRESENT, _mirror_start)
 	_player.hide_mirror()
 	_player.controls_enabled = false
-	# Acts 1 and 2 end when he uses the mirror.
-	var act_over := _act < LAST_ACT
-	if act_over:
+	# The first two parts end when he uses the mirror, the trip only once he has changed
+	# something that night.
+	var part_over: bool = _part < LAST_PART and not (_part_node is FirstTrip and not GameState.get_flag(Door.FRONT_LOCKED_FLAG, false))
+	if part_over:
 		Objectives.finish()
 
 	await _eyes.wake(eyes_open_time)
 	_player.controls_enabled = true
 	_travelling = false
-	if act_over:
-		_start_act(_act + 1)
+	if part_over:
+		_start_part(_part + 1)
+	elif _part_node is FirstTrip:
+		Events.objective_changed.emit()  # shows it again: he has not done it yet
 
 
 ## Switches the unit to a timeline. He stands where he last was in it, or at

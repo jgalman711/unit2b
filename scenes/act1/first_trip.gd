@@ -1,12 +1,12 @@
-class_name Act2
+class_name FirstTrip
 extends Node
-## Act 2, the first trip: he is suddenly in the kitchen on the night he left,
+## Act 1, the first trip: he is suddenly in the kitchen on the night he left,
 ## in front of his wife, who is talking about his trip. He does not understand
 ## what has happened; once he does, he warns her. She does not believe him.
 ## He does not have the mirror here yet, and nothing tells the player so: he has to take it from its hiding
 ## place in this timeline too, and can stay as long as he likes before using it.
 
-@export var data: Act2Data
+@export var data: FirstTripData
 
 var _player: Player
 var _wife: Wife

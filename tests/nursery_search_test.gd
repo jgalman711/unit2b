@@ -1,6 +1,6 @@
 extends SceneTree
-## Act 3, starting straight in it: she is still dead, he asks her about the key,
-## then the nursery and the box. Run from the repo root: godot --headless -s tests/act3_test.gd
+## Act 1, the nursery search, starting straight in it: she is still dead, he asks her about the key,
+## then the nursery and the box. Run from the repo root: godot --headless -s tests/nursery_search_test.gd
 
 var fails := 0
 var player: CharacterBody3D
@@ -45,7 +45,7 @@ func _run() -> void:
 	var messages := []
 	root.get_node("Events").message_shown.connect(func(t): messages.append(t))
 	var main = load("res://scenes/main.tscn").instantiate()
-	main.start_act = 3
+	main.start_part = 3
 	root.add_child(main)
 	player = main.get_node("Player")
 	var shell = main.get_node("CondoShell")
@@ -63,10 +63,15 @@ func _run() -> void:
 	player.place(Vector3(3.5, 0, 6.0), atan2(-1.98, -1.3))
 	await frames(10)
 	check(player.can_act(), "from across the room nothing happens")
+	check(main.get_node("PresentOverlay/AtTable/WifeBody").is_visible_in_tree(), "she is by the dining table")
 	player.place(Vector3(5.1, 0, 6.1), atan2(-0.38, -1.2))
 	await frames(10)
-	check(dialogue.in_conversation() and dialogue._sequence.id == "act3_body", "he sees that she is still dead")
+	check(player.can_act(), "nor looking at the empty sofa")
+	player.place(Vector3(7.3, 0, 5.6), atan2(-0.4, -2.34))
+	await frames(10)
+	check(dialogue.in_conversation() and dialogue._sequence.id == "act1_body_moved" and dialogue._sequence.lines.size() == 1, "he finds her, and says one line")
 	await click_through(dialogue)
+	check(gs.knows("still_dead_known"), "she is still dead")
 	check(objectives.current == "Go back and ask her about the nursery key  [Q]", "then he wants to ask her about the key")
 	nursery.interact(player)
 	check(not nursery.is_open(), "the nursery is locked")
@@ -128,7 +133,7 @@ func _run() -> void:
 	Input.action_press("move_forward")
 	await frames(60)
 	Input.action_release("move_forward")
-	check(objectives.current == "Search the nursery" and dialogue._sequence.id == "act3_nursery", "walking in, he speaks")
+	check(objectives.current == "Search the nursery" and dialogue._sequence.id == "act1_nursery", "walking in, he speaks")
 	for i in 2: dialogue._process(60.0)
 
 	check(box.get_node("Open").visible and not box.get_node("Closed").visible, "the box stands open")

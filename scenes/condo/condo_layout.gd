@@ -55,6 +55,9 @@ const OPENINGS := [
 ## slider opens south because the AC condensers sit outside its north half.
 const SLIDERS_OPEN_FAR := ["master_slider"]
 
+## The slider the killer breaks in through when the front door is locked.
+const SMASHED_SLIDER := "living_slider"
+
 ## name, x, y, width, depth. Floors are laid per room.
 const ROOMS := [
 	["Nursery", 0.0, 0.0, 3.4, 3.6],

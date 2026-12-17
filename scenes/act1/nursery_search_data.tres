@@ -1,16 +1,16 @@
-[gd_resource type="Resource" script_class="Act3Data" format=3]
+[gd_resource type="Resource" script_class="NurserySearchData" format=3]
 
-[ext_resource type="Script" path="res://scenes/act3/act3_data.gd" id="1_data"]
-[ext_resource type="Resource" path="res://dialogue/lines/act3_body.tres" id="2_body"]
-[ext_resource type="Resource" path="res://dialogue/lines/act3_nursery.tres" id="4_nursery"]
-[ext_resource type="Resource" path="res://dialogue/lines/act3_box.tres" id="5_box"]
+[ext_resource type="Script" path="res://scenes/act1/nursery_search_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/act1_body_moved.tres" id="2_body"]
+[ext_resource type="Resource" path="res://dialogue/lines/act1_nursery.tres" id="4_nursery"]
+[ext_resource type="Resource" path="res://dialogue/lines/act1_box.tres" id="5_box"]
 
 [resource]
 script = ExtResource("1_data")
 check_objective = "See if she's alive"
 body_lines = ExtResource("2_body")
-notice_distance = 1.7
-notice_angle = 32.0
+notice_distance = 2.6
+notice_angle = 40.0
 touch_distance = 0.9
 ask_objective = "Go back and ask her about the nursery key  [Q]"
 key_objective = "Get the nursery key from the nightstand, in the present"

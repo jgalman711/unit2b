@@ -7,6 +7,8 @@ extends Node3D
 ## "<door_id>_open".
 
 const SWING_TIME := 0.45
+## He locked the front door that night. The killer then comes in by the balcony.
+const FRONT_LOCKED_FLAG := "front_locked"
 
 @export var door_id := ""
 @export var label := "Door"
@@ -18,6 +20,9 @@ const SWING_TIME := 0.45
 ## Empty = always usable.
 @export var usable_flag := ""
 @export var refuse_message := ""
+## In the past, after the intro, he can lock the door instead of opening it; this
+## GameState flag is then true. Empty = no lock.
+@export var lock_flag := ""
 
 var _slab: Node3D
 var _tween: Tween
@@ -41,7 +46,15 @@ func is_usable() -> bool:
 	return usable_flag == "" or GameState.get_flag(usable_flag, false)
 
 
+## The lock is what matters about this door now, not opening it.
+func _has_lock() -> bool:
+	return lock_flag != "" and GameState.timeline == GameState.Timeline.PAST \
+			and not GameState.get_flag(LabelledProp.SILENT_FLAG, false)
+
+
 func get_prompt() -> String:
+	if _has_lock():
+		return "%s (locked)" % label if GameState.get_flag(lock_flag, false) else "Lock the %s" % label.to_lower()
 	if not is_usable():
 		return label
 	if is_locked():
@@ -50,6 +63,13 @@ func get_prompt() -> String:
 
 
 func interact(_player: Node) -> void:
+	if _has_lock():
+		if GameState.get_flag(lock_flag, false):
+			Events.message_shown.emit("It's locked.")
+		else:
+			GameState.set_flag(_open_flag(), false)
+			GameState.set_flag(lock_flag, true)
+		return
 	if not is_usable():
 		Events.message_shown.emit(refuse_message)
 		return

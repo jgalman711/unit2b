@@ -1,6 +1,6 @@
-class_name Act2Data
+class_name FirstTripData
 extends Resource
-## Texts and timings of Act 2.
+## Texts and timings of the first trip.
 
 ## Seconds before he speaks, once his eyes are open.
 @export var arrive_delay := 0.2

@@ -4,7 +4,7 @@ extends Node3D
 ##   1. Master bedroom. He has changed and packed, and goes to his wife in the
 ##      kitchen.
 ##   2. In the middle of their talk he blacks out. This is his future self
-##      taking over his body (Act 2 starts here, on the same line); the game
+##      taking over his body (first_trip.gd starts here, on the same line); the game
 ##      does not say so.
 ##   3. He wakes up in the bedroom wardrobe, a mirror in his hands and a secret
 ##      compartment open in front of him. He puts the mirror back.

@@ -45,12 +45,15 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 
 **Intro, the night he leaves (3 days before the present; revised 2026-12-18).** It opens in the master bedroom: he has changed and packed. He goes to his wife in the kitchen, and in the middle of their talk, just after she asks about his charger, he blacks out. This is his future self taking over his body (step 3); the game does not say so. He wakes up in front of the bedroom wardrobe with a mirror in his hands and a secret compartment open in front of him. He remembers nothing and never knew the compartment was there. Confused, he puts the mirror back. Then he says goodbye: she teases him about something "weird" he said earlier and promises that nothing bad will happen. She never says what it was, and for him the last thing she said was about the charger. It ends when he walks out of the front door. Then "3 days later" and the story below.
 
+**Acts (2026-12-18):** the intro; Act 1, from his return until his wife leaves the unit (steps 1 to 6); Act 2, the hunt (from step 7).
+
 1. **Present, the return.** The husband comes home at night. The power is out. His wife is dead, sitting slumped on the living room sofa, with an occult circle on the floor under her. In her hand is a note to him about the mirror, written in her own blood as she died: only a few words.
 2. **The mirror.** Her letter only says "mirror". He remembers the one he woke up with that night, and where he put it: the compartment behind the bedroom wardrobe. From then on he has it. The nursery is locked, and he does not know where the key is.
    **Once his wife has told him where the key is (step 5),** he opens the nursery in the present. Inside, the box is already open and empty: the killer has taken the cult's bible out of it, along with all other evidence of the cult. The box's password is still in the box. Beyond that and the symbols near her body, the present holds no trace of the cult.
 3. **First trip.** The mirror sends his mind back to the night he left. He is suddenly in the kitchen, in front of his wife, who is asking about his charger: the moment he blacked out in the intro (2026-12-18).
 4. **The warning.** He does not understand it: for him it is three days later. She casually talks about the trip he has to leave for. Only then does he realise that it has not happened yet, and warns her that someone is coming to kill her. She thinks he had a bad dream. The circle is not mentioned (2026-12-17).
-5. **The loop closes.** This is the "weird" thing she meant in the intro, and the player realises it here: she had already been warned that night, by him. Nothing is said about the nursery key on this trip. He takes the mirror from its hiding place and uses it, hoping that he has saved her. That ends the blackout: his body is left holding the mirror, which is how he wakes up in the intro. But she is still dead: telling her is not enough.
+5. **The loop closes.** This is the "weird" thing she meant in the intro, and the player realises it here: she had already been warned that night, by him. Nothing is said about the nursery key on this trip. Before he leaves he locks the front door himself (2026-12-18). He takes the mirror from its hiding place and uses it, hoping that he has saved her. That ends the blackout: his body is left holding the mirror, which is how he wakes up in the intro. But she is still dead: telling her is not enough.
+   **The first change (2026-12-18).** The present is different, and he did it. The sofa is empty and the circle is gone from under it. The living room's balcony slider is smashed in, with glass over the floor: with the front door locked, the killer came by the balcony. She lies dead on the floor by the dining table, the circle now under her. He only says, "No... I locked the door." If he goes back without locking the door, nothing has changed. His past self still leaves for the airport by that door; she locks it again behind him, as he begged her to.
    **Asking her (2026-12-17).** He goes back to the same night, just after the warning. Now he can talk to her freely, picking what to say from a list, and one of the options is the nursery key. She tells him where it is.
 6. **Getting her out.** He knocks over the water dispenser. She gets mad and goes down to the nearby convenience store to buy water. She leaves her phone behind. She never comes back to the unit during the game.
 7. **Power cut.** After she has left, the killer cuts the electricity, comes in and starts hunting the player. Everything from here on is done while he hunts.
@@ -119,7 +122,9 @@ He sees in the dark, so darkness does not hide the player. A hiding spot keeps t
 
 ## Small past changes
 
-These are not needed to finish the story, but they show that the past shapes the present. Because the past is paused rather than reset, a change stays made once the player has made it.
+The big one, which the story needs, is locking the front door (story step 5). These are extra.
+
+They are not needed to finish the story, but they show that the past shapes the present. Because the past is paused rather than reset, a change stays made once the player has made it.
 
 - **Plant:** water it in the past and it is alive in the present; leave it and it is dead.
 - **Cabinets:** cabinet doors the player opens or closes in the past stay that way in the present.

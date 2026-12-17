@@ -12,6 +12,9 @@ const SLIDE_TIME := 0.6
 @export var slide_distance := 1.2
 ## No prompt, and does not open, during the intro.
 @export var quiet_in_intro := false
+## In the present the sliding panel is smashed in if this GameState flag is true:
+## its child "Smashed" shows instead. Empty = never.
+@export var smashed_flag := ""
 
 var _panel: Node3D
 var _closed_z := 0.0
@@ -23,25 +26,40 @@ func _ready() -> void:
 	_closed_z = _panel.position.z
 	_panel.position.z = _z_for(is_open())
 	Events.flag_changed.connect(_on_flag_changed)
+	if smashed_flag != "":
+		Events.timeline_changed.connect(func(_timeline: int) -> void: _show_smashed())
+		_show_smashed()
 
 
 func is_open() -> bool:
 	return GameState.get_flag(_open_flag(), false)
 
 
+func is_smashed() -> bool:
+	return smashed_flag != "" and GameState.timeline == GameState.Timeline.PRESENT \
+			and GameState.get_flag(smashed_flag, false)
+
+
 func get_prompt() -> String:
-	if _is_quiet():
+	if _is_quiet() or is_smashed():
 		return ""
 	return ("Close " if is_open() else "Open ") + label.to_lower()
 
 
 func interact(_player: Node) -> void:
-	if not _is_quiet():
+	if not _is_quiet() and not is_smashed():
 		GameState.set_flag(_open_flag(), not is_open())
 
 
 func _is_quiet() -> bool:
 	return quiet_in_intro and GameState.get_flag(LabelledProp.SILENT_FLAG, false)
+
+
+func _show_smashed() -> void:
+	var smashed := is_smashed()
+	_panel.visible = not smashed
+	_panel.process_mode = Node.PROCESS_MODE_DISABLED if smashed else Node.PROCESS_MODE_INHERIT
+	get_node("Smashed").visible = smashed
 
 
 func _open_flag() -> String:
@@ -53,6 +71,8 @@ func _z_for(open: bool) -> float:
 
 
 func _on_flag_changed(flag_name: String, value: Variant) -> void:
+	if flag_name == smashed_flag:
+		_show_smashed()
 	if flag_name != _open_flag():
 		return
 	if _tween:

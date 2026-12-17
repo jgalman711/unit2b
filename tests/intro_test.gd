@@ -66,7 +66,7 @@ func _run() -> void:
 	root.get_node("Events").interact_prompt_changed.connect(func(t): if t != "": prompts.append(t))
 
 	var main = load("res://scenes/main.tscn").instantiate()
-	main.start_act = 0
+	main.start_part = 0
 	root.add_child(main)
 	player = main.get_node("Player")
 	var intro = main.get_node("Intro")

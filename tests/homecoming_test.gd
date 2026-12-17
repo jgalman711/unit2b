@@ -1,6 +1,6 @@
 extends SceneTree
-## Act 1: he comes home in the dark and finds his wife's body.
-## Run from the repo root: godot --headless -s tests/act1_test.gd
+## Act 1, his homecoming: he comes home in the dark and finds his wife's body.
+## Run from the repo root: godot --headless -s tests/homecoming_test.gd
 
 var fails := 0
 var player: CharacterBody3D
@@ -47,10 +47,10 @@ func _run() -> void:
 	var hints := []
 	root.get_node("Events").message_shown.connect(func(t): hints.append(t))
 	var main = load("res://scenes/main.tscn").instantiate()
-	main.start_act = 1
+	main.start_part = 1
 	root.add_child(main)
 	player = main.get_node("Player")
-	var body = main.get_node("PresentOverlay/WifeBody")
+	var body = main.get_node("PresentOverlay/AtSofa/WifeBody")
 	await frames(10)
 
 	# Coming home.
@@ -61,7 +61,7 @@ func _run() -> void:
 	var down := PhysicsRayQueryParameters3D.create(body.global_position + Vector3.UP, body.global_position - Vector3.UP, 1)
 	var hit: Dictionary = body.get_world_3d().direct_space_state.intersect_ray(down)
 	check(hit and hit.collider.name == "Sofa" and absf(hit.position.y - body.global_position.y) < 0.02, "she sits on the sofa's seat")
-	var circle: Vector3 = main.get_node("PresentOverlay/OccultCircle").global_position
+	var circle: Vector3 = main.get_node("PresentOverlay/AtSofa/OccultCircle").global_position
 	check(Vector2(circle.x, circle.z).distance_to(Vector2(body.global_position.x, body.global_position.z)) < 0.3, "the circle is on the floor under her")
 	await frames(200)
 	check(said == ["I'm home!"], "he calls out (got %s)" % [said])
@@ -74,6 +74,13 @@ func _run() -> void:
 	player.rotation.y = deg_to_rad(-121)
 	await frames(10)
 	check(player.can_act(), "he does not notice her through a wall")
+
+	# With the mirror already: not before he has found her.
+	gs.set_flag("mirror_taken", true)
+	check(hints.back() != "[Q]  Use the mirror", "taking the mirror first gives no hint yet")
+	press_mirror()
+	await frames(5)
+	check(not main._travelling and hints.back() == "I have to find her first.", "and he does not use it yet")
 
 	# Walking in.
 	player.global_position = Vector3(2.2, 0, 7.4)
@@ -100,6 +107,9 @@ func _run() -> void:
 		dialogue.advance()
 		clicks += 1
 	check(gs.get_flag("body_found") == true, "then body_found is set")
+	check(clicks == 3, "three lines: nothing about the circle or what she is holding (got %d)" % clicks)
+	check(hints.back() == "[Q]  Use the mirror", "now he is told how to use the mirror")
+	gs.set_flag("mirror_taken", false)
 	check(objectives.current == "Investigate the murder of your wife", "and he has a murder to investigate")
 	check(player.can_act(), "he can move again")
 	await frames(60)
@@ -129,11 +139,9 @@ func _run() -> void:
 	player._focused.interact(player)
 	await frames(60)
 	await aim(inside, mirror.global_position)
-	check(player._prompt == "", "the mirror behind it means nothing to him yet")
+	check(player._prompt == "Take the mirror" and not gs.get_flag("letter_read"), "he can take the mirror behind it without having read the letter")
 	wardrobe_panel.interact(player)
 	await frames(60)
-	mirror.interact(player)
-	check(gs.timeline == gs.Timeline.PRESENT and player.can_act(), "and does nothing")
 	var letter = body.get_node("Letter")
 	for spot in [Vector3(5.6, 0, 6.3), Vector3(4.9, 0, 6.3), Vector3(6.3, 0, 6.4)]:
 		await aim(spot, letter.global_position)
@@ -187,8 +195,8 @@ func _run() -> void:
 	check(not gs.get_flag("mirror_taken") and mirror.visible and not wardrobe_panel.is_open(), "in the past it is still hidden")
 	await frames(100)
 	check(not player._flashlight.visible, "his flashlight does not come along")
-	check(gs.timeline == gs.Timeline.PAST and main.get_node_or_null("Act2") != null, "it takes him to the past")
-	check(main.get_node_or_null("Act1") == null, "Act 1 is over")
+	check(gs.timeline == gs.Timeline.PAST and main.get_node_or_null("FirstTrip") != null, "it takes him to the past")
+	check(main.get_node_or_null("Homecoming") == null, "the homecoming is over")
 	var shell = main.get_node("CondoShell")
 	check(shell.get_node("nursery_door").is_locked(), "in the past the nursery is still locked")
 	check(not shell.get_node("bathroom_door").is_open() and absf(shell.get_node("bathroom_door")._slab.rotation.y) < 0.01, "and the door he opened is shut")

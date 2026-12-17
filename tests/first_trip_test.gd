@@ -1,8 +1,8 @@
 extends SceneTree
-## Act 2, starting straight in it: he warns his wife in the past and uses the
+## Act 1, the first trip, starting straight in it: he warns his wife in the past and uses the
 ## mirror to go back.
 ## Also checks game_config.cfg and how changes carry between the timelines.
-## Run from the repo root: godot --headless -s tests/act2_test.gd
+## Run from the repo root: godot --headless -s tests/first_trip_test.gd
 
 var fails := 0
 
@@ -53,9 +53,9 @@ func _run() -> void:
 	check(config.load("res://game_config.cfg") == OK and config.get_value("start", "act") is int, "game_config.cfg says where to start")
 
 	var main = load("res://scenes/main.tscn").instantiate()
-	main.start_act = 2
+	main.start_part = 2
 	root.add_child(main)
-	check(main._configured_act() == config.get_value("start", "act"), "and the game reads it")
+	check(main._configured_part() == (0 if config.get_value("start", "act") == 0 else config.get_value("start", "part")), "and the game reads it")
 	var player: CharacterBody3D = main.get_node("Player")
 	var shell = main.get_node("CondoShell")
 	await frames(20)
@@ -113,10 +113,35 @@ func _run() -> void:
 	player._unhandled_input(q)
 	check(main._travelling, "until he uses it")
 	await frames(240)
-	check(gs.timeline == gs.Timeline.PRESENT and main._act == 3, "he is back in the present")
+	var sofa = main.get_node("PresentOverlay/AtSofa/WifeBody")
+	var floor_body = main.get_node("PresentOverlay/AtTable/WifeBody")
+	var slider = shell.get_node("living_slider")
+	check(gs.timeline == gs.Timeline.PRESENT and main._part == 2, "he is back, but has changed nothing")
+	check(sofa.is_visible_in_tree() and not floor_body.is_visible_in_tree() and not slider.is_smashed(), "she is on the sofa, as before")
+	check(objectives.current == "Prevent the murder of your wife", "he still has to prevent it")
+	var front = shell.get_node("front_door")
+	check(front.get_prompt() != "Lock the front door", "he cannot lock the door in the present")
+	player._unhandled_input(q)
+	await frames(240)
+
+	# Locking the front door.
+	player.place(Vector3(1.1, 0, 8.0), PI)
+	await frames(10)
+	check(player._prompt == "Lock the front door", "in the past he can lock the front door (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	await frames(5)
+	check(gs.get_flag("front_locked") and not front.is_open() and player._prompt == "Front door (locked)", "it is locked")
+	check(not slider.is_smashed() and slider.get_node("Panel").visible, "the balcony is whole that night")
+	player.place(Vector3(11.2, 0, 2.1), 0.0)
+	player._unhandled_input(q)
+	await frames(240)
+	check(gs.timeline == gs.Timeline.PRESENT and main._part == 3, "back in the present")
+	check(slider.is_smashed() and slider.get_node("Smashed").is_visible_in_tree() and not slider.get_node("Panel").visible, "the balcony slider is smashed in")
+	check(not sofa.is_visible_in_tree() and floor_body.is_visible_in_tree(), "she is not on the sofa any more")
+	check(floor_body.global_position.distance_to(Vector3(8.6, 0, 7.0)) < 1.0, "but by the dining table")
 	check(get_nodes_in_group("house_lights").all(func(l): return not l.visible), "the power is out again")
 	check(objectives.current == "See if she's alive", "he hopes it has saved her")
-	check(main.get_node("PresentOverlay/WifeBody").is_visible_in_tree() and not wife.is_visible_in_tree(), "she is still dead")
+	check(floor_body.is_visible_in_tree() and not wife.is_visible_in_tree(), "she is still dead")
 
 	# And back again, now with the key: where he was, his wife still there.
 	player.global_position = Vector3(4.0, 0, 4.2)
@@ -124,7 +149,7 @@ func _run() -> void:
 	player._unhandled_input(q)
 	await frames(240)
 	check(gs.timeline == gs.Timeline.PAST and player.global_position.distance_to(Vector3(11.2, 0, 2.1)) < 0.3, "the past goes on where he left it")
-	check(wife.is_visible_in_tree() and main._act == 3, "without the warning again")
+	check(wife.is_visible_in_tree() and main._part == 3, "without the warning again")
 	root.get_node("Events").mirror_used.emit()
 	await frames(240)
 	check(player.global_position.distance_to(here) < 0.05, "and so does the present")

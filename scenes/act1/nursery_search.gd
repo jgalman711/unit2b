@@ -1,11 +1,11 @@
-class_name Act3
+class_name NurserySearch
 extends Node3D
-## Act 3: the warning has not saved her. He goes back and asks her where the
-## nursery key is, gets it in the present from the nightstand, and finds the
-## password of the box in the nursery. Built up to there; next he takes it to
-## the past.
+## Act 1, from his return on: locking the door has not saved her; she lies
+## somewhere else. He goes back and asks her where the nursery key is, gets it in
+## the present from the nightstand, and finds the password of the box in the
+## nursery. Built up to there. Act 1 ends when she leaves the unit in the past.
 ##
-## He can travel whenever he likes, so the act runs on in both timelines and the
+## He can travel whenever he likes, so this part runs on in both timelines and the
 ## objective follows what he knows and has.
 
 ## Knowledge, in the order he gains it. `needs` and `learns` in
@@ -14,7 +14,7 @@ const STILL_DEAD := "still_dead_known"
 const KEY_SPOT := "key_spot_known"
 const PASSWORD := "box_password_known"
 
-@export var data: Act3Data
+@export var data: NurserySearchData
 
 var _player: Player
 var _face: Node3D

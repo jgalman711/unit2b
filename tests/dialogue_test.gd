@@ -18,7 +18,7 @@ func frames(n: int) -> void:
 
 func _run() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
-	main.start_act = 1
+	main.start_part = 1
 	main.play_story = false
 	root.add_child(main)
 	main._show_previews(true)

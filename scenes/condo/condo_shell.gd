@@ -29,6 +29,7 @@ const COLOURS := {
 	"scrape": Color(0.1, 0.09, 0.08),
 	"ritual": Color(0.45, 0.04, 0.04),
 	"glass": Color(0.55, 0.75, 0.85, 0.25),
+	"shard": Color(0.82, 0.94, 1.0, 0.7),
 	"railing": Color(0.35, 0.35, 0.36),
 }
 
@@ -147,6 +148,7 @@ func _build_door(o: Array) -> void:
 	if o[5] == "front":
 		door.set("usable_flag", "front_door_usable")
 		door.set("refuse_message", "I can't leave yet.")
+		door.set("lock_flag", Door.FRONT_LOCKED_FLAG)
 		# Out into the corridor, so it never swings into the player leaving.
 		door.set("open_angle_deg", -90.0)
 	var body := AnimatableBody3D.new()
@@ -190,8 +192,54 @@ func _build_slider(o: Array) -> void:
 	panel.position = Vector3(-0.03, 0.0, far_z if open_far else near_z)
 	slider.add_child(panel)
 	_attach_box(panel, Vector3(0.0, height / 2.0, 0.0), Vector3(0.03, height, half + 0.05), "glass")
+	if o[0] == Layout.SMASHED_SLIDER:
+		slider.set("smashed_flag", Door.FRONT_LOCKED_FLAG)
+		slider.add_child(_smashed_glass(panel.position.z, half, height))
 	# Added last: the slider script's _ready looks up its "Panel" child.
 	add_child(slider)
+
+
+## What is left of a sliding panel: teeth of glass round its frame, and the rest
+## on the floor inside. Local to the slider, whose -x side is the room.
+func _smashed_glass(middle: float, width: float, height: float) -> Node3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2  # the same break every time
+	var glass := Node3D.new()
+	glass.name = "Smashed"
+	glass.visible = false
+	var along := -width / 2.0
+	while along < width / 2.0:
+		var w := rng.randf_range(0.12, 0.28)
+		var z := middle + along + w / 2.0
+		_shard(glass, Vector3(w, rng.randf_range(0.06, 0.42), 0.01), Vector3(-0.03, 0.0, z), Vector3(0, PI / 2.0, 0))
+		_shard(glass, Vector3(w, rng.randf_range(0.1, 0.5), 0.01), Vector3(-0.03, height, z), Vector3(PI, PI / 2.0, 0))
+		along += w
+	var up := 0.2
+	while up < height - 0.2:
+		var w := rng.randf_range(0.15, 0.4)
+		for side: float in [-1.0, 1.0]:
+			_shard(glass, Vector3(w, rng.randf_range(0.05, 0.3), 0.01),
+					Vector3(-0.03, up + w / 2.0, middle + side * width / 2.0), Vector3(-side * PI / 2.0, PI / 2.0, 0))
+		up += w
+	for i in 46:
+		var size := Vector3(rng.randf_range(0.04, 0.2), rng.randf_range(0.05, 0.24), 0.008)
+		var out := rng.randf()
+		_shard(glass, size, Vector3(-0.1 - 1.3 * out * out, 0.012, middle + rng.randf_range(-0.8, 0.8)),
+				Vector3(PI / 2.0, rng.randf_range(0.0, TAU), 0), false)
+	return glass
+
+
+## A triangle of glass. `at` is the middle of its base, or of the whole shard.
+func _shard(parent: Node3D, size: Vector3, at: Vector3, angles: Vector3, from_base := true) -> void:
+	var shard := MeshInstance3D.new()
+	var mesh := PrismMesh.new()
+	mesh.size = size
+	mesh.material = _material("shard")
+	shard.mesh = mesh
+	shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shard.rotation = angles
+	shard.position = at + (shard.basis.y * size.y / 2.0 if from_base else Vector3.ZERO)
+	parent.add_child(shard)
 
 
 ## The false back of the bedroom wardrobe. The scrapes on the floor are the only

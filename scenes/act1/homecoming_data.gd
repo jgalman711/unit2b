@@ -1,6 +1,6 @@
-class_name Act1Data
+class_name HomecomingData
 extends Resource
-## Texts, timings and distances of Act 1.
+## Texts, timings and distances of his homecoming.
 
 @export_group("Coming home")
 @export var home_objective := ""
@@ -14,8 +14,10 @@ extends Resource
 @export var body_lines: DialogueSequence
 @export var body_objective := ""
 @export var letter: LetterText
-## Shown once he has the mirror.
+## Shown once he has found her and has the mirror.
 @export var mirror_hint := ""
+## If he tries to use the mirror before he has found her.
+@export var find_her_first := ""
 ## He notices her from this far, if she is in view with nothing between.
 @export var notice_distance := 1.7
 ## How far off the middle of the screen she can be, in degrees.

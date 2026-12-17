@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://props/cult_box.gd" id="1_box"]
 [ext_resource type="Resource" path="res://props/puzzle_data.tres" id="2_puzzles"]
-[ext_resource type="Resource" path="res://dialogue/lines/act3_box.tres" id="3_look"]
+[ext_resource type="Resource" path="res://dialogue/lines/act1_box.tres" id="3_look"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_box"]
 albedo_color = Color(0.22, 0.42, 0.95, 1)
