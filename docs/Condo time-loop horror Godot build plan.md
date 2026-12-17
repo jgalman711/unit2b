@@ -65,7 +65,7 @@ res://
 **GameState** (autoload) holds:
 
 - `timeline`: `PAST` or `PRESENT`.
-- `flags` (set in the past) and `present_flags` (set in the present, only seen there): a dictionary of booleans and small values, for example `front_locked`, `balcony_locked`, `mirror_taken`, `wife_left`, `power_cut`, `killer_inside`, `nursery_unlocked`, `box_opened`, `phone_unlocked`, `police_called`, `killer_fled`, `plant_watered`, `shelf_fixed`, `cabinets` (id to open or closed), `calendar_marks` (list of stroke data).
+- `flags` (set in the past) and `present_flags` (set in the present, only seen there): a dictionary of booleans and small values, for example `front_locked`, `living_slider_locked`, `master_slider_locked`, `mirror_taken`, `wife_left`, `power_cut`, `killer_inside`, `nursery_unlocked`, `box_opened`, `phone_unlocked`, `police_called`, `killer_fled`, `plant_watered`, `shelf_fixed`, `cabinets` (id to open or closed), `calendar_marks` (list of stroke data).
 - `player_positions`: where the player was in each timeline when he left it, so each trip resumes in place.
 - `knowledge`: what the player has learned in any timeline, such as `box_password_known`. Knowledge is never lost on death.
 - `save_checkpoint(id)` writes the whole state to `user://checkpoint.json` at a story beat.
@@ -82,7 +82,7 @@ The past is one continuous night. While the player is in one timeline, the other
 1. **Finding it:** the mirror is behind a loose panel at the back of the bedroom wardrobe (`wardrobe_panel`), in both timelines, and has to be taken once in each (`mirror_taken`). The player sees the place in the intro, when he puts the mirror back. Scrapes on the floor also give the panel away. Nothing he says does: the player has to think of it.
 2. **Using it** (changed and built 2026-12-17): the `use_mirror` key (Q), anywhere, in both directions, even near the killer; not during a conversation, a letter or a scene. He brings the mirror up and looks into it, black, and he opens his eyes (`eyelids.gdshader`) where he last stood on the other side, with empty hands: the mirror only shows while he uses it. `main.gd` keeps both overlays loaded and hides and pauses the one he is not in, so the past resumes exactly as he left it.
 3. **First trip:** the first arrival is in the kitchen, in front of his wife. He warns her and gets the mirror, and can stay until he uses it.
-4. **Objectives** must follow what he knows and has, not where he is: he can travel at any time (see `nursery_search.gd`).
+4. **Objectives:** from the warning on there is one, "Prevent the murder of your wife", for as long as she is dead. The next step is for the player to work out (2026-12-18).
 5. **Returning into danger:** if the killer was chasing the player or within reach when he left, the player is killed on arrival in the past. Tune "within reach" in a resource.
 6. **Death:** play a short death sting, then `load_checkpoint()`.
 7. **Memory blanks:** on arrival in the past after the first trip, play a brief disorientation effect. This sells the "blanks in memory" theme cheaply.
@@ -114,7 +114,7 @@ The past is one continuous night. While the player is in one timeline, the other
 | `LEAVING` | After `wife_neighbor.tres`. Walks the markers of `WayOut` in `past_overlay.tscn` and out of the front door. Her phone stays behind. |
 | `GONE` | Leaves the unit and never comes back during the game. Sets `wife_left`, which starts the killer's sequence. |
 
-**The note** (built 2026-12-18): `NeighborNote` in `present_overlay.tscn`, there once `front_locked` and `balcony_locked` are set. Reading it teaches `neighbor_note_known`, which adds the option to send her to 2A (`wife_past.tres`).
+**The note** (built 2026-12-18): `NeighborNote` in `present_overlay.tscn`, there once `front_locked` is set and both balcony windows are locked. Reading it teaches `neighbor_note_known`, which adds the option to send her to 2A (`wife_past.tres`).
 
 **Power cut:** after `wife_left`, the killer cuts the power after a short scripted beat (length in a resource; it is not a countdown the player races). Emit `power_cut`: turn off all `Light3D` nodes in the `house_lights` group, stop appliance hums, play a breaker clunk, switch the WorldEnvironment to the dark profile. The present always loads with the dark profile.
 
@@ -135,7 +135,7 @@ The executioner is one `CharacterBody3D` with a `NavigationAgent3D` and a small 
 | --- | --- | --- | --- | --- |
 | Unlocked | Any | Front door | None | Latch click, door creak in the foyer |
 | Locked | Unlocked | Balcony slider | Short | Slider rattling on its track |
-| Locked | Locked | Balcony, breaking the glass by the latch | Longer | Glass cracking, then the latch |
+| Locked | Both locked | Living-room window, breaking the glass by the latch | Longer | Glass cracking, then the latch |
 
 Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can hear where he is coming from. Locking both only buys time.
 
@@ -159,13 +159,13 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 **Intro** (built 2026-12-16, revised 2026-12-18, `scenes/intro/`): on the night he leaves, he is ready to go in the master bedroom and talks to his wife in the kitchen. He blacks out on her line about the charger, the same line Act 2 opens with, in the same place. He wakes up in the wardrobe holding the mirror (click-through lines), puts it back in the compartment, says goodbye (she teases him about something "weird" he said earlier) and walks out of the front door. Black, "3 days later", then the present. All world flags are cleared at its end.
 
-**The acts** (2026-12-18): Act 1 runs from his homecoming until his wife leaves the unit in the past (to the neighbor). Act 2 starts once she is gone: the power cut, the killer and the hunt; not built yet. Act 1's three parts so far:
+**The acts** (2026-12-18; Act 1 is complete in graybox): Act 1 runs from his homecoming until his wife leaves the unit in the past (to the neighbor). Act 2 starts once she is gone: the power cut, the killer and the hunt; not built yet. Act 1's three parts so far:
 
-**Act 1, coming home** (built 2026-12-17, `scenes/act1/homecoming.gd`): the present, power out. Objective "Find your wife"; he calls out, then the flashlight hint. Walking into the living room he sees her body sitting slumped on the sofa in the moonlight, a large occult circle on the floor under it: the camera turns to her and he speaks (click through). Sets `body_found`, objective "Investigate the murder of your wife". He reads the letter in her hand (`letter_read`), finds the mirror in the wardrobe and uses it: black, and he is in the past. He can take the mirror before the letter or the body, but only uses it once he has found her.
+**Act 1, coming home** (built 2026-12-17, `scenes/act1/homecoming.gd`): the present, power out. Objective "Find your wife"; he calls out, then the flashlight hint. Walking into the living room he sees her body sitting slumped on the sofa in the moonlight, a large occult circle on the floor under it: the camera turns to her and he speaks (click through). Sets `body_found`, objective "Investigate the murder of your wife". Her phone is in her hand, locked, with only the number of messages and missed calls (`wife_phone.tres`, teaches `phone_locked_known`). He finds the mirror in the wardrobe and uses it: black, and he is in the past. He can take the mirror before the phone or the body, but only uses it once he has found her.
 
 **Act 1, the first trip** (built 2026-12-17, `scenes/act1/first_trip.gd`): he is suddenly in the kitchen, confused, while his wife casually talks about his trip; once he understands, he warns her (`wife_warned.tres`). Objective "Prevent the murder of your wife": he can lock the front door (`front_locked`), and this part only ends when he travels back after doing so. He needs the mirror to get back, from the same hiding place.
 
-**Act 1, the key and the nursery** (built 2026-12-17, `scenes/act1/nursery_search.gd`): "See if she's alive". Because of `front_locked` she now lies by the dining table and the living-room balcony window stands open (`entry_window.gd`); if he has also locked it (`balcony_locked`, its latch, in the past), the glass is broken by the latch. Seeing her, he says one line (`act1_body_moved.tres`; sets `still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present, under the false bottom of the nightstand's top drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`), objective "Take the password back to that night".  With the neighbor's note he sends her away (`wife_left`); a few seconds later the power goes out (`power_cut`) and Act 1 is over. Next: opening the box in the past.
+**Act 1, the key and the nursery** (built 2026-12-17, `scenes/act1/nursery_search.gd`): The objective stays "Prevent the murder of your wife" for as long as she is dead. Because of `front_locked` she now lies by the dining table and a balcony window stands open (`entry_window.gd`): the living room's, or the bedroom's if only the first is locked (latches, in the past). With both locked the living-room glass is broken by the latch. Seeing her, he says one line (`act1_body_moved.tres`; sets `still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present, under the false bottom of the nightstand's top drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`).  With the neighbor's note he sends her away (`wife_left`); a few seconds later the power goes out (`power_cut`) and Act 1 is over. Next: opening the box in the past.
 
 **Starting later:** `act` (0 intro, 1 Act 1) and `part` (1 to 3) in `game_config.cfg`. What each part leaves behind is set in `main.gd`.
 

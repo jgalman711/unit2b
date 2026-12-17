@@ -2,14 +2,11 @@
 
 [ext_resource type="Script" path="res://dialogue/dialogue_topics.gd" id="1_topics"]
 [ext_resource type="Script" path="res://dialogue/dialogue_choice.gd" id="2_choice"]
-[ext_resource type="Resource" path="res://dialogue/lines/wife_believe_me.tres" id="a_wife_believe_me"]
 [ext_resource type="Resource" path="res://dialogue/lines/wife_nursery_key.tres" id="a_wife_nursery_key"]
 [ext_resource type="Resource" path="res://dialogue/lines/wife_neighbor.tres" id="a_wife_neighbor"]
-
-[sub_resource type="Resource" id="choice_1"]
-script = ExtResource("2_choice")
-text = "Someone is going to kill you. You have to believe me."
-answer = ExtResource("a_wife_believe_me")
+[ext_resource type="Resource" path="res://dialogue/lines/wife_mirror.tres" id="a_wife_mirror"]
+[ext_resource type="Resource" path="res://dialogue/lines/wife_phone.tres" id="a_wife_phone"]
+[ext_resource type="Resource" path="res://dialogue/lines/wife_plant.tres" id="a_wife_plant"]
 
 [sub_resource type="Resource" id="choice_3"]
 script = ExtResource("2_choice")
@@ -17,6 +14,25 @@ text = "Where is the key to the nursery?"
 answer = ExtResource("a_wife_nursery_key")
 needs = "still_dead_known"
 learns = "key_spot_known"
+
+[sub_resource type="Resource" id="choice_6"]
+script = ExtResource("2_choice")
+text = "What's that mirror behind the wardrobe?"
+answer = ExtResource("a_wife_mirror")
+needs = "mirror_found_known"
+
+[sub_resource type="Resource" id="choice_7"]
+script = ExtResource("2_choice")
+text = "What's the pattern to unlock your phone?"
+answer = ExtResource("a_wife_phone")
+needs = "phone_locked_known"
+
+[sub_resource type="Resource" id="choice_8"]
+script = ExtResource("2_choice")
+text = "Where did you get that plant?"
+answer = ExtResource("a_wife_plant")
+needs = "plant_seen_known"
+learns = "plant_thirsty_known"
 
 [sub_resource type="Resource" id="choice_5"]
 script = ExtResource("2_choice")
@@ -32,4 +48,4 @@ ends = true
 
 [resource]
 script = ExtResource("1_topics")
-choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_3"), SubResource("choice_5"), SubResource("choice_4")])
+choices = Array[ExtResource("2_choice")]([SubResource("choice_3"), SubResource("choice_6"), SubResource("choice_7"), SubResource("choice_8"), SubResource("choice_5"), SubResource("choice_4")])

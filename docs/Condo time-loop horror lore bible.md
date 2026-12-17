@@ -47,16 +47,16 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 
 **Acts (2026-12-18):** the intro; Act 1, from his return until his wife leaves the unit (steps 1 to 6); Act 2, the hunt (from step 7).
 
-1. **Present, the return.** The husband comes home at night. The power is out. His wife is dead, sitting slumped on the living room sofa, with an occult circle on the floor under her. In her hand is a note to him about the mirror, written in her own blood as she died: only a few words.
-2. **The mirror.** Her letter only says "mirror". He remembers the one he woke up with that night, and where he put it: the compartment behind the bedroom wardrobe. From then on he has it. The nursery is locked, and he does not know where the key is.
+1. **Present, the return.** The husband comes home at night. The power is out. His wife is dead, sitting slumped on the living room sofa, with an occult circle on the floor under her. In her hand is her phone (2026-12-18; it replaces the letter in blood). It is locked with a pattern; the lock screen only says how many messages and missed calls there are (3 and 8). They can be read once the phone is open (Act 2). Nothing on it points to the mirror.
+2. **The mirror.** Nothing tells him about it: the player has to remember the one he woke up with that night, and where he put it: the compartment behind the bedroom wardrobe. From then on he has it. The nursery is locked, and he does not know where the key is.
    **Once his wife has told him where the key is (step 5),** he opens the nursery in the present. Inside, the box is already open and empty: the killer has taken the cult's bible out of it, along with all other evidence of the cult. The box's password is still in the box. Beyond that and the symbols near her body, the present holds no trace of the cult.
 3. **First trip.** The mirror sends his mind back to the night he left. He is suddenly in the kitchen, in front of his wife, who is asking about his charger: the moment he blacked out in the intro (2026-12-18).
 4. **The warning.** He does not understand it: for him it is three days later. She casually talks about the trip he has to leave for. Only then does he realise that it has not happened yet, and warns her that someone is coming to kill her. She thinks he had a bad dream. The circle is not mentioned (2026-12-17).
 5. **The loop closes.** This is the "weird" thing she meant in the intro, and the player realises it here: she had already been warned that night, by him. Nothing is said about the nursery key on this trip. Before he leaves he locks the front door himself (2026-12-18). He takes the mirror from its hiding place and uses it, hoping that he has saved her. That ends the blackout: his body is left holding the mirror, which is how he wakes up in the intro. But she is still dead: telling her is not enough.
    **The first change (2026-12-18).** The present is different, and he did it. The sofa is empty and the circle is gone from under it. The living room's balcony window stands open: with the front door locked, the killer came in that way. She lies dead on the floor by the dining table, the circle now under her. He only says, "No... I locked the door." If he goes back without locking the door, nothing has changed. His past self still leaves for the airport by that door; she locks it again behind him, as he begged her to.
-   **Locking the window too (2026-12-18).** If he goes back and locks the balcony window as well, it only changes how the killer gets in: a hole in the glass by the latch, just big enough for a hand, and the window open again. She is still dead. Nothing he locks keeps the killer out, so he has to find another way: getting her out of the unit.
+   **Locking the windows too (2026-12-18).** The balcony has two windows, the living room's and the master bedroom's. With one of them locked, the killer comes by the other, which then stands open. Only with both locked does he break in: a hole in the living-room glass by the latch, just big enough for a hand, and that window open. She is dead each time. Nothing he locks keeps the killer out, so he has to find another way: getting her out of the unit.
    **Asking her (2026-12-17).** He goes back to the same night, just after the warning. Now he can talk to her freely, picking what to say from a list, and one of the options is the nursery key. She tells him where it is.
-6. **Getting her out (2026-12-18; replaces the water dispenser).** Breaking the window made noise. So once he has locked both the door and the window, the present has a note on the floor inside the front door, from the neighbor in 2A: they heard glass break and knocked, they still have a package for them, and they are always up late. He uses it three days before it was found: "2A has a package for us. Can you go get it?" She goes next door, where she is not alone, and leaves her phone behind. He can stay to find the nursery first or do it after. This ends Act 1.
+6. **Getting her out (2026-12-18; replaces the water dispenser).** Breaking the window made noise. So once he has locked the door and both windows, the present has a note on the floor inside the front door, from the neighbor in 2A: they heard glass break and knocked, they still have a package for them, and they are always up late. He uses it three days before it was found: "2A has a package for us. Can you go get it?" She goes next door, where she is not alone, and leaves her phone behind. He can stay to find the nursery first or do it after. This ends Act 1.
    **The same note in the past (agreed, to be built with Act 2):** some time after the killer breaks the glass that night, it is pushed under the door there too.
 7. **Power cut.** After she has left, the killer cuts the electricity, comes in and starts hunting the player. Everything from here on is done while he hunts.
 8. **The nursery.** With her gone, he can get the nursery key from under the false bottom of the nightstand drawer in the master bedroom. He opens the nursery and finds the baby things, ritual circles and the cult's lore.
@@ -68,7 +68,7 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 
 The ancient mirror is an occult item, and the only way to move between past and present. The same mirror exists in both timelines.
 
-- **Discovery:** the letter in her hand tells him about the mirror, in the present. It is a cult item and she keeps it hidden in the compartment behind the wardrobe. He has seen it once, on the night he left, when he woke up with it in his hands, but he does not know what it is.
+- **Discovery:** nothing in the present points to the mirror; the player remembers it from the intro (2026-12-18). It is a cult item and she keeps it hidden in the compartment behind the wardrobe. He has seen it once, on the night he left, when he woke up with it in his hands, but he does not know what it is.
 - **Mind only:** only his mind travels. Nothing physical comes with him.
 - **Using it:** he looks into the mirror, everything goes black, and he opens his eyes on the other side, where he last was there (2026-12-17). Once he has it he uses it whenever and wherever he likes.
 - **First arrival in the past:** in the kitchen, in front of his wife. He does not have the mirror there yet: it is in the same hiding place. Taking it does not send him back; he stays as long as he likes and uses it when he is ready. From then on he has it in both timelines.
@@ -115,12 +115,36 @@ Once the wife has left, the killer cuts the power and then comes in. His route d
 | Condition | Entry | Sound cue (draft) |
 | --- | --- | --- |
 | Front door unlocked | Front door | Latch click and the door creaking open in the foyer |
-| Front door locked, balcony window unlocked | Balcony | The window sliding on its track |
-| Both locked | Balcony: he breaks the glass by the latch and reaches in | A short crack of glass, the latch, then the window on its track |
+| Front door locked, a balcony window unlocked | That window (the living room's if neither is locked) | The window sliding on its track |
+| Front door and both windows locked | Living-room window: he breaks the glass by the latch and reaches in | A short crack of glass, the latch, then the window on its track |
 
-Locking both only delays him, which buys time during hide and seek.
+Locking everything only delays him, which buys time during hide and seek.
 
 He sees in the dark, so darkness does not hide the player. A hiding spot keeps the player safe unless the killer sees his flashlight on.
+
+## What he can ask her
+
+An option appears once he has found the thing it is about (2026-12-18).
+
+| Option | After | Her answer (draft) |
+| --- | --- | --- |
+| The nursery key | Finding her dead again | Tells him where it is |
+| The mirror | Taking it that night | He was not supposed to find it; put it back and do not look into it |
+| Her phone's pattern | Seeing her locked phone in the present | Will not tell him |
+| The plant | Looking at it | 2A gave it to her; she will water it tonight |
+| The package at 2A | Reading the neighbor's note | Goes to fetch it |
+
+## Messages on her phone
+
+Only to be read once it is unlocked (drafts, 2026-12-18; not built, comes with the phone in Act 2).
+
+| From | When | What |
+| --- | --- | --- |
+| Hubby | 2 hours ago | On my way home. Can't wait to see you. |
+| Hubby | Yesterday | You're not answering. Are you okay? |
+| Hubby | Yesterday | 6 missed calls |
+| Hubby | 3 days ago | Landed! Goodnight, love you. |
+| Unknown number | 3 days ago | 2 missed calls |
 
 ## Small past changes
 
@@ -128,7 +152,7 @@ The big one, which the story needs, is locking the front door (story step 5). Th
 
 They are not needed to finish the story, but they show that the past shapes the present. Because the past is paused rather than reset, a change stays made once the player has made it.
 
-- **Plant:** water it in the past and it is alive in the present; leave it and it is dead.
+- **Plant (built 2026-12-18):** the neighbor in 2A gave it to her. That night she says it has not been watered for days and that she will do it after he leaves. She dies before she can, so it is dried up in the present. If he waters it himself that night, it is alive.
 - **Cabinets:** cabinet doors the player opens or closes in the past stay that way in the present.
 - **Fallen metal shelf:** in the present a metal shelf on the balcony has fallen across a sliding door. Fixing it in the past keeps it from falling.
 - **Calendar:** whatever the player draws on the calendar in the past appears on it in the present.
@@ -141,8 +165,8 @@ They are not needed to finish the story, but they show that the past shapes the 
 - [x] The past pauses when he goes back to the present, but the intro shows that night carrying on after his future self left the body. Which trip ends there? (The short first trip, which does not pause the past.)
 - [x] Where is the mirror? (Hidden behind the false back of the bedroom wardrobe, in both timelines.)
 - [ ] Where did the mirror come from, and how is it tied to the cult?
-- [x] When did she write the letter? (Dying, in blood: 2026-12-17.)
-- [ ] Why did the killer leave it in her hand? (Wording is a draft: `dialogue/letters/wife_letter.tres`.)
+- [ ] Who is the unknown number that called her twice that night?
+- [ ] Why did the killer leave the phone in her hand? (The messages are a draft: `dialogue/letters/wife_phone.tres`.)
 - [x] What brings him to the bedroom, where he wakes up in the intro holding the mirror? (It is hidden in the wardrobe there. If the player uses it in another room, the blackout covers the difference.)
 - [ ] What does the cult worship?
 - [ ] What is the box's password? (Draft: four digits, their child's birthday, scratched inside the lid. The date itself is a placeholder in `props/puzzle_data.tres`.)

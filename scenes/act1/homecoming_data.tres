@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scenes/act1/homecoming_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://dialogue/lines/act1_home.tres" id="2_home"]
 [ext_resource type="Resource" path="res://dialogue/lines/act1_body.tres" id="3_body"]
-[ext_resource type="Resource" path="res://dialogue/letters/wife_letter.tres" id="4_letter"]
 
 [resource]
 script = ExtResource("1_data")
@@ -13,7 +12,6 @@ home_lines = ExtResource("2_home")
 flashlight_hint = "[F]  Flashlight"
 body_lines = ExtResource("3_body")
 body_objective = "Investigate the murder of your wife"
-letter = ExtResource("4_letter")
 mirror_hint = "[Q]  Use the mirror"
 find_her_first = "I have to find her first."
 notice_distance = 1.7

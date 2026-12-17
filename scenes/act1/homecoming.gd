@@ -1,13 +1,12 @@
 class_name Homecoming
 extends Node
 ## Act 1, his homecoming, in the present: he comes home to a dark unit, calls out, and finds his
-## wife dead in the living room (flag "body_found"). The letter in her hand
-## tells him about the mirror ("letter_read"). He can take it ("mirror_taken")
+## wife dead in the living room (flag "body_found"). Her phone is
+## in her hand, locked. He has to think of the mirror himself; he can take it ("mirror_taken")
 ## before any of that, but only uses it once he has found her; that ends this part
 ## (main.gd).
 
 const FOUND_FLAG := "body_found"
-const LETTER_FLAG := "letter_read"
 
 @export var data: HomecomingData
 
@@ -19,7 +18,6 @@ var _face: Node3D
 func begin(player: Player, face: Node3D) -> void:
 	_player = player
 	_face = face
-	Events.letter_closed.connect(_on_letter_closed)
 	Events.flag_changed.connect(_on_flag_changed)
 	Events.dialogue_finished.connect(_on_dialogue_finished)
 	Objectives.set_objective(data.home_objective)
@@ -48,11 +46,6 @@ func _on_dialogue_finished(id: String) -> void:
 		GameState.set_flag(FOUND_FLAG, true)
 		Objectives.set_objective(data.body_objective)
 		_show_mirror_hint()
-
-
-func _on_letter_closed(id: String) -> void:
-	if id == data.letter.id:
-		GameState.set_flag(LETTER_FLAG, true)
 
 
 func _on_flag_changed(flag_name: String, value: Variant) -> void:

@@ -1,8 +1,8 @@
 extends Node3D
 ## What is only in the present. Where his wife lies depends on what he did that
 ## night: on the sofa, or, if he locked the front door, on the floor by the
-## dining table, with the balcony window open (entry_window.gd). If he locked that too, the
-## killer broke it; the neighbor heard, and left a note under the front door.
+## dining table, with a balcony window open (entry_window.gd). If he locked both of those too,
+## the killer broke one; the neighbor heard, and left a note under the front door.
 
 @onready var _at_sofa: Node3D = $AtSofa
 @onready var _at_table: Node3D = $AtTable
@@ -28,7 +28,7 @@ func _update() -> void:
 	for place: Node3D in [_at_sofa, _at_table]:
 		var here := (place == _at_table) == locked
 		_set_here(place, here)
-	_set_here(_note, locked and GameState.get_flag(EntryWindow.LOCKED_FLAG, false))
+	_set_here(_note, locked and EntryWindow.all_locked())
 
 
 func _set_here(node: Node3D, here: bool) -> void:
@@ -37,5 +37,5 @@ func _set_here(node: Node3D, here: bool) -> void:
 
 
 func _on_flag_changed(flag_name: String, _value: Variant) -> void:
-	if flag_name == Door.FRONT_LOCKED_FLAG or flag_name == EntryWindow.LOCKED_FLAG:
+	if flag_name.ends_with("_locked"):
 		_update()

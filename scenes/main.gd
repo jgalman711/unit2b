@@ -138,13 +138,14 @@ func _start_part(part: int) -> void:
 func _set_homecoming_done() -> void:
 	GameState.set_timeline(GameState.Timeline.PRESENT)
 	GameState.set_flag(Homecoming.FOUND_FLAG, true)
-	GameState.set_flag(Homecoming.LETTER_FLAG, true)
+	GameState.learn("phone_locked_known")
 	GameState.set_flag(AncientMirror.TAKEN_FLAG, true)
 
 
 func _set_first_trip_done() -> void:
 	GameState.set_timeline(GameState.Timeline.PAST)
 	GameState.set_flag(AncientMirror.TAKEN_FLAG, true)
+	GameState.learn(AncientMirror.FOUND)
 	GameState.set_flag(Door.FRONT_LOCKED_FLAG, true)
 	GameState.store_player_position(GameState.Timeline.PAST, _mirror_start.global_position, _mirror_start.global_rotation.y)
 
@@ -172,16 +173,16 @@ func _travel() -> void:
 	# The first two parts end when he uses the mirror, the trip only once he has changed
 	# something that night.
 	var part_over: bool = _part < LAST_PART and not (_part_node is FirstTrip and not GameState.get_flag(Door.FRONT_LOCKED_FLAG, false))
-	if part_over:
+	if _part_node is Homecoming:
 		Objectives.finish()
 
 	await _eyes.wake(eyes_open_time)
 	_player.controls_enabled = true
 	_travelling = false
+	if _part_node is FirstTrip:
+		Events.objective_changed.emit()  # shows it again: she is still dead
 	if part_over:
 		_start_part(_part + 1)
-	elif _part_node is FirstTrip:
-		Events.objective_changed.emit()  # shows it again: he has not done it yet
 
 
 func _cut_power() -> void:

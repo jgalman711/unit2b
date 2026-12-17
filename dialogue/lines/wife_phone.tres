@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="1_sequence"]
+[ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://dialogue/speakers/husband.tres" id="sp_husband"]
+[ext_resource type="Resource" path="res://dialogue/speakers/wife.tres" id="sp_wife"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Why? You've never asked me that before."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "I need to check something on it."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Then ask me, and I'll check it for you."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "I can't explain. Please."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "No. Can we not do this right before you leave?"
+
+[resource]
+script = ExtResource("1_sequence")
+id = "wife_phone"
+is_draft = true
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])

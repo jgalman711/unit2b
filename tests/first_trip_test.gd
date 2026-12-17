@@ -81,7 +81,7 @@ func _run() -> void:
 	# Asking again straight away: the nursery is not on his mind yet.
 	wife.interact(player)
 	check(dialogue.is_choosing() and not player.can_act(), "talking to her again gives him options")
-	check(dialogue._choices.size() == 2, "but not yet the key")
+	check(dialogue._choices.size() == 2 and "phone" in dialogue._choices[0].text, "about her phone too, but not yet the key")
 	dialogue.choose(1)
 	check(not dialogue.is_playing() and player.can_act(), "never mind")
 
@@ -140,7 +140,7 @@ func _run() -> void:
 	check(not sofa.is_visible_in_tree() and floor_body.is_visible_in_tree(), "she is not on the sofa any more")
 	check(floor_body.global_position.distance_to(Vector3(8.6, 0, 7.0)) < 1.0, "but by the dining table")
 	check(get_nodes_in_group("house_lights").all(func(l): return not l.visible), "the power is out again")
-	check(objectives.current == "See if she's alive", "he hopes it has saved her")
+	check(objectives.current == "Prevent the murder of your wife" and not "Prevent the murder of your wife" in objectives.completed, "his objective stays as long as she is dead")
 	check(floor_body.is_visible_in_tree() and not wife.is_visible_in_tree(), "she is still dead")
 
 	# And back again, now with the key: where he was, his wife still there.
@@ -167,12 +167,25 @@ func _run() -> void:
 	player._focused.interact(player)
 	slider.interact(player)
 	check(slider.is_locked() and not slider.is_open(), "then it does not open")
-	check(latch.get_prompt() == "Unlock the balcony window" and slider.get_node("Panel/Pane").visible, "until he unlocks it")
+	check(latch.get_prompt() == "Unlock the balcony window", "until he unlocks it")
+	var bedroom = shell.get_node("master_slider")
+	var note = main.get_node("PresentOverlay/NeighborNote")
 	gs.set_timeline(gs.Timeline.PRESENT)
-	gs.set_flag(slider.SHUT_SINCE_FLAG, false)
-	check(slider.is_broken() and slider.get_node("Panel/Broken").visible and not slider.get_node("Panel/Pane").visible, "in the present the glass is broken by the latch")
-	check(slider.is_open() and floor_body.is_visible_in_tree(), "the window open and she is still dead")
-	check(latch.get_prompt() == "Close balcony window", "the latch is just part of it now")
+	check(bedroom.is_open() and not slider.is_open() and not slider.is_broken(), "then the killer came by the bedroom window")
+	check(floor_body.is_visible_in_tree() and not note.visible, "she is still dead, and nothing was heard")
+	gs.set_timeline(gs.Timeline.PAST)
+	latch = bedroom.get_node("Panel/Latch")
+	to = latch.global_position - Vector3(11.1, 1.6, 3.2)
+	player.place(Vector3(11.1, 0, 3.2), atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+	await frames(10)
+	check(player._focused == latch and player._prompt == "Lock the balcony window", "he can lock that one too (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	gs.set_timeline(gs.Timeline.PRESENT)
+	gs.set_flag(slider.shut_since_flag(), false)
+	check(slider.is_broken() and slider.get_node("Panel/Broken").visible and not slider.get_node("Panel/Pane").visible, "with both locked the living-room glass is broken by the latch")
+	check(slider.is_open() and not bedroom.is_open() and floor_body.is_visible_in_tree(), "that window is open and she is still dead")
+	check(note.visible, "and the neighbor heard it")
+	check(slider.get_node("Panel/Latch").get_prompt() == "Close balcony window", "the latch is just part of it now")
 	gs.set_timeline(gs.Timeline.PAST)
 
 	# Past changes show in the present, not the other way round.

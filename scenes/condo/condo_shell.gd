@@ -174,8 +174,7 @@ func _build_slider(o: Array) -> void:
 	var slider := Node3D.new()
 	slider.name = o[0]
 	slider.position = Vector3(o[1], 0.0, o[2])
-	var entry: bool = o[0] == Layout.ENTRY_WINDOW
-	slider.set_script(EntryWindowScript if entry else SliderScript)
+	slider.set_script(EntryWindowScript)
 	slider.set("door_id", o[0])
 	slider.set("label", o[6])
 	# The sliding panel covers the half that opens and slides over the other.
@@ -198,28 +197,32 @@ func _build_slider(o: Array) -> void:
 	panel.position = Vector3(-0.03, 0.0, far_z if open_far else near_z)
 	slider.add_child(panel)
 	_attach_box(panel, Vector3(0.0, height / 2.0, 0.0), Vector3(0.03, height, half + 0.05), "glass")
-	if entry:
-		_build_latch_and_break(slider, panel, half + 0.05, height)
+	_build_latch(slider, panel, half + 0.05, 1.0 if open_far else -1.0)
+	if o[0] == EntryWindowScript.LIVING:
+		_build_break(slider, panel, half + 0.05, height)
 	# Added last: the slider script's _ready looks up its "Panel" child.
 	add_child(slider)
 
 
-## The entry window's latch, and its glass once the killer has broken it there:
-## a hole big enough for a hand, and what fell out of it on the floor inside.
-## Local to the panel, whose -x side is the room and whose near edge (-z) closes.
-func _build_latch_and_break(window: Node3D, panel: Node3D, width: float, height: float) -> void:
-	panel.get_child(0).name = "Pane"
+## A window's latch, at the edge of the sliding panel that closes: -1 near, 1 far.
+func _build_latch(window: Node3D, panel: Node3D, width: float, edge: float) -> void:
 	var latch := StaticBody3D.new()
 	latch.name = "Latch"
 	latch.collision_layer = LAYER_INTERACT
 	latch.collision_mask = 0
-	latch.position = Vector3(-0.035, LATCH_HEIGHT, -width / 2.0 + 0.09)
+	latch.position = Vector3(-0.035, LATCH_HEIGHT, edge * (width / 2.0 - 0.09))
 	latch.set_script(LatchScript)
 	latch.set("window", window)
 	_attach_box(latch, Vector3.ZERO, Vector3(0.04, 0.2, 0.06), "interact")
 	(latch.get_child(1).shape as BoxShape3D).size = Vector3(0.08, 0.4, 0.2)  # easier to aim at
+	panel.get_child(0).name = "Pane"
 	panel.add_child(latch)
 
+
+## The glass once the killer has broken it by the latch: a hole big enough for a
+## hand, and what fell out of it on the floor inside. Local to the panel, whose
+## -x side is the room and whose near edge (-z) closes.
+func _build_break(window: Node3D, panel: Node3D, width: float, height: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2  # the same break every time
 	var broken := Node3D.new()

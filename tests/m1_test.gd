@@ -77,7 +77,6 @@ func _run() -> void:
 	check(not player.test_move(Transform3D(Basis(), Vector3(5.85, 0.05, 3.5)), Vector3(0, 0, -1.4)), "the island can be passed on the west")
 	check(not player.test_move(Transform3D(Basis(), Vector3(7.91, 0.05, 3.5)), Vector3(0, 0, -1.6)), "the island can be passed on the east")
 
-	gs.set_flag("letter_read", true)
 	# Interact ray: stand in front of the mirror, look at it.
 	player.global_position = Vector3(11.55, 0.0, 1.17)
 	player.rotation = Vector3.ZERO  # face -z (north), through the open panel

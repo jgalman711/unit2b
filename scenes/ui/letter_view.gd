@@ -1,20 +1,19 @@
 class_name LetterView
 extends Control
-## Shows a letter over the whole screen until E or a click puts it down.
+## Shows a letter, or a phone's lock screen, over the whole screen until E or a click puts it down.
 
 const PAPER_WIDTH := 820.0
 const PAPER_COLOUR := Color(0.91, 0.87, 0.77)
 const INK_COLOUR := Color(0.16, 0.13, 0.12)
 const INK_SIZE := 30
-const BLOOD_COLOUR := Color(0.42, 0.02, 0.02)
-const BLOOD_SIZE := 84
-const BLOOD_TILT := -4.0  # degrees
 ## It stays open at least this long, so a double click does not close it unread.
 const MIN_OPEN_TIME := 0.5
 
 var _letter: LetterText = null
 var _age := 0.0
 var _text: Label
+var _paper: PanelContainer
+var _phone: PhoneScreen
 
 
 func _init() -> void:
@@ -34,19 +33,24 @@ func _init() -> void:
 	column.add_theme_constant_override("separation", 18)
 	centre.add_child(column)
 
-	var paper := PanelContainer.new()
-	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_phone = PhoneScreen.new()
+	_phone.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(_phone)
+	_paper = PanelContainer.new()
+	_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = PAPER_COLOUR
 	style.set_content_margin_all(64.0)
-	paper.add_theme_stylebox_override("panel", style)
-	column.add_child(paper)
+	_paper.add_theme_stylebox_override("panel", style)
+	column.add_child(_paper)
 
 	_text = Label.new()
 	_text.custom_minimum_size.x = PAPER_WIDTH
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_constant_override("line_spacing", 8)
-	paper.add_child(_text)
+	_text.add_theme_font_size_override("font_size", INK_SIZE)
+	_text.add_theme_color_override("font_color", INK_COLOUR)
+	_paper.add_child(_text)
 
 	var hint := Label.new()
 	hint.text = "[E / Click]  Put it down"
@@ -86,19 +90,13 @@ func close() -> void:
 func _open(letter: LetterText) -> void:
 	_letter = letter
 	_age = 0.0
-	_text.text = letter.text
-	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if letter.in_blood else HORIZONTAL_ALIGNMENT_LEFT
-	_text.add_theme_font_size_override("font_size", BLOOD_SIZE if letter.in_blood else INK_SIZE)
-	_text.add_theme_color_override("font_color", BLOOD_COLOUR if letter.in_blood else INK_COLOUR)
-	_tilt.call_deferred(BLOOD_TILT if letter.in_blood else 0.0)
+	_paper.visible = not letter.on_phone
+	_phone.visible = letter.on_phone
+	if letter.on_phone:
+		_phone.show_notices(letter.text)
+	else:
+		_text.text = letter.text
 	visible = true
-
-
-## Turns the writing on the paper. Deferred: its size is only known once laid out.
-func _tilt(degrees: float) -> void:
-	await get_tree().process_frame
-	_text.pivot_offset = _text.size / 2.0
-	_text.rotation_degrees = degrees
 
 
 func _fill(parent: Control, child: Control) -> void:

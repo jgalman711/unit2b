@@ -55,9 +55,6 @@ const OPENINGS := [
 ## slider opens south because the AC condensers sit outside its north half.
 const SLIDERS_OPEN_FAR := ["master_slider"]
 
-## The slider the killer comes in by when the front door is locked.
-const ENTRY_WINDOW := "living_slider"
-
 ## name, x, y, width, depth. Floors are laid per room.
 const ROOMS := [
 	["Nursery", 0.0, 0.0, 3.4, 3.6],
@@ -144,7 +141,7 @@ const FURNITURE := [
 	{"name": "Water dispenser", "rect": [8.0, 4.9, 0.38, 0.38], "h": 1.1, "kind": "interact",
 		"msg": "The water dispenser."},
 	{"name": "Plant", "rect": [3.1, 8.4, 0.5, 0.5], "h": 1.0, "kind": "interact",
-		"msg": "The plant. Water it in the past and it lives in the present. (M3)"},
+		"scene": "res://props/plant.tscn"},
 	# Balcony
 	{"name": "AC condenser", "rect": [12.2, 0.6, 1.0, 0.6], "h": 0.8, "kind": "structure"},
 	{"name": "AC condenser", "rect": [12.2, 1.3, 1.0, 0.6], "h": 0.8, "kind": "structure"},

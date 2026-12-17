@@ -13,7 +13,6 @@ extends Resource
 @export_group("Her body")
 @export var body_lines: DialogueSequence
 @export var body_objective := ""
-@export var letter: LetterText
 ## Shown once he has found her and has the mirror.
 @export var mirror_hint := ""
 ## If he tries to use the mirror before he has found her.

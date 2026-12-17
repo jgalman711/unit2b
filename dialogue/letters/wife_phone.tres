@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_letter")
-id = "wife_letter"
+id = "wife_phone"
 is_draft = true
-text = "YOU WERE RIGHT
+text = "3 messages
 
-MIRROR"
-in_blood = true
+8 missed calls"
+on_phone = true

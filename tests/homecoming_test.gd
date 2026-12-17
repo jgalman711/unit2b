@@ -130,7 +130,7 @@ func _run() -> void:
 	panel.interact(player)
 	check(not panel.is_removed(), "and it stays in")
 
-	# The letter in her hand, then the mirror.
+	# The phone in her hand, then the mirror.
 	var mirror = main.get_node("CondoShell/Ancient mirror")
 	var wardrobe_panel = main.get_node("CondoShell/wardrobe_panel")
 	var inside := Vector3(11.5, 0, 1.17)
@@ -139,16 +139,17 @@ func _run() -> void:
 	player._focused.interact(player)
 	await frames(60)
 	await aim(inside, mirror.global_position)
-	check(player._prompt == "Take the mirror" and not gs.get_flag("letter_read"), "he can take the mirror behind it without having read the letter")
+	check(player._prompt == "Take the mirror" and not gs.knows("phone_locked_known"), "he can take the mirror behind it without having seen the phone")
 	wardrobe_panel.interact(player)
 	await frames(60)
-	var letter = body.get_node("Letter")
+	var letter = body.get_node("Phone")
 	for spot in [Vector3(5.6, 0, 6.3), Vector3(4.9, 0, 6.3), Vector3(6.3, 0, 6.4)]:
 		await aim(spot, letter.global_position)
-		check(player._prompt == "Read the letter", "he can reach the letter from %s" % spot)
+		check(player._prompt == "Look at her phone", "he can reach her phone from %s" % spot)
 	player._focused.interact(player)
 	var view = main.get_node("HUD").find_child("LetterView", true, false)
-	check(view.visible and not player.can_act(), "the letter opens and holds him")
+	check(view.visible and not player.can_act(), "the phone fills the screen and holds him")
+	check(view._phone.visible and not view._paper.visible and view._phone._notices.get_child_count() == 2, "locked, with only how many messages and missed calls")
 	await frames(60)
 	var key := InputEventAction.new()
 	key.action = "interact"
@@ -156,7 +157,7 @@ func _run() -> void:
 	Input.parse_input_event(key)
 	await frames(5)
 	check(not view.visible and player.can_act(), "E puts it down, and does not pick it up again")
-	check(gs.get_flag("letter_read") and objectives.current == "Investigate the murder of your wife", "that stays his objective")
+	check(gs.knows("phone_locked_known") and objectives.current == "Investigate the murder of your wife", "that stays his objective")
 
 	# A change of the present stays in the present.
 	gs.set_flag("bathroom_door_open", true)

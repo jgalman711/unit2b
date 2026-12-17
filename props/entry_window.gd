@@ -1,19 +1,20 @@
 class_name EntryWindow
 extends SliderDoor
-## The living-room balcony window, the killer's way in once the front door is
-## locked. In the past he can lock it with its latch (window_latch.gd), but that
-## does not stop the killer either. In the present it stands open:
-##   not locked: he just slid it open;
-##   locked: he broke the glass by the latch, reached in and opened it.
+## A balcony window, the killer's way in once the front door is locked. In the
+## past he can lock each with its latch (window_latch.gd), but that does not stop
+## the killer either. In the present the one he came by stands open:
+##   one not locked: he just slid that one open, the living-room one if both are;
+##   both locked: he broke the glass of the living-room one by the latch, reached
+##   in and opened it.
 
-const LOCKED_FLAG := "balcony_locked"
-## Set in the present: he has shut it again since.
-const SHUT_SINCE_FLAG := "living_window_shut_since"
+const LIVING := "living_slider"
+const BEDROOM := "master_slider"
 
-## The sliding panel's glass: whole, broken by the latch, and what fell inside.
+## The glass broken by the latch, and what fell inside. Only the living-room
+## window has these.
 @onready var _pane: Node3D = $Panel/Pane
-@onready var _broken: Node3D = $Panel/Broken
-@onready var _shards: Node3D = $Shards
+@onready var _broken: Node3D = get_node_or_null("Panel/Broken")
+@onready var _shards: Node3D = get_node_or_null("Shards")
 
 
 func _ready() -> void:
@@ -22,22 +23,45 @@ func _ready() -> void:
 	_update()
 
 
+static func is_window_locked(window_id: String) -> bool:
+	return GameState.get_flag("%s_locked" % window_id, false)
+
+
+static func all_locked() -> bool:
+	return is_window_locked(LIVING) and is_window_locked(BEDROOM)
+
+
+## The window the killer comes by if the front door is locked.
+static func way_in() -> String:
+	return BEDROOM if is_window_locked(LIVING) and not is_window_locked(BEDROOM) else LIVING
+
+
+func lock_flag() -> String:
+	return "%s_locked" % door_id
+
+
+## Set in the present: he has shut it again since.
+func shut_since_flag() -> String:
+	return "%s_shut_since" % door_id
+
+
 ## True in the present if the killer got in this way.
 func was_entered() -> bool:
-	return GameState.timeline == GameState.Timeline.PRESENT and GameState.get_flag(Door.FRONT_LOCKED_FLAG, false)
+	return GameState.timeline == GameState.Timeline.PRESENT and GameState.get_flag(Door.FRONT_LOCKED_FLAG, false) \
+			and way_in() == door_id
 
 
 func is_broken() -> bool:
-	return was_entered() and GameState.get_flag(LOCKED_FLAG, false)
+	return was_entered() and all_locked()
 
 
 func is_open() -> bool:
-	return not GameState.get_flag(SHUT_SINCE_FLAG, false) if was_entered() else super()
+	return not GameState.get_flag(shut_since_flag(), false) if was_entered() else super()
 
 
 ## Only matters that night: in the present he is inside and can just open it.
 func is_locked() -> bool:
-	return GameState.timeline == GameState.Timeline.PAST and GameState.get_flag(LOCKED_FLAG, false)
+	return GameState.timeline == GameState.Timeline.PAST and is_window_locked(door_id)
 
 
 func get_prompt() -> String:
@@ -48,24 +72,25 @@ func interact(player: Node) -> void:
 	if is_locked():
 		Events.message_shown.emit("It's locked.")
 	elif was_entered():
-		GameState.set_flag(SHUT_SINCE_FLAG, is_open())
+		GameState.set_flag(shut_since_flag(), is_open())
 	else:
 		super(player)
 
 
 func _update() -> void:
-	_pane.visible = not is_broken()
-	_broken.visible = is_broken()
-	_shards.visible = is_broken()
+	if _broken != null:
+		_pane.visible = not is_broken()
+		_broken.visible = is_broken()
+		_shards.visible = is_broken()
 	if _tween:
 		_tween.kill()
 	_panel.position.z = _z_for(is_open())
 
 
 func _on_flag_changed(flag_name: String, value: Variant) -> void:
-	if flag_name == SHUT_SINCE_FLAG and was_entered():
+	if flag_name == shut_since_flag() and was_entered():
 		_slide(is_open())
-	elif flag_name == Door.FRONT_LOCKED_FLAG or flag_name == LOCKED_FLAG:
+	elif flag_name in [Door.FRONT_LOCKED_FLAG, LIVING + "_locked", BEDROOM + "_locked"]:
 		_update()
 	elif not was_entered():
 		super(flag_name, value)

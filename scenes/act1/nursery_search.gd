@@ -9,16 +9,14 @@ extends Node3D
 ## where she would be safe. He sends her there, the power goes out, and Act 1 is
 ## over. He can do that before or after the nursery.
 ##
-## He can travel whenever he likes, so this part runs on in both timelines and the
-## objective follows what he knows and has.
+## He can travel whenever he likes, so this part runs on in both timelines. The
+## objective stays the same for as long as she is dead.
 
 ## Knowledge, in the order he gains it. `needs` and `learns` in
 ## dialogue/topics/wife_past.tres use the first two.
 const STILL_DEAD := "still_dead_known"
 const KEY_SPOT := "key_spot_known"
 const PASSWORD := "box_password_known"
-## He has read the neighbor's note (present_overlay.tscn).
-const NEIGHBOR := "neighbor_note_known"
 
 @export var data: NurserySearchData
 
@@ -35,11 +33,10 @@ func begin(player: Player, face: Node3D) -> void:
 	_player = player
 	_face = face
 	Events.dialogue_finished.connect(_on_dialogue_finished)
-	Events.learned.connect(func(_key: String) -> void: _show_objective())
 	Events.flag_changed.connect(_on_flag_changed)
 	Events.timeline_changed.connect(_on_timeline_changed)
 	$NurseryArea.body_entered.connect(_on_nursery_entered)
-	_show_objective()
+	Objectives.set_objective(data.objective)
 
 
 ## Only runs on in the past: that night stands still while he is away.
@@ -70,9 +67,6 @@ func _on_flag_changed(flag_name: String, value: Variant) -> void:
 	if flag_name == Wife.LEFT_FLAG and value == true and not _wife_left:
 		_wife_left = true
 		_power_cut_in = data.power_cut_delay
-		_show_objective()
-	if flag_name == NurseryKey.KEY_FLAG:
-		_show_objective()
 
 
 func _on_timeline_changed(timeline: int) -> void:
@@ -85,24 +79,3 @@ func _on_nursery_entered(_body: Node3D) -> void:
 		return
 	_in_nursery = true
 	Dialogue.play(data.nursery_lines)
-	_show_objective()
-
-
-func _show_objective() -> void:
-	if GameState.get_flag(Wife.LEFT_FLAG, false):
-		Objectives.finish()
-		return
-	var objective := data.check_objective
-	if GameState.knows(NEIGHBOR):
-		objective = data.neighbor_objective
-	elif GameState.knows(PASSWORD):
-		objective = data.return_objective
-	elif _in_nursery:
-		objective = data.search_objective
-	elif GameState.get_flag(NurseryKey.KEY_FLAG, false):
-		objective = data.nursery_objective
-	elif GameState.knows(KEY_SPOT):
-		objective = data.key_objective
-	elif GameState.knows(STILL_DEAD):
-		objective = data.ask_objective
-	Objectives.set_objective(objective)

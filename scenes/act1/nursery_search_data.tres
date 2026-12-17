@@ -7,19 +7,13 @@
 
 [resource]
 script = ExtResource("1_data")
-check_objective = "See if she's alive"
+objective = "Prevent the murder of your wife"
 body_lines = ExtResource("2_body")
 notice_distance = 2.6
 notice_angle = 40.0
 touch_distance = 0.9
-ask_objective = "Find another way to save her"
-key_objective = "Get the nursery key from the nightstand, in the present"
-nursery_objective = "Open the nursery"
 nursery_lines = ExtResource("4_nursery")
-search_objective = "Search the nursery"
 box_lines = ExtResource("5_box")
-return_objective = "Take the password back to that night  [Q]"
-neighbor_objective = "Get her somewhere safe"
 power_cut_delay = 4.0
 act_over = "(End of Act 1. The hunt comes next.)"
 next_step = "(Opening the box comes with Act 2.)"

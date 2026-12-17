@@ -11,7 +11,7 @@ Original drawing: [Condo floor plan artifact](https://claude.ai/artifact/Y3iSfeR
 - **Main loop:** foyer, hallway, kitchen, dining, living, back to foyer. The wall between the hallway and the living room is solid, so the player can run either way around and break line of sight.
 - **Balcony loop:** dining, master bedroom, balcony, living. Two sliding doors make a second circuit away from the bathroom, useful for drawing the killer to the far side of the unit first.
 - **Mirror rule:** the player carries the mirror and can use it anywhere, even near the killer. But the past is paused while he is in the present: if the killer was on him when he left, he is killed the moment he returns.
-- **Killer entry:** front door if unlocked, otherwise the living-room balcony window: open if it was not locked, broken by the latch if it was.
+- **Killer entry:** front door if unlocked, otherwise a balcony window that is not locked (the living room's first), otherwise the living-room window, broken by the latch.
 
 ## Hiding spots
 

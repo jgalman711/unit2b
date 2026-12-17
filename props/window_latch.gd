@@ -15,7 +15,7 @@ func get_prompt() -> String:
 
 func interact(player: Node) -> void:
 	if _can_turn():
-		GameState.set_flag(EntryWindow.LOCKED_FLAG, not window.is_locked())
+		GameState.set_flag(window.lock_flag(), not window.is_locked())
 	else:
 		window.interact(player)
 

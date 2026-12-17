@@ -58,7 +58,7 @@ func _run() -> void:
 	var view = main.get_node("HUD").find_child("ChoiceView", true, false)
 	await frames(20)
 	check(gs.timeline == gs.Timeline.PRESENT and not gs.knows("key_spot_known"), "he is back, and does not know where the key is")
-	check(objectives.current == "See if she's alive", "he hopes it has saved her")
+	check(objectives.current == "Prevent the murder of your wife", "he still has to save her")
 
 	player.place(Vector3(3.5, 0, 6.0), atan2(-1.98, -1.3))
 	await frames(10)
@@ -72,7 +72,7 @@ func _run() -> void:
 	check(dialogue.in_conversation() and dialogue._sequence.id == "act1_body_moved" and dialogue._sequence.lines.size() == 1, "he finds her, and says one line")
 	await click_through(dialogue)
 	check(gs.knows("still_dead_known"), "she is still dead")
-	check(objectives.current == "Find another way to save her", "then he has to find another way")
+	check(objectives.current == "Prevent the murder of your wife", "so that stays his objective")
 	nursery.interact(player)
 	check(not nursery.is_open(), "the nursery is locked")
 	check(panel.get_prompt() == "", "and nothing gives the false bottom away")
@@ -85,10 +85,13 @@ func _run() -> void:
 	press("interact")
 	await frames(30)
 	check(view.visible and not player.can_act() and not main.get_node("HUD")._dot.visible, "what he can say shows")
-	check(view._buttons.size() == 3, "three options (got %d)" % view._buttons.size())
+	check(view._buttons.size() == 4, "four options (got %d)" % view._buttons.size())
 	press("move_back")
 	await frames(2)
-	check(view._focused() == 1 and "nursery" in view._buttons[1].text, "S goes down the list to the key")
+	check(view._focused() == 1, "S goes down the list")
+	press("move_forward")
+	await frames(2)
+	check(view._focused() == 0 and "nursery" in view._buttons[0].text, "W goes up, to the key")
 	press("interact")
 	await frames(5)
 	check(not view.visible and dialogue._sequence != null and dialogue._sequence.id == "wife_nursery_key", "E picks it and she answers")
@@ -96,22 +99,22 @@ func _run() -> void:
 	for i in 4:
 		await frames(20)
 		dialogue.advance()
-	check(gs.knows("key_spot_known") and objectives.current == "Get the nursery key from the nightstand, in the present", "now he knows where the key is")
+	check(gs.knows("key_spot_known") and objectives.current == "Prevent the murder of your wife", "now he knows where the key is")
 	await frames(20)
 	check(view.visible and dialogue.in_conversation(), "he can go on asking")
-	check(view._buttons[1].get_theme_color("font_color") == view.ASKED_COLOUR, "what he has asked is dimmed")
-	view._buttons[0].pressed.emit()
-	check(dialogue._sequence != null and dialogue._sequence.id == "wife_believe_me", "clicking an option picks it")
-	for i in 2:
+	check(view._buttons[0].get_theme_color("font_color") == view.ASKED_COLOUR, "what he has asked is dimmed")
+	view._buttons[1].pressed.emit()
+	check(dialogue._sequence != null and dialogue._sequence.id == "wife_mirror", "clicking an option picks it")
+	for i in 4:
 		await frames(20)
 		dialogue.advance()
 	await frames(20)
 	var three := InputEventKey.new()
-	three.physical_keycode = KEY_3
+	three.physical_keycode = KEY_4
 	three.pressed = true
 	Input.parse_input_event(three)
 	await frames(5)
-	check(not view.visible and not dialogue.is_playing() and player.can_act(), "3 picks the last one, which ends it")
+	check(not view.visible and not dialogue.is_playing() and player.can_act(), "4 picks the last one, which ends it")
 
 	drawer.interact(player)
 	panel.interact(player)
@@ -122,18 +125,18 @@ func _run() -> void:
 	panel.interact(player)
 	check(panel.is_removed(), "the false bottom comes out")
 	key.interact(player)
-	check(objectives.current == "Open the nursery", "he has the key")
+	check(objectives.current == "Prevent the murder of your wife", "he has the key")
 	nursery.interact(player)
 	check(nursery.is_open(), "it opens the nursery")
 	await frames(40)
 
 	player.place(Vector3(2.6, 0, 4.2), 0.0)
 	await frames(5)
-	check(objectives.current == "Open the nursery", "not inside yet")
+	check(objectives.current == "Prevent the murder of your wife", "not inside yet")
 	Input.action_press("move_forward")
 	await frames(60)
 	Input.action_release("move_forward")
-	check(objectives.current == "Search the nursery" and dialogue._sequence.id == "act1_nursery", "walking in, he speaks")
+	check(objectives.current == "Prevent the murder of your wife" and dialogue._sequence.id == "act1_nursery", "walking in, he speaks")
 	for i in 2: dialogue._process(60.0)
 
 	check(box.get_node("Open").visible and not box.get_node("Closed").visible, "the box stands open")
@@ -143,7 +146,7 @@ func _run() -> void:
 	player._focused.interact(player)
 	check(not gs.knows("box_password_known"), "he has not read it yet")
 	await click_through(dialogue)
-	check(gs.knows("box_password_known") and objectives.current == "Take the password back to that night  [Q]", "now he knows the password")
+	check(gs.knows("box_password_known") and objectives.current == "Prevent the murder of your wife", "now he knows the password")
 
 	# The same box in the past.
 	await travel()
@@ -156,7 +159,8 @@ func _run() -> void:
 	# The neighbor's note: only once the window was broken.
 	var note = main.get_node("PresentOverlay/NeighborNote")
 	check(not note.visible, "no note while the window was not locked")
-	gs.set_flag("balcony_locked", true)
+	for window in ["living_slider", "master_slider"]:
+		gs.set_flag("%s_locked" % window, true)
 	await travel()
 	check(note.is_visible_in_tree(), "with the window broken there is a note")
 	await aim(Vector3(1.6, 0, 7.0), note.global_position)
@@ -165,15 +169,43 @@ func _run() -> void:
 	await frames(40)
 	press("interact")
 	await frames(5)
-	check(gs.knows("neighbor_note_known") and objectives.current == "Get her somewhere safe", "it tells him where she would be safe")
+	check(gs.knows("neighbor_note_known") and objectives.current == "Prevent the murder of your wife", "it tells him where she would be safe")
+
+	# The plant: dried up, unless he waters it that night.
+	var plant = shell.get_node("Plant")
+	check(plant.is_dry() and plant.get_node("Dry").visible and not plant.get_node("Fresh").visible, "her plant has dried up")
+	await aim(Vector3(3.5, 0, 7.6), plant.global_position + Vector3(0, 0.6, 0))
+	check(player._prompt == "Look at the plant", "he can look at it")
+	player._focused.interact(player)
+	check(messages.back() == "It's all dried up.", "it is dead")
+	await travel()
+	check(plant.get_node("Fresh").visible and plant.get_prompt() == "Look at the plant", "that night it is alive")
+	await aim(Vector3(6.55, 0, 1.95), wife.global_position + Vector3(0, 1.3, 0))
+	player._focused.interact(player)
+	await frames(5)
+	var asked := {"mirror": "wife_mirror", "phone": "wife_phone", "plant": "wife_plant"}
+	for word in asked:
+		for i in dialogue._choices.size():
+			if word in dialogue._choices[i].text:
+				dialogue.choose(i)
+				break
+		check(dialogue._sequence != null and dialogue._sequence.id == asked[word], "he can ask about the %s" % word)
+		while dialogue._sequence != null:
+			await frames(20)
+			dialogue.advance()
+	dialogue.choose(dialogue._choices.size() - 1)
+	check(plant.get_prompt() == "Water the plant", "she has not watered it: he can")
+	plant.interact(player)
+	await travel()
+	check(not plant.is_dry() and plant.get_node("Fresh").visible, "then it lives in the present")
 
 	# Sending her there.
 	await travel()
 	await aim(Vector3(6.55, 0, 1.95), wife.global_position + Vector3(0, 1.3, 0))
 	player._focused.interact(player)
 	await frames(5)
-	check(dialogue._choices.size() == 4 and "2A" in dialogue._choices[2].text, "now he can ask her to go to 2A")
-	dialogue.choose(2)
+	check(dialogue._choices.size() == 6 and "2A" in dialogue._choices[4].text, "now he can ask her to go to 2A")
+	dialogue.choose(4)
 	for i in 3:
 		await frames(20)
 		dialogue.advance()
@@ -196,7 +228,7 @@ func _run() -> void:
 	await travel()
 	await frames(260)
 	check(gs.get_flag("power_cut") and lights.all(func(l): return not l.visible), "then the power goes out")
-	check(messages.back() == "(End of Act 1. The hunt comes next.)" and objectives.current == "", "and Act 1 is over")
+	check(messages.back() == "(End of Act 1. The hunt comes next.)" and objectives.current == "Prevent the murder of your wife", "and Act 1 is over")
 
 	# The front door does not let him out.
 	gs.set_flag("front_door_open", true)
