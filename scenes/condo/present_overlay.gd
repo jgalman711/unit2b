@@ -1,7 +1,7 @@
 extends Node3D
 ## What is only in the present. Where his wife lies depends on what he did that
 ## night: on the sofa, or, if he locked the front door, on the floor by the
-## dining table, with the balcony slider smashed in (slider_door.gd).
+## dining table, with the balcony window open (entry_window.gd).
 
 @onready var _at_sofa: Node3D = $AtSofa
 @onready var _at_table: Node3D = $AtTable

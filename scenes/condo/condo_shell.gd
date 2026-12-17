@@ -10,10 +10,15 @@ extends Node3D
 const Layout := preload("res://scenes/condo/condo_layout.gd")
 const DoorScript := preload("res://props/door.gd")
 const SliderScript := preload("res://props/slider_door.gd")
+const EntryWindowScript := preload("res://props/entry_window.gd")
+const LatchScript := preload("res://props/window_latch.gd")
 const PropScript := preload("res://props/labelled_prop.gd")
 
 const LAYER_WORLD := 1
 const LAYER_INTERACT := 2
+
+## The balcony window's latch, above the floor.
+const LATCH_HEIGHT := 1.05
 
 const COLOURS := {
 	"wall": Color(0.72, 0.72, 0.70),
@@ -169,7 +174,8 @@ func _build_slider(o: Array) -> void:
 	var slider := Node3D.new()
 	slider.name = o[0]
 	slider.position = Vector3(o[1], 0.0, o[2])
-	slider.set_script(SliderScript)
+	var entry: bool = o[0] == Layout.ENTRY_WINDOW
+	slider.set_script(EntryWindowScript if entry else SliderScript)
 	slider.set("door_id", o[0])
 	slider.set("label", o[6])
 	# The sliding panel covers the half that opens and slides over the other.
@@ -192,54 +198,83 @@ func _build_slider(o: Array) -> void:
 	panel.position = Vector3(-0.03, 0.0, far_z if open_far else near_z)
 	slider.add_child(panel)
 	_attach_box(panel, Vector3(0.0, height / 2.0, 0.0), Vector3(0.03, height, half + 0.05), "glass")
-	if o[0] == Layout.SMASHED_SLIDER:
-		slider.set("smashed_flag", Door.FRONT_LOCKED_FLAG)
-		slider.add_child(_smashed_glass(panel.position.z, half, height))
+	if entry:
+		_build_latch_and_break(slider, panel, half + 0.05, height)
 	# Added last: the slider script's _ready looks up its "Panel" child.
 	add_child(slider)
 
 
-## What is left of a sliding panel: teeth of glass round its frame, and the rest
-## on the floor inside. Local to the slider, whose -x side is the room.
-func _smashed_glass(middle: float, width: float, height: float) -> Node3D:
+## The entry window's latch, and its glass once the killer has broken it there:
+## a hole big enough for a hand, and what fell out of it on the floor inside.
+## Local to the panel, whose -x side is the room and whose near edge (-z) closes.
+func _build_latch_and_break(window: Node3D, panel: Node3D, width: float, height: float) -> void:
+	panel.get_child(0).name = "Pane"
+	var latch := StaticBody3D.new()
+	latch.name = "Latch"
+	latch.collision_layer = LAYER_INTERACT
+	latch.collision_mask = 0
+	latch.position = Vector3(-0.035, LATCH_HEIGHT, -width / 2.0 + 0.09)
+	latch.set_script(LatchScript)
+	latch.set("window", window)
+	_attach_box(latch, Vector3.ZERO, Vector3(0.04, 0.2, 0.06), "interact")
+	(latch.get_child(1).shape as BoxShape3D).size = Vector3(0.08, 0.4, 0.2)  # easier to aim at
+	panel.add_child(latch)
+
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2  # the same break every time
-	var glass := Node3D.new()
-	glass.name = "Smashed"
-	glass.visible = false
-	var along := -width / 2.0
-	while along < width / 2.0:
-		var w := rng.randf_range(0.12, 0.28)
-		var z := middle + along + w / 2.0
-		_shard(glass, Vector3(w, rng.randf_range(0.06, 0.42), 0.01), Vector3(-0.03, 0.0, z), Vector3(0, PI / 2.0, 0))
-		_shard(glass, Vector3(w, rng.randf_range(0.1, 0.5), 0.01), Vector3(-0.03, height, z), Vector3(PI, PI / 2.0, 0))
-		along += w
-	var up := 0.2
-	while up < height - 0.2:
-		var w := rng.randf_range(0.15, 0.4)
-		for side: float in [-1.0, 1.0]:
-			_shard(glass, Vector3(w, rng.randf_range(0.05, 0.3), 0.01),
-					Vector3(-0.03, up + w / 2.0, middle + side * width / 2.0), Vector3(-side * PI / 2.0, PI / 2.0, 0))
-		up += w
-	for i in 46:
-		var size := Vector3(rng.randf_range(0.04, 0.2), rng.randf_range(0.05, 0.24), 0.008)
-		var out := rng.randf()
-		_shard(glass, size, Vector3(-0.1 - 1.3 * out * out, 0.012, middle + rng.randf_range(-0.8, 0.8)),
-				Vector3(PI / 2.0, rng.randf_range(0.0, TAU), 0), false)
-	return glass
+	var broken := Node3D.new()
+	broken.name = "Broken"
+	broken.visible = false
+	panel.add_child(broken)
+	var hole := Vector3(0.0, LATCH_HEIGHT, -width / 2.0 + 0.32)
+	var half := 0.15
+	var left := width / 2.0 + hole.z - half
+	var right := width / 2.0 - hole.z - half
+	for piece: Array in [
+		[hole.y - half, width, 0.0, 0.0],
+		[height - hole.y - half, width, hole.y + half, 0.0],
+		[half * 2.0, left, hole.y - half, -(width - left) / 2.0],
+		[half * 2.0, right, hole.y - half, (width - right) / 2.0],
+	]:
+		var glass := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.03, piece[0], piece[1])
+		box.material = _material("glass")
+		glass.mesh = box
+		glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		glass.position = Vector3(0.0, piece[2] + piece[0] / 2.0, piece[3])
+		broken.add_child(glass)
+	for i in 14:
+		var angle := TAU * i / 14.0 + rng.randf_range(-0.12, 0.12)
+		var out := Vector3(0.0, cos(angle), sin(angle))
+		_shard(broken, Vector3(0.1, rng.randf_range(0.04, 0.11), 0.01), hole + out * 0.2, angle + PI)
+		if i % 2 == 0 and out.z > -0.3:  # not past the edge of the glass
+			_shard(broken, Vector3(0.014, rng.randf_range(0.15, 0.55), 0.034), hole + out * 0.18, angle)
+
+	var shards := Node3D.new()
+	shards.name = "Shards"
+	shards.visible = false
+	shards.position = Vector3(panel.position.x, 0.012, panel.position.z + hole.z)
+	window.add_child(shards)
+	for i in 16:
+		var shard := _shard(shards, Vector3(rng.randf_range(0.03, 0.1), rng.randf_range(0.04, 0.14), 0.008), Vector3.ZERO, 0.0)
+		shard.rotation = Vector3(PI / 2.0, rng.randf_range(0.0, TAU), 0.0)
+		shard.position = Vector3(-rng.randf_range(0.06, 0.55), 0.0, rng.randf_range(-0.25, 0.35))
 
 
-## A triangle of glass. `at` is the middle of its base, or of the whole shard.
-func _shard(parent: Node3D, size: Vector3, at: Vector3, angles: Vector3, from_base := true) -> void:
+## A triangle of glass in the plane of the window, standing on `at` and pointing
+## `angle` away from up, toward +z.
+func _shard(parent: Node3D, size: Vector3, at: Vector3, angle: float) -> MeshInstance3D:
 	var shard := MeshInstance3D.new()
 	var mesh := PrismMesh.new()
 	mesh.size = size
 	mesh.material = _material("shard")
 	shard.mesh = mesh
 	shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shard.rotation = angles
-	shard.position = at + (shard.basis.y * size.y / 2.0 if from_base else Vector3.ZERO)
+	shard.basis = Basis(Vector3.RIGHT, angle) * Basis(Vector3.UP, PI / 2.0)
+	shard.position = at + shard.basis.y * size.y / 2.0
 	parent.add_child(shard)
+	return shard
 
 
 ## The false back of the bedroom wardrobe. The scrapes on the floor are the only

@@ -135,7 +135,7 @@ The executioner is one `CharacterBody3D` with a `NavigationAgent3D` and a small 
 | --- | --- | --- | --- | --- |
 | Unlocked | Any | Front door | None | Latch click, door creak in the foyer |
 | Locked | Unlocked | Balcony slider | Short | Slider rattling on its track |
-| Locked | Locked | Lockpick at front door | Longer | Metal scraping in the lock, then a click |
+| Locked | Locked | Balcony, breaking the glass by the latch | Longer | Glass cracking, then the latch |
 
 Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can hear where he is coming from. Locking both only buys time.
 
@@ -165,7 +165,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 **Act 1, the first trip** (built 2026-12-17, `scenes/act1/first_trip.gd`): he is suddenly in the kitchen, confused, while his wife casually talks about his trip; once he understands, he warns her (`wife_warned.tres`). Objective "Prevent the murder of your wife": he can lock the front door (`front_locked`), and this part only ends when he travels back after doing so. He needs the mirror to get back, from the same hiding place.
 
-**Act 1, the key and the nursery** (built 2026-12-17, `scenes/act1/nursery_search.gd`): "See if she's alive". Because of `front_locked` she now lies by the dining table and the living-room slider is smashed in. Seeing her, he says one line (`act1_body_moved.tres`; sets `still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present, under the false bottom of the nightstand's top drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`), objective "Take the password back to that night". Next: getting her out and opening the box in the past.
+**Act 1, the key and the nursery** (built 2026-12-17, `scenes/act1/nursery_search.gd`): "See if she's alive". Because of `front_locked` she now lies by the dining table and the living-room balcony window stands open (`entry_window.gd`); if he has also locked it (`balcony_locked`, its latch, in the past), the glass is broken by the latch. Seeing her, he says one line (`act1_body_moved.tres`; sets `still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present, under the false bottom of the nightstand's top drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`), objective "Take the password back to that night". Next: getting her out and opening the box in the past.
 
 **Starting later:** `act` (0 intro, 1 Act 1) and `part` (1 to 3) in `game_config.cfg`. What each part leaves behind is set in `main.gd`.
 

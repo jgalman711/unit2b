@@ -47,16 +47,16 @@ const OPENINGS := [
 	["wardrobe_door", 10.8, 1.6, 11.6, 1.6, "door", "Wardrobe door", ""],
 	["foyer_living", 2.8, 6.0, 2.8, 8.4, "open", "", ""],
 	["front_door", 0.6, 9.0, 1.6, 9.0, "front", "Front door", ""],
-	["master_slider", 12.0, 1.0, 12.0, 3.6, "slider", "Balcony slider", ""],
-	["living_slider", 12.0, 5.6, 12.0, 8.2, "slider", "Balcony slider", ""],
+	["master_slider", 12.0, 1.0, 12.0, 3.6, "slider", "Balcony window", ""],
+	["living_slider", 12.0, 5.6, 12.0, 8.2, "slider", "Balcony window", ""],
 ]
 
 ## Sliders whose far (south) half opens instead of the near half. The master
 ## slider opens south because the AC condensers sit outside its north half.
 const SLIDERS_OPEN_FAR := ["master_slider"]
 
-## The slider the killer breaks in through when the front door is locked.
-const SMASHED_SLIDER := "living_slider"
+## The slider the killer comes in by when the front door is locked.
+const ENTRY_WINDOW := "living_slider"
 
 ## name, x, y, width, depth. Floors are laid per room.
 const ROOMS := [
@@ -157,8 +157,8 @@ const FURNITURE := [
 const MARKERS := [
 	["Hidden space behind wardrobe", 11.2, 0.4, "hide", "Hiding spot: the hidden space behind the wardrobe. (Hiding: M5)"],
 	["Behind the AC units", 12.7, 2.15, "hide", "Hiding spot: balcony, behind the AC units. (Hiding: M5)"],
-	["Killer entry: front door", 1.1, 8.55, "entry", "Killer entry 1: front door, or lockpick if both are locked. (M5)"],
-	["Killer entry: balcony", 12.6, 6.9, "entry", "Killer entry 2: balcony slider, if only the front is locked. (M5)"],
+	["Killer entry: front door", 1.1, 8.55, "entry", "Killer entry 1: the front door, if it is not locked. (M5)"],
+	["Killer entry: balcony", 12.6, 6.9, "entry", "Killer entry 2: the balcony window, if the front door is locked. (M5)"],
 ]
 
 ## The sofa's parts: seat height, back depth, arm width, arm height.

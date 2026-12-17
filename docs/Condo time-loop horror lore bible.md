@@ -53,7 +53,8 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 3. **First trip.** The mirror sends his mind back to the night he left. He is suddenly in the kitchen, in front of his wife, who is asking about his charger: the moment he blacked out in the intro (2026-12-18).
 4. **The warning.** He does not understand it: for him it is three days later. She casually talks about the trip he has to leave for. Only then does he realise that it has not happened yet, and warns her that someone is coming to kill her. She thinks he had a bad dream. The circle is not mentioned (2026-12-17).
 5. **The loop closes.** This is the "weird" thing she meant in the intro, and the player realises it here: she had already been warned that night, by him. Nothing is said about the nursery key on this trip. Before he leaves he locks the front door himself (2026-12-18). He takes the mirror from its hiding place and uses it, hoping that he has saved her. That ends the blackout: his body is left holding the mirror, which is how he wakes up in the intro. But she is still dead: telling her is not enough.
-   **The first change (2026-12-18).** The present is different, and he did it. The sofa is empty and the circle is gone from under it. The living room's balcony slider is smashed in, with glass over the floor: with the front door locked, the killer came by the balcony. She lies dead on the floor by the dining table, the circle now under her. He only says, "No... I locked the door." If he goes back without locking the door, nothing has changed. His past self still leaves for the airport by that door; she locks it again behind him, as he begged her to.
+   **The first change (2026-12-18).** The present is different, and he did it. The sofa is empty and the circle is gone from under it. The living room's balcony window stands open: with the front door locked, the killer came in that way. She lies dead on the floor by the dining table, the circle now under her. He only says, "No... I locked the door." If he goes back without locking the door, nothing has changed. His past self still leaves for the airport by that door; she locks it again behind him, as he begged her to.
+   **Locking the window too (2026-12-18).** If he goes back and locks the balcony window as well, it only changes how the killer gets in: a hole in the glass by the latch, just big enough for a hand, and the window open again. She is still dead. Nothing he locks keeps the killer out, so he has to find another way: getting her out of the unit.
    **Asking her (2026-12-17).** He goes back to the same night, just after the warning. Now he can talk to her freely, picking what to say from a list, and one of the options is the nursery key. She tells him where it is.
 6. **Getting her out.** He knocks over the water dispenser. She gets mad and goes down to the nearby convenience store to buy water. She leaves her phone behind. She never comes back to the unit during the game.
 7. **Power cut.** After she has left, the killer cuts the electricity, comes in and starts hunting the player. Everything from here on is done while he hunts.
@@ -113,8 +114,8 @@ Once the wife has left, the killer cuts the power and then comes in. His route d
 | Condition | Entry | Sound cue (draft) |
 | --- | --- | --- |
 | Front door unlocked | Front door | Latch click and the door creaking open in the foyer |
-| Front door locked, balcony unlocked | Balcony | Sliding door rattling on its track |
-| Both locked | Lockpick at the front door | Metal scraping in the lock, then the click |
+| Front door locked, balcony window unlocked | Balcony | The window sliding on its track |
+| Both locked | Balcony: he breaks the glass by the latch and reaches in | A short crack of glass, the latch, then the window on its track |
 
 Locking both only delays him, which buys time during hide and seek.
 
