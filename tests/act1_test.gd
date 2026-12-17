@@ -165,9 +165,6 @@ func _run() -> void:
 	check(not drawer.get_node("NurseryKey").visible, "he takes it")
 	check(not main.get_node("CondoShell/nursery_door").is_locked(), "with the nursery key")
 
-	main.get_node("Act1")._hint_at_mirror()
-	check(dialogue._sequence.id == "act1_mirror_hint", "if it takes long he remembers the compartment")
-	dialogue.stop()
 	wardrobe_panel.interact(player)
 	await frames(60)
 	await aim(inside, mirror.global_position)

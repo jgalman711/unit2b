@@ -79,7 +79,7 @@ res://
 
 The past is one continuous night. While the player is in one timeline, the other is paused: nothing in the past moves until he comes back, and nothing is reset.
 
-1. **Finding it:** the mirror is behind a loose panel at the back of the bedroom wardrobe (`wardrobe_panel`), in both timelines, and has to be taken once in each (`mirror_taken`). The player sees the place in the intro, when he puts the mirror back. Scrapes on the floor also give the panel away, and after `search_time` without finding it he says where it is.
+1. **Finding it:** the mirror is behind a loose panel at the back of the bedroom wardrobe (`wardrobe_panel`), in both timelines, and has to be taken once in each (`mirror_taken`). The player sees the place in the intro, when he puts the mirror back. Scrapes on the floor also give the panel away. Nothing he says does: the player has to think of it.
 2. **Using it** (changed and built 2026-12-17): the `use_mirror` key (Q), anywhere, in both directions, even near the killer; not during a conversation, a letter or a scene. He brings the mirror up and looks into it, black, and he opens his eyes (`eyelids.gdshader`) where he last stood on the other side, with empty hands: the mirror only shows while he uses it. `main.gd` keeps both overlays loaded and hides and pauses the one he is not in, so the past resumes exactly as he left it.
 3. **First trip:** the first arrival is in the kitchen, in front of his wife. He warns her and gets the mirror, and can stay until he uses it.
 4. **Objectives** must follow what he knows and has, not where he is: he can travel at any time (see `act3.gd`).
