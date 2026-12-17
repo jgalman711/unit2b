@@ -2,9 +2,51 @@
 
 [ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="1_wife"]
 [ext_resource type="Resource" path="res://dialogue/topics/wife_past.tres" id="2_topics"]
+[ext_resource type="Resource" path="res://dialogue/lines/wife_neighbor.tres" id="3_leaving"]
+
+[sub_resource type="BoxShape3D" id="Shape_doorway"]
+size = Vector3(1, 2.1, 0.1)
 
 [node name="PastOverlay" type="Node3D"]
 
-[node name="Wife" parent="." instance=ExtResource("1_wife")]
+[node name="Wife" parent="." node_paths=PackedStringArray("way_out") instance=ExtResource("1_wife")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.55, 0, 1.15)
 topics = ExtResource("2_topics")
+leaving_lines = ExtResource("3_leaving")
+way_out = NodePath("../WayOut")
+
+[node name="WayOut" type="Node3D" parent="."]
+editor_description = "Her way to the neighbor in 2A (wife.gd)."
+
+[node name="Counter" type="Marker3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 1.6)
+
+[node name="Kitchen" type="Marker3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0, 2.1)
+
+[node name="KitchenDoor" type="Marker3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0, 3.7)
+
+[node name="Hallway" type="Marker3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0, 4.2)
+
+[node name="HallwayEnd" type="Marker3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 4.2)
+
+[node name="Door" type="Marker3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 8.3)
+
+[node name="Corridor" type="Marker3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 9.7)
+
+[node name="Neighbor" type="Marker3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 9.9)
+
+[node name="Doorway" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.05, 9)
+collision_layer = 8
+collision_mask = 0
+editor_description = "Keeps the player in when the front door is open. Layer 4 does not stop sight rays."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Doorway"]
+shape = SubResource("Shape_doorway")

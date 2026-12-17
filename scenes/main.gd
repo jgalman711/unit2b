@@ -11,6 +11,7 @@ extends Node3D
 
 const CONFIG_PATH := "res://game_config.cfg"
 const LAST_PART := 3
+const POWER_CUT_FLAG := "power_cut"
 
 const IntroScene := preload("res://scenes/intro/intro.tscn")
 const HomecomingScene := preload("res://scenes/act1/homecoming.tscn")
@@ -61,6 +62,7 @@ var _overlays := {}
 func _ready() -> void:
 	_show_previews(false)
 	Events.mirror_used.connect(_travel)
+	Events.power_cut.connect(_cut_power)
 	for timeline: int in [GameState.Timeline.PAST, GameState.Timeline.PRESENT]:
 		var scene := PastOverlay if timeline == GameState.Timeline.PAST else PresentOverlay
 		_overlays[timeline] = scene.instantiate()
@@ -182,13 +184,18 @@ func _travel() -> void:
 		Events.objective_changed.emit()  # shows it again: he has not done it yet
 
 
+func _cut_power() -> void:
+	GameState.set_flag(POWER_CUT_FLAG, true)
+	_update_power()
+
+
 ## Switches the unit to a timeline. He stands where he last was in it, or at
 ## `first` if he has not been there yet.
 func _enter(timeline: GameState.Timeline, first: Marker3D) -> void:
 	GameState.set_timeline(timeline)
 	for t: int in _overlays:
 		_set_active(_overlays[t], t == timeline)
-	_set_power(timeline == GameState.Timeline.PAST)
+	_update_power()
 	var last := GameState.get_player_position(timeline)
 	if last.is_empty():
 		last = [first.global_position, first.global_rotation.y]
@@ -201,6 +208,11 @@ func _enter(timeline: GameState.Timeline, first: Marker3D) -> void:
 func _set_active(node: Node3D, active: bool) -> void:
 	node.visible = active
 	node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
+
+
+## On that night, until the killer cuts it.
+func _update_power() -> void:
+	_set_power(GameState.timeline == GameState.Timeline.PAST and not GameState.get_flag(POWER_CUT_FLAG, false))
 
 
 ## The unit's own lights; the building's corridor stays on.

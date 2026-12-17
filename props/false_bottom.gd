@@ -1,8 +1,8 @@
 class_name FalseBottom
 extends StaticBody3D
 ## A panel lying in a drawer that looks like its bottom, with something under it.
-## Nothing gives it away until GameState.knows(needs_knowledge); then he can lift
-## it out, for good (flag "<panel_id>_removed").
+## Nothing gives it away until GameState.knows(needs_knowledge), or until his wife
+## has left and he can search in peace; then he can lift it out, for good (flag "<panel_id>_removed").
 ##
 ## With guard_line set his wife stops him: in the past, until she has left the
 ## unit (flag "wife_left"), she says that line and it stays in.
@@ -34,14 +34,15 @@ func is_removed() -> bool:
 
 
 func get_prompt() -> String:
-	return prompt if not is_removed() and GameState.knows(needs_knowledge) else ""
+	var noticed: bool = GameState.knows(needs_knowledge) or GameState.get_flag(Wife.LEFT_FLAG, false)
+	return prompt if noticed and not is_removed() else ""
 
 
 func interact(_player: Node) -> void:
 	if get_prompt() == "":
 		return
 	if guard_line != null and GameState.timeline == GameState.Timeline.PAST \
-			and not GameState.get_flag("wife_left", false):
+			and not GameState.get_flag(Wife.LEFT_FLAG, false):
 		Dialogue.play(guard_line)
 		return
 	GameState.set_flag(_removed_flag(), true)

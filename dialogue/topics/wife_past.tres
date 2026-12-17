@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://dialogue/dialogue_choice.gd" id="2_choice"]
 [ext_resource type="Resource" path="res://dialogue/lines/wife_believe_me.tres" id="a_wife_believe_me"]
 [ext_resource type="Resource" path="res://dialogue/lines/wife_nursery_key.tres" id="a_wife_nursery_key"]
+[ext_resource type="Resource" path="res://dialogue/lines/wife_neighbor.tres" id="a_wife_neighbor"]
 
 [sub_resource type="Resource" id="choice_1"]
 script = ExtResource("2_choice")
@@ -17,6 +18,13 @@ answer = ExtResource("a_wife_nursery_key")
 needs = "still_dead_known"
 learns = "key_spot_known"
 
+[sub_resource type="Resource" id="choice_5"]
+script = ExtResource("2_choice")
+text = "2A has a package for us. Can you go get it?"
+answer = ExtResource("a_wife_neighbor")
+needs = "neighbor_note_known"
+ends = true
+
 [sub_resource type="Resource" id="choice_4"]
 script = ExtResource("2_choice")
 text = "Never mind."
@@ -24,4 +32,4 @@ ends = true
 
 [resource]
 script = ExtResource("1_topics")
-choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_3"), SubResource("choice_4")])
+choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_3"), SubResource("choice_5"), SubResource("choice_4")])

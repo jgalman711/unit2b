@@ -4,6 +4,22 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/wife_body_floor.tscn" id="3_floor"]
 [ext_resource type="Script" path="res://scenes/condo/present_overlay.gd" id="4_overlay"]
 [ext_resource type="Texture2D" path="res://scenes/condo/occult_circle.svg" id="2_circle"]
+[ext_resource type="Script" path="res://props/letter.gd" id="5_letter"]
+[ext_resource type="Resource" path="res://dialogue/letters/neighbor_note.tres" id="6_note"]
+
+[sub_resource type="BoxShape3D" id="Shape_doorway"]
+size = Vector3(1, 2.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.93, 0.9, 0.82, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_note"]
+material = SubResource("Mat_paper")
+size = Vector3(0.21, 0.004, 0.15)
+
+[sub_resource type="BoxShape3D" id="Shape_note"]
+size = Vector3(0.45, 0.1, 0.45)
 
 [sub_resource type="StandardMaterial3D" id="Mat_circle"]
 transparency = 1
@@ -47,3 +63,36 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 0, 7.25)
 transform = Transform3D(0.74, 0, 0, 0, 1, 0, 0, 0, 0.74, 7.7, 0.006, 7.25)
 cast_shadow = 0
 mesh = SubResource("Mesh_circle")
+
+[node name="NeighborNote" type="StaticBody3D" parent="."]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 1.15, 0.01, 8)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("5_letter")
+letter = ExtResource("6_note")
+prompt = "Read the note"
+learns = "neighbor_note_known"
+editor_description = "Pushed under the front door by the neighbor, who heard the window break. Only there if it did."
+
+[node name="Paper" type="MeshInstance3D" parent="NeighborNote"]
+mesh = SubResource("Mesh_note")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NeighborNote"]
+shape = SubResource("Shape_note")
+
+[node name="Label" type="Label3D" parent="NeighborNote"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+pixel_size = 0.004
+billboard = 1
+text = "Note"
+font_size = 28
+outline_size = 8
+
+[node name="Doorway" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.05, 9)
+collision_layer = 8
+collision_mask = 0
+editor_description = "Keeps the player in when the front door is open. Layer 4 does not stop sight rays."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Doorway"]
+shape = SubResource("Shape_doorway")

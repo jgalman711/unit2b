@@ -142,7 +142,7 @@ const FURNITURE := [
 		"msg": "Hiding spot: behind the sofa. (Hiding: M5)"},
 	{"name": "Dining table", "rect": [8.6, 6.0, 1.6, 1.0], "h": 0.75, "kind": "structure"},
 	{"name": "Water dispenser", "rect": [8.0, 4.9, 0.38, 0.38], "h": 1.1, "kind": "interact",
-		"msg": "The water dispenser. Knocking it over sends her to the store. (M4)"},
+		"msg": "The water dispenser."},
 	{"name": "Plant", "rect": [3.1, 8.4, 0.5, 0.5], "h": 1.0, "kind": "interact",
 		"msg": "The plant. Water it in the past and it lives in the present. (M3)"},
 	# Balcony

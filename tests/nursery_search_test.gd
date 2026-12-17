@@ -72,7 +72,7 @@ func _run() -> void:
 	check(dialogue.in_conversation() and dialogue._sequence.id == "act1_body_moved" and dialogue._sequence.lines.size() == 1, "he finds her, and says one line")
 	await click_through(dialogue)
 	check(gs.knows("still_dead_known"), "she is still dead")
-	check(objectives.current == "Go back and ask her about the nursery key  [Q]", "then he wants to ask her about the key")
+	check(objectives.current == "Find another way to save her", "then he has to find another way")
 	nursery.interact(player)
 	check(not nursery.is_open(), "the nursery is locked")
 	check(panel.get_prompt() == "", "and nothing gives the false bottom away")
@@ -147,11 +147,64 @@ func _run() -> void:
 
 	# The same box in the past.
 	await travel()
-	check(messages.back() == "(Getting her out and opening the box come next.)", "what comes next is not built yet")
+	check(messages.back() == "(Opening the box comes with Act 2.)", "what comes next is not built yet")
 	check(box.get_node("Closed").visible and not box.get_node("Open").visible, "in the past it is shut")
 	box.interact(player)
 	check(messages.back() == "It's locked. It needs four numbers." and not dialogue.is_playing(), "and locked")
 	check(nursery.is_locked() and not nursery.is_open(), "and so is the nursery")
+
+	# The neighbor's note: only once the window was broken.
+	var note = main.get_node("PresentOverlay/NeighborNote")
+	check(not note.visible, "no note while the window was not locked")
+	gs.set_flag("balcony_locked", true)
+	await travel()
+	check(note.is_visible_in_tree(), "with the window broken there is a note")
+	await aim(Vector3(1.6, 0, 7.0), note.global_position)
+	check(player._prompt == "Read the note", "by the front door (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	await frames(40)
+	press("interact")
+	await frames(5)
+	check(gs.knows("neighbor_note_known") and objectives.current == "Get her somewhere safe", "it tells him where she would be safe")
+
+	# Sending her there.
+	await travel()
+	await aim(Vector3(6.55, 0, 1.95), wife.global_position + Vector3(0, 1.3, 0))
+	player._focused.interact(player)
+	await frames(5)
+	check(dialogue._choices.size() == 4 and "2A" in dialogue._choices[2].text, "now he can ask her to go to 2A")
+	dialogue.choose(2)
+	for i in 3:
+		await frames(20)
+		dialogue.advance()
+	await frames(5)
+	check(not dialogue.is_playing() and player.can_act() and wife.get_prompt() == "", "she goes")
+	var front = shell.get_node("front_door")
+	var opened := false
+	for i in 1500:
+		await physics_frame
+		opened = opened or front.is_open()
+		if gs.get_flag("wife_left"): break
+	check(gs.get_flag("wife_left") and opened and not front.is_open() and gs.get_flag("front_locked"), "out of the front door, which is locked again behind her")
+	await frames(5)
+	check(not wife.visible and wife.get_node("CollisionShape3D").disabled, "she is gone")
+	var lights := get_nodes_in_group("house_lights")
+	check(lights.all(func(l): return l.visible), "the lights are still on")
+	await travel()
+	await frames(300)
+	check(not gs.get_flag("power_cut"), "that night waits while he is away")
+	await travel()
+	await frames(260)
+	check(gs.get_flag("power_cut") and lights.all(func(l): return not l.visible), "then the power goes out")
+	check(messages.back() == "(End of Act 1. The hunt comes next.)" and objectives.current == "", "and Act 1 is over")
+
+	# The front door does not let him out.
+	gs.set_flag("front_door_open", true)
+	player.place(Vector3(1.1, 0, 8.0), PI)
+	Input.action_press("move_forward")
+	await frames(90)
+	Input.action_release("move_forward")
+	check(player.global_position.z < 8.9, "he cannot walk out after her")
 
 	print("\n%d failure(s)" % fails)
 	quit(1 if fails else 0)

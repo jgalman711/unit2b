@@ -31,7 +31,7 @@ Each milestone ends with something playable. Hand Claude Code one milestone at a
 | 1. Graybox | M1 Player and condo blockout | You can walk the whole 2BR unit in primitives, open doors, crouch and interact with labelled boxes. |
 | 1. Graybox | M2 Timelines and mirror | Using the mirror swaps past and present, each timeline pauses while the other plays, checkpoints save, and death reloads the last checkpoint. |
 | 1. Graybox | M3 State and small changes | Plant, cabinets, metal shelf and calendar carry over from past to present. |
-| 1. Graybox | M4 Wife and power | The wife follows her routine, brushes off his warning, blocks the key search, and leaves for good after the dispenser falls; the killer then cuts the power. |
+| 1. Graybox | M4 Wife and power | The wife follows her routine, brushes off his warning, blocks the key search, and leaves for good to the neighbor; the killer then cuts the power. |
 | 1. Graybox | M5 Killer | After the power cut, the executioner picks his entry from lock states, plays its sound cue, searches, chases, and kills on contact. Hiding works. |
 | 1. Graybox | M6 Puzzles and ending | Nursery key, box, phone pattern, police call, siren, killer flees, final present and ending all play start to finish. |
 | 2. Art | M7 Megascans pass | Graybox meshes are swapped for Megascans props and surfaces room by room, with gaps filled by simple modelled pieces. |
@@ -57,7 +57,7 @@ res://
     npc/wife.tscn
     npc/killer.tscn
     ui/hud.tscn
-  props/               # interactables: door, lock, dispenser, box, phone...
+  props/               # interactables: door, lock, box, phone...
   art/graybox/  art/megascans/
   audio/
 ```
@@ -65,7 +65,7 @@ res://
 **GameState** (autoload) holds:
 
 - `timeline`: `PAST` or `PRESENT`.
-- `flags` (set in the past) and `present_flags` (set in the present, only seen there): a dictionary of booleans and small values, for example `front_locked`, `balcony_locked`, `mirror_taken`, `dispenser_knocked`, `wife_left`, `power_cut`, `killer_inside`, `nursery_unlocked`, `box_opened`, `phone_unlocked`, `police_called`, `killer_fled`, `plant_watered`, `shelf_fixed`, `cabinets` (id to open or closed), `calendar_marks` (list of stroke data).
+- `flags` (set in the past) and `present_flags` (set in the present, only seen there): a dictionary of booleans and small values, for example `front_locked`, `balcony_locked`, `mirror_taken`, `wife_left`, `power_cut`, `killer_inside`, `nursery_unlocked`, `box_opened`, `phone_unlocked`, `police_called`, `killer_fled`, `plant_watered`, `shelf_fixed`, `cabinets` (id to open or closed), `calendar_marks` (list of stroke data).
 - `player_positions`: where the player was in each timeline when he left it, so each trip resumes in place.
 - `knowledge`: what the player has learned in any timeline, such as `box_password_known`. Knowledge is never lost on death.
 - `save_checkpoint(id)` writes the whole state to `user://checkpoint.json` at a story beat.
@@ -102,7 +102,7 @@ The past is one continuous night. While the player is in one timeline, the other
 
 **Calendar drawing:** render strokes into a `SubViewport` texture on the calendar mesh. Save strokes as point lists in `calendar_marks` and redraw them in the present.
 
-## Wife, dispenser trick and power cut
+## Wife, the neighbor and power cut
 
 **Wife** (`npc/wife.tscn`): a simple state machine on a `NavigationAgent3D`, no combat.
 
@@ -111,10 +111,10 @@ The past is one continuous night. While the player is in one timeline, the other
 | `KITCHEN` | Idles in the kitchen. On the first trip the player has to warn her: someone is coming to kill her. She laughs it off (`wife_warned`). This is the "weird" thing she mentions in the intro. |
 | `GUARD_BEDROOM` | While she is home, if the player searches the master bedroom key spot, she calls out "Hey, you better hurry up, you don't want to be late for your flight" and the search is cancelled. |
 | `WARNED` | After the warning. She does not believe him; nothing changes. |
-| `ANGRY` | Triggered by `dispenser_knocked`. Short angry line, takes her keys and walks to the front door. Her phone stays behind. |
+| `LEAVING` | After `wife_neighbor.tres`. Walks the markers of `WayOut` in `past_overlay.tscn` and out of the front door. Her phone stays behind. |
 | `GONE` | Leaves the unit and never comes back during the game. Sets `wife_left`, which starts the killer's sequence. |
 
-**Dispenser:** a `RigidBody3D` jug on a stand. Player shoves it, it falls and spills (decal plus particles). Sets `dispenser_knocked`.
+**The note** (built 2026-12-18): `NeighborNote` in `present_overlay.tscn`, there once `front_locked` and `balcony_locked` are set. Reading it teaches `neighbor_note_known`, which adds the option to send her to 2A (`wife_past.tres`).
 
 **Power cut:** after `wife_left`, the killer cuts the power after a short scripted beat (length in a resource; it is not a countdown the player races). Emit `power_cut`: turn off all `Light3D` nodes in the `house_lights` group, stop appliance hums, play a breaker clunk, switch the WorldEnvironment to the dark profile. The present always loads with the dark profile.
 
@@ -159,13 +159,13 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 **Intro** (built 2026-12-16, revised 2026-12-18, `scenes/intro/`): on the night he leaves, he is ready to go in the master bedroom and talks to his wife in the kitchen. He blacks out on her line about the charger, the same line Act 2 opens with, in the same place. He wakes up in the wardrobe holding the mirror (click-through lines), puts it back in the compartment, says goodbye (she teases him about something "weird" he said earlier) and walks out of the front door. Black, "3 days later", then the present. All world flags are cleared at its end.
 
-**The acts** (2026-12-18): Act 1 runs from his homecoming until his wife leaves the unit in the past (the dispenser). Act 2 starts once she is gone: the power cut, the killer and the hunt; not built yet. Act 1's three parts so far:
+**The acts** (2026-12-18): Act 1 runs from his homecoming until his wife leaves the unit in the past (to the neighbor). Act 2 starts once she is gone: the power cut, the killer and the hunt; not built yet. Act 1's three parts so far:
 
 **Act 1, coming home** (built 2026-12-17, `scenes/act1/homecoming.gd`): the present, power out. Objective "Find your wife"; he calls out, then the flashlight hint. Walking into the living room he sees her body sitting slumped on the sofa in the moonlight, a large occult circle on the floor under it: the camera turns to her and he speaks (click through). Sets `body_found`, objective "Investigate the murder of your wife". He reads the letter in her hand (`letter_read`), finds the mirror in the wardrobe and uses it: black, and he is in the past. He can take the mirror before the letter or the body, but only uses it once he has found her.
 
 **Act 1, the first trip** (built 2026-12-17, `scenes/act1/first_trip.gd`): he is suddenly in the kitchen, confused, while his wife casually talks about his trip; once he understands, he warns her (`wife_warned.tres`). Objective "Prevent the murder of your wife": he can lock the front door (`front_locked`), and this part only ends when he travels back after doing so. He needs the mirror to get back, from the same hiding place.
 
-**Act 1, the key and the nursery** (built 2026-12-17, `scenes/act1/nursery_search.gd`): "See if she's alive". Because of `front_locked` she now lies by the dining table and the living-room balcony window stands open (`entry_window.gd`); if he has also locked it (`balcony_locked`, its latch, in the past), the glass is broken by the latch. Seeing her, he says one line (`act1_body_moved.tres`; sets `still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present, under the false bottom of the nightstand's top drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`), objective "Take the password back to that night". Next: getting her out and opening the box in the past.
+**Act 1, the key and the nursery** (built 2026-12-17, `scenes/act1/nursery_search.gd`): "See if she's alive". Because of `front_locked` she now lies by the dining table and the living-room balcony window stands open (`entry_window.gd`); if he has also locked it (`balcony_locked`, its latch, in the past), the glass is broken by the latch. Seeing her, he says one line (`act1_body_moved.tres`; sets `still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present, under the false bottom of the nightstand's top drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`), objective "Take the password back to that night".  With the neighbor's note he sends her away (`wife_left`); a few seconds later the power goes out (`power_cut`) and Act 1 is over. Next: opening the box in the past.
 
 **Starting later:** `act` (0 intro, 1 Act 1) and `part` (1 to 3) in `game_config.cfg`. What each part leaves behind is set in `main.gd`.
 
@@ -173,7 +173,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 1. Find the mirror in the master bedroom, in the present.
 2. Warn the wife in the kitchen; she brushes it off.
-3. Knock over the dispenser; she leaves for the store for good, leaving her phone behind.
+3. Lock the door and the window; find the neighbor's note in the present; send her to 2A with it. Her phone stays behind.
 4. The killer cuts the power, comes in and starts hunting. Steps 5 to 10 are all done while he hunts.
 5. Search the master bedroom for the nursery key (blocked while she is home).
 6. Unlock the nursery and learn the cult lore.
