@@ -3,9 +3,8 @@ extends Node
 ## Act 2, the first trip: he is suddenly in the kitchen on the night he left,
 ## in front of his wife, who is talking about his trip. He does not understand
 ## what has happened; once he does, he warns her. She does not believe him.
-## He does not have the mirror here yet: he has to get it from the bedroom, and
-## taking it sends him back, hoping that he has saved her. That leaves him in
-## the bedroom holding the mirror, which is how the intro opens.
+## He does not have the mirror here yet, and nothing tells the player so: he has to take it from its hiding
+## place in this timeline too, and can stay as long as he likes before using it.
 
 @export var data: Act2Data
 
@@ -18,6 +17,7 @@ func begin(player: Player, wife: Wife) -> void:
 	_wife = wife
 	_player.controls_enabled = false
 	Events.dialogue_finished.connect(_on_dialogue_finished)
+	Events.flag_changed.connect(_on_flag_changed)
 	get_tree().create_timer(data.arrive_delay, false).timeout.connect(_warn)
 
 
@@ -29,4 +29,8 @@ func _warn() -> void:
 func _on_dialogue_finished(id: String) -> void:
 	if id == data.warning.id:
 		Objectives.set_objective(data.prevent_objective)
-		Dialogue.play(data.mirror_lines)
+
+
+func _on_flag_changed(flag_name: String, value: Variant) -> void:
+	if flag_name == AncientMirror.TAKEN_FLAG and value == true:
+		Events.message_shown.emit(data.mirror_hint)

@@ -51,7 +51,7 @@ var _overlays := {}
 @onready var _present_start: Marker3D = $PresentStart
 @onready var _past_start: Marker3D = $PastStart
 @onready var _mirror_start: Marker3D = $MirrorStart
-@onready var _black: ColorRect = $Travel/Black
+@onready var _eyes: Eyelids = $Travel/Eyes
 ## The wife and killer placeholders, off until F11 (debug) or their milestones.
 @onready var _previews: Node3D = $Previews
 
@@ -150,10 +150,8 @@ func _travel() -> void:
 	_player.controls_enabled = false
 	Dialogue.stop()
 	_player.raise_mirror(mirror_raise_time)
-	var out := create_tween()
-	out.tween_interval(mirror_raise_time + mirror_look_time)
-	out.tween_property(_black.material, "shader_parameter/dark", 1.0, travel_fade_time)
-	await out.finished
+	await get_tree().create_timer(mirror_raise_time + mirror_look_time, false).timeout
+	await _eyes.darken(travel_fade_time)
 
 	GameState.store_player_position(GameState.timeline, _player.global_position, _player.rotation.y)
 	_flashlights[GameState.timeline] = _player.is_flashlight_on()
@@ -168,26 +166,11 @@ func _travel() -> void:
 	if act_over:
 		Objectives.finish()
 
-	await _open_eyes()
+	await _eyes.wake(eyes_open_time)
 	_player.controls_enabled = true
 	_travelling = false
 	if act_over:
 		_start_act(_act + 1)
-
-
-## From black: a first blink, then wide open.
-func _open_eyes() -> void:
-	_set_eyes(0.0)
-	_black.material.set_shader_parameter("dark", 0.0)
-	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_method(_set_eyes, 0.0, 0.3, eyes_open_time * 0.3)
-	tween.tween_method(_set_eyes, 0.3, 0.06, eyes_open_time * 0.2)
-	tween.tween_method(_set_eyes, 0.06, 1.0, eyes_open_time * 0.5)
-	await tween.finished
-
-
-func _set_eyes(open: float) -> void:
-	_black.material.set_shader_parameter("open", open)
 
 
 ## Switches the unit to a timeline. He stands where he last was in it, or at

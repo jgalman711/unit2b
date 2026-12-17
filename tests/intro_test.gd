@@ -72,21 +72,19 @@ func _run() -> void:
 	var intro = main.get_node("Intro")
 	var shell = main.get_node("CondoShell")
 	var mirror = shell.get_node("Ancient mirror")
-	var held = intro.get_node_or_null("HeldMirror")
-	if held == null: held = player.get_camera().get_node("HeldMirror")
+	var held = intro.get_node("HeldMirror")
+	var panel = shell.get_node("wardrobe_panel")
 
-	# 1. Holding the mirror, then putting it down.
+	# 1. Getting ready.
 	await frames(30)
 	check(player.global_position.distance_to(Vector3(9.6, 0, 0.9)) < 0.1, "he starts in the master bedroom")
-	check(held.is_visible_in_tree() and held.get_parent() == player.get_camera(), "he is holding the mirror")
-	check(not mirror.visible, "it is not on the dresser as well")
-	check(not player.controls_enabled, "he cannot move yet")
-	check(await until(func(): return player.controls_enabled, 10.0), "he lets go of it and can move")
-	check(not held.visible and mirror.visible, "the mirror is on the dresser")
+	check(not held.visible, "with empty hands")
+	check(await until(func(): return player.controls_enabled, 10.0), "then he can move")
+	check(objectives.current == "Talk to your wife", "and go to his wife")
+	check(panel.get_prompt() == "" and not panel.is_open(), "nothing points to the wardrobe")
 	await frames(20)
-	check(said.is_empty() and prompts.is_empty(), "nothing is said or prompted about the mirror (got %s %s)" % [said, prompts])
-	check(mirror.find_children("*", "Label3D", false, false).all(func(l): return not l.visible), "its graybox label is hidden")
-	check(objectives.current == "Say goodbye to your wife", "then he is told to say goodbye")
+	check(not said.any(func(t): return "mirror" in t.to_lower()) and prompts.is_empty(), "nor to the mirror (got %s %s)" % [said, prompts])
+	check(mirror.visible and mirror.find_children("*", "Label3D", false, false).all(func(l): return not l.visible), "its graybox label is hidden")
 
 	# The front door will not open yet.
 	var front = shell.get_node("front_door")
@@ -105,7 +103,49 @@ func _run() -> void:
 	check(dialogue.is_playing(), "they talk")
 	check(not player.can_act(), "he is held while they talk")
 	var clicks := await click_through(dialogue)
-	check(clicks == 9, "nine lines, one click each (got %d)" % clicks)
+	check(clicks == 3, "three lines, one click each (got %d)" % clicks)
+	var arrival = load("res://dialogue/lines/wife_warned.tres").lines[0].text
+	check(said.back() == arrival, "the last one is what he hears first when he travels back")
+	check(player.global_position.distance_to(main.get_node("PastStart").global_position) < 0.3, "in the same place")
+
+	# The blackout, and waking up with the mirror.
+	check(not player.can_act(), "he blacks out")
+	check(await until(func(): return held.visible, 5.0), "and then")
+	check(player.global_position.distance_to(Vector3(11.54, 0, 1.17)) < 0.1, "he is in the wardrobe")
+	check(held.get_parent() == player.get_camera() and not mirror.visible, "the mirror in his hands")
+	check(panel.is_open() and shell.get_node("wardrobe_door").is_open(), "the compartment open")
+	check(await until(func(): return dialogue.in_conversation(), 6.0) and not player.can_act(), "he is confused")
+	await frames(400)
+	check(dialogue._sequence.id == "intro_wake" and dialogue._index == 0, "his lines wait for a click")
+	check(await click_through(dialogue) == 3, "three lines, one click each")
+	await frames(60)
+	check(held.visible and player._prompt == "Put the mirror back", "the player has to put it back (got '%s')" % player._prompt)
+	var stood := player.global_position
+	Input.action_press("move_back")
+	await frames(40)
+	Input.action_release("move_back")
+	check(player.global_position.distance_to(stood) < 0.02, "he cannot walk off with it")
+	player.rotation.y = PI / 2
+	await frames(5)
+	check(player._prompt == "", "nor use anything else")
+	player.rotation.y = 0.0
+	await frames(5)
+	player._focused.interact(player)
+	check(await until(func(): return mirror.visible, 5.0) and not held.visible, "he puts it back")
+	check(held.global_position.distance_to(mirror.global_position) < 0.01, "where it hangs")
+	check(dialogue._sequence.id == "intro_compartment" and await click_through(dialogue) == 1, "and wonders at the compartment")
+	check(player.can_act() and player.only_use == null, "then he can move")
+	check(objectives.current == "Say goodbye to your wife", "to say goodbye")
+	await frames(60)
+	check(not panel.is_open() and panel.get_prompt() == "", "the compartment is shut again")
+
+	# The goodbye.
+	check(await walk([[11.3, 1.4], [11.2, 2.1], [10.95, 4.3], [9.2, 4.3], [9.2, 5.4], [7.2, 5.65], [7.2, 4.0], [5.9, 3.6], [5.9, 2.0], [6.55, 1.95]]), "he can walk back to her")
+	player.rotation.y = 0.0
+	await frames(5)
+	intro.get_node("Wife").interact(player)
+	clicks = await click_through(dialogue)
+	check(clicks == 7, "seven lines (got %d)" % clicks)
 	check(objectives.current == "Leave for the airport", "after it he has to leave")
 	check(player.can_act(), "he can move again")
 	intro.get_node("Wife").interact(player)

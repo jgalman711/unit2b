@@ -7,10 +7,20 @@
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "I looked into that mirror, and then... Is it still in the bedroom?"
+text = "...What?"
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "I was just in the kitchen. How did I get here?"
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "And what is this? A mirror?"
 
 [resource]
 script = ExtResource("1_sequence")
-id = "act2_mirror"
+id = "intro_wake"
 is_draft = true
-lines = Array[ExtResource("2_line")]([SubResource("line_1")])
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3")])

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Act 2, starting straight in it: he warns his wife in the past and uses the
-## mirror on the dresser to go back.
+## mirror to go back.
 ## Also checks game_config.cfg and how changes carry between the timelines.
 ## Run from the repo root: godot --headless -s tests/act2_test.gd
 
@@ -76,7 +76,7 @@ func _run() -> void:
 	check(player.can_act() and objectives.current == "Prevent the murder of your wife", "then he has to prevent it")
 	await frames(40)
 
-	check(dialogue.is_playing() and dialogue._sequence.id == "act2_mirror", "he says that he needs the mirror")
+	check(not dialogue.is_playing(), "nothing is said about the mirror: the player has to think of it")
 
 	# Asking again straight away: the nursery is not on his mind yet.
 	wife.interact(player)
@@ -85,7 +85,7 @@ func _run() -> void:
 	dialogue.choose(1)
 	check(not dialogue.is_playing() and player.can_act(), "never mind")
 
-	# The mirror is on the dresser: he does not have it yet.
+	# The mirror is hidden in the wardrobe here too.
 	var q := InputEventKey.new()
 	q.physical_keycode = KEY_Q
 	q.pressed = true
@@ -94,13 +94,24 @@ func _run() -> void:
 	check(await walk([[5.9, 2.0], [5.9, 3.6], [7.2, 4.2], [7.2, 5.65], [9.2, 5.4]]), "he can walk to the bedroom")
 	shell.get_node("master_door").interact(player)
 	await frames(40)
-	check(await walk([[9.2, 4.3], [10.95, 4.3], [10.95, 2.03], [9.8, 2.02], [9.6, 0.9]]), "and to the mirror")
-	player.rotation.y = PI / 2
-	player.get_node("Head").rotation.x = deg_to_rad(-20)
+	check(await walk([[9.2, 4.3], [10.95, 4.3], [11.2, 2.1]]), "and to the wardrobe")
+	shell.get_node("wardrobe_door").interact(player)
+	await frames(40)
+	check(await walk([[11.3, 1.4], [11.5, 1.17]]), "and into it")
+	shell.get_node("wardrobe_panel").interact(player)
+	await frames(60)
+	check(await walk([[11.56, 0.6]]), "and through the panel")
+	player.rotation.y = 0.0
+	player.get_node("Head").rotation.x = deg_to_rad(-15)
 	await frames(10)
-	check(player._prompt == "Take the mirror", "he can take it")
+	check(player._prompt == "Take the mirror", "he can take the mirror (got '%s')" % player._prompt)
 	player._focused.interact(player)
-	check(main._travelling, "taking it uses it at once")
+	await frames(120)
+	check(gs.get_flag("mirror_taken") and not main._travelling and gs.timeline == gs.Timeline.PAST, "taking it does not send him back")
+	check(player.can_act(), "he can stay as long as he likes")
+	check(await walk([[11.5, 1.17], [11.3, 1.4], [11.2, 2.1]]), "and walk out again")
+	player._unhandled_input(q)
+	check(main._travelling, "until he uses it")
 	await frames(240)
 	check(gs.timeline == gs.Timeline.PRESENT and main._act == 3, "he is back in the present")
 	check(get_nodes_in_group("house_lights").all(func(l): return not l.visible), "the power is out again")
@@ -112,7 +123,7 @@ func _run() -> void:
 	var here := player.global_position
 	player._unhandled_input(q)
 	await frames(240)
-	check(gs.timeline == gs.Timeline.PAST and player.global_position.distance_to(Vector3(9.6, 0, 0.9)) < 0.3, "the past goes on where he left it")
+	check(gs.timeline == gs.Timeline.PAST and player.global_position.distance_to(Vector3(11.2, 0, 2.1)) < 0.3, "the past goes on where he left it")
 	check(wife.is_visible_in_tree() and main._act == 3, "without the warning again")
 	root.get_node("Events").mirror_used.emit()
 	await frames(240)

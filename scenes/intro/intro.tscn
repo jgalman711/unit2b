@@ -3,7 +3,10 @@
 [ext_resource type="Script" path="res://scenes/intro/intro.gd" id="1_intro"]
 [ext_resource type="Resource" path="res://scenes/intro/intro_data.tres" id="2_data"]
 [ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="3_wife"]
+[ext_resource type="Script" path="res://props/interact_spot.gd" id="9_spot"]
 [ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="4_sequence"]
+[ext_resource type="Resource" path="res://dialogue/lines/intro_packed.tres" id="7_packed"]
+[ext_resource type="Script" path="res://scenes/ui/eyelids.gd" id="8_eyelids"]
 [ext_resource type="Resource" path="res://dialogue/lines/intro_goodbye.tres" id="5_goodbye"]
 [ext_resource type="Resource" path="res://dialogue/lines/wife_guard_bedroom.tres" id="6_hurry"]
 
@@ -18,6 +21,9 @@ size = Vector3(0.3, 0.5, 0.08)
 [sub_resource type="BoxShape3D" id="Shape_exit"]
 size = Vector3(3.8, 2, 1)
 
+[sub_resource type="BoxShape3D" id="Shape_hook"]
+size = Vector3(0.6, 0.9, 0.06)
+
 [sub_resource type="LabelSettings" id="Label_card"]
 font_size = 44
 
@@ -26,18 +32,33 @@ script = ExtResource("1_intro")
 data = ExtResource("2_data")
 
 [node name="PlayerStart" type="Marker3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 0, 0.9)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.6, 0, 0.9)
 
 [node name="HeldMirror" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, 0, -0.1, -0.6)
+visible = false
 mesh = SubResource("Mesh_mirror")
 
+[node name="WakeSpot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.54, 0, 1.17)
+editor_description = "In the bedroom wardrobe, facing the open compartment: where he wakes up."
+
 [node name="MirrorRest" type="Marker3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.68, 1.05, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.56, 1.45, 0.125)
+editor_description = "Where the Ancient mirror hangs (condo_layout.gd)."
+
+[node name="Hook" type="StaticBody3D" parent="MirrorRest"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("9_spot")
+prompt = "Put the mirror back"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MirrorRest/Hook"]
+shape = SubResource("Shape_hook")
 
 [node name="Wife" parent="." instance=ExtResource("3_wife")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.55, 0, 1.15)
-dialogues = Array[ExtResource("4_sequence")]([ExtResource("5_goodbye"), ExtResource("6_hurry")])
+dialogues = Array[ExtResource("4_sequence")]([ExtResource("7_packed"), ExtResource("5_goodbye"), ExtResource("6_hurry")])
 repeat_last = true
 
 [node name="ExitArea" type="Area3D" parent="."]
@@ -50,6 +71,13 @@ shape = SubResource("Shape_exit")
 
 [node name="Screen" type="CanvasLayer" parent="."]
 layer = 5
+
+[node name="Eyes" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("8_eyelids")
 
 [node name="Black" type="ColorRect" parent="Screen"]
 anchors_preset = 15

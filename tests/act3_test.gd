@@ -74,7 +74,7 @@ func _run() -> void:
 
 	# Asking her.
 	await travel()
-	check(gs.timeline == gs.Timeline.PAST and player.global_position.distance_to(Vector3(9.6, 0, 0.9)) < 0.1, "he is where he took the mirror")
+	check(gs.timeline == gs.Timeline.PAST and player.global_position.distance_to(Vector3(11.2, 0, 2.1)) < 0.1, "he is where he took the mirror")
 	await aim(Vector3(6.55, 0, 1.95), wife.global_position + Vector3(0, 1.3, 0))
 	check(player._prompt == "Talk", "he can talk to her")
 	press("interact")

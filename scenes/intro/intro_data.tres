@@ -2,14 +2,25 @@
 
 [ext_resource type="Script" path="res://scenes/intro/intro_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://dialogue/lines/intro_goodbye.tres" id="2_goodbye"]
+[ext_resource type="Resource" path="res://dialogue/lines/intro_ready.tres" id="3_ready"]
+[ext_resource type="Resource" path="res://dialogue/lines/intro_packed.tres" id="4_packed"]
+[ext_resource type="Resource" path="res://dialogue/lines/intro_wake.tres" id="5_wake"]
+[ext_resource type="Resource" path="res://dialogue/lines/intro_compartment.tres" id="6_compartment"]
 
 [resource]
 script = ExtResource("1_data")
 fade_in_time = 2.5
-hold_time = 2.0
-release_time = 1.6
+ready_lines = ExtResource("3_ready")
+talk_objective = "Talk to your wife"
+packed = ExtResource("4_packed")
+pass_out_time = 1.8
+black_time = 2.5
+wake_time = 1.6
+wake_lines = ExtResource("5_wake")
+return_time = 1.6
+compartment_lines = ExtResource("6_compartment")
+goodbye_objective = "Say goodbye to your wife"
 goodbye = ExtResource("2_goodbye")
-talk_objective = "Say goodbye to your wife"
 leave_objective = "Leave for the airport"
 fade_out_time = 1.2
 card_text = "3 days later"

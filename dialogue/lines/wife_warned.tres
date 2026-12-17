@@ -38,7 +38,7 @@ text = "No... You were on the couch. There was blood. You were cold."
 [sub_resource type="Resource" id="line_7"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_wife")
-text = "Hey. Did you fall asleep in there? You had a bad dream, that's all."
+text = "Hey. Where is this coming from? That sounds like a bad dream."
 
 [sub_resource type="Resource" id="line_8"]
 script = ExtResource("2_line")

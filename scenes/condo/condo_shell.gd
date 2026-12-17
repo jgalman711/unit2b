@@ -26,6 +26,7 @@ const COLOURS := {
 	"interact": Color(0.22, 0.42, 0.95),
 	"hide": Color(0.95, 0.78, 0.12),
 	"entry": Color(0.88, 0.12, 0.12),
+	"scrape": Color(0.1, 0.09, 0.08),
 	"ritual": Color(0.45, 0.04, 0.04),
 	"glass": Color(0.55, 0.75, 0.85, 0.25),
 	"railing": Color(0.35, 0.35, 0.36),
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_build_ceiling()
 	_build_balcony()
 	_build_openings()
+	_build_wardrobe_panel()
 	_build_furniture()
 	_build_markers()
 	_build_lights()
@@ -190,6 +192,45 @@ func _build_slider(o: Array) -> void:
 	_attach_box(panel, Vector3(0.0, height / 2.0, 0.0), Vector3(0.03, height, half + 0.05), "glass")
 	# Added last: the slider script's _ready looks up its "Panel" child.
 	add_child(slider)
+
+
+## The false back of the bedroom wardrobe. The scrapes on the floor are the only
+## thing that gives it away.
+func _build_wardrobe_panel() -> void:
+	var p: Array = Layout.WARDROBE_PANEL
+	var half: float = (p[1] - p[0]) / 2.0
+	var size := Vector3(0.03, Layout.WALL_HEIGHT - 0.02, half + 0.03)
+	var slider := Node3D.new()
+	slider.name = "wardrobe_panel"
+	slider.position = Vector3(p[0], 0.0, p[2])
+	slider.rotation.y = PI / 2.0  # its local z runs along x
+	slider.set_script(SliderScript)
+	slider.set("door_id", "wardrobe_panel")
+	slider.set("label", "Loose panel")
+	slider.set("slide_distance", -half)
+	slider.set("quiet_in_intro", true)
+	var fixed := StaticBody3D.new()
+	fixed.name = "Fixed"
+	fixed.collision_layer = LAYER_WORLD
+	slider.add_child(fixed)
+	_attach_box(fixed, Vector3(0.02, size.y / 2.0, half / 2.0), size, "wall")
+	var panel := AnimatableBody3D.new()
+	panel.name = "Panel"
+	panel.collision_layer = LAYER_WORLD | LAYER_INTERACT
+	panel.collision_mask = 0
+	panel.position = Vector3(-0.02, 0.0, half * 1.5)
+	slider.add_child(panel)
+	_attach_box(panel, Vector3(0.0, size.y / 2.0, 0.0), size, "wall")
+	# Added last: the slider script's _ready looks up its "Panel" child.
+	add_child(slider)
+	for i in 3:
+		var scrape := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(half * (0.9 - 0.2 * i), 0.002, 0.008)
+		mesh.material = _material("scrape")
+		scrape.mesh = mesh
+		scrape.position = Vector3(p[0] + half * 0.95, 0.002, p[2] + 0.07 + 0.035 * i)
+		add_child(scrape)
 
 
 func _build_furniture() -> void:

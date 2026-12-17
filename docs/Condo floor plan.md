@@ -1,6 +1,6 @@
 # Condo floor plan
 
-A 2-bedroom unit of about 108 square meters, built around two loops so the player can always break line of sight during hide and seek. The past starts in the master bedroom with the mirror; the locked nursery holds the cult's secrets.
+A 2-bedroom unit of about 108 square meters, built around two loops so the player can always break line of sight during hide and seek. The mirror is hidden in the master bedroom; the locked nursery holds the cult's secrets.
 
 First blockout. Sizes are in meters and meant as a starting point for the level. Props marked draft (metal shelf, calendar, plant) are placed for testing and can move.
 
@@ -33,7 +33,7 @@ The killer sees through the dark. A hiding spot only fails if he spots the playe
 | Nursery | 3.4 × 3.6 | Second bedroom, the dead child's room. Locked in both timelines. Crib, ritual circle, the box and the cult lore. |
 | Bathroom | 2 × 3.6 | An ordinary room. The door never locks. |
 | Kitchen | 3 × 4.8 | Two openings and an island to circle. The goodbye (intro) and the warning (first trip) happen here. Calendar on the wall. |
-| Master bedroom | 3.6 × 4.8 | Past spawn point and the mirror. No exit opens until the mirror is taken. Nursery key hidden here. Built-in wardrobe with a hidden space behind it. |
+| Master bedroom | 3.6 × 4.8 | The nursery key is in the nightstand's false bottom. Built-in wardrobe with a hidden space behind it, where the mirror hangs. |
 | Hallway | 5.4 × 1.2 | Links foyer, nursery, bathroom and kitchen. Linen cabinet. |
 | Foyer | 2.8 × 4.2 | Front door, coat closet, intercom. |
 | Living and dining | 9.2 × 4.2 | Where her body is found in the present. Water dispenser and plant. Sliding door to the balcony. |
@@ -104,7 +104,10 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 
 | Point | x | y |
 | --- | --- | --- |
-| Mirror and past spawn | 8.75 | 0.9 |
+| Mirror, on the wall of the hidden space behind the wardrobe | 11.56 | 0.13 |
+| Loose panel, the false back of the wardrobe (its east half opens) | 11.2 | 0.76 |
+| Where he wakes up in the intro, inside the wardrobe | 11.54 | 1.17 |
+| First arrival in the past (kitchen) | 6.55 | 1.95 |
 | Nursery key (nightstand, top drawer, under a false bottom) | 11.65 | 4.5 |
 | Ritual circle centre (radius 0.75) | 1.7 | 1.3 |
 | Calendar (kitchen wall, draft) | 6.9 | 0.95 |

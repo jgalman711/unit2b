@@ -10,6 +10,8 @@ const SLIDE_TIME := 0.6
 @export var label := "Sliding door"
 ## How far the panel moves when open, in meters.
 @export var slide_distance := 1.2
+## No prompt, and does not open, during the intro.
+@export var quiet_in_intro := false
 
 var _panel: Node3D
 var _closed_z := 0.0
@@ -28,11 +30,18 @@ func is_open() -> bool:
 
 
 func get_prompt() -> String:
+	if _is_quiet():
+		return ""
 	return ("Close " if is_open() else "Open ") + label.to_lower()
 
 
 func interact(_player: Node) -> void:
-	GameState.set_flag(_open_flag(), not is_open())
+	if not _is_quiet():
+		GameState.set_flag(_open_flag(), not is_open())
+
+
+func _is_quiet() -> bool:
+	return quiet_in_intro and GameState.get_flag(LabelledProp.SILENT_FLAG, false)
 
 
 func _open_flag() -> String:

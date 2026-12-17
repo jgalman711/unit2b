@@ -78,7 +78,7 @@ const ROOM_LABELS := [
 	["Bathroom", 4.4, 1.3],
 	["Kitchen", 6.9, 1.6],
 	["Master bedroom", 9.7, 0.9],
-	["Wardrobe", 11.2, 1.2],
+	["Wardrobe", 11.2, 1.3],
 	["Hallway", 4.0, 4.25],
 	["Foyer", 1.4, 8.1],
 	["Living and dining", 7.6, 8.5],
@@ -88,6 +88,10 @@ const ROOM_LABELS := [
 ## Balcony slab (x, y, width, depth) and railing height. Open to the sky.
 const BALCONY := [12.0, 0.4, 1.4, 8.2]
 const RAILING_HEIGHT := 1.1
+
+## The wardrobe's back is a false one, with the hidden space behind it: x from, x
+## to, y. Its east half slides open.
+const WARDROBE_PANEL := [10.475, 11.925, 0.76]
 
 ## Furniture and props.
 ## kind: "structure" (grey), "interact" (blue), "hide" (yellow), "entry" (red).
@@ -117,7 +121,7 @@ const FURNITURE := [
 		"msg": "The calendar. Drawings made in the past show in the present. (M3)"},
 	# Master bedroom
 	{"name": "Dresser", "rect": [8.5, 0.4, 0.5, 1.0], "h": 0.8, "kind": "structure"},
-	{"name": "Ancient mirror", "rect": [8.64, 0.75, 0.08, 0.3], "base": 0.8, "h": 0.5, "kind": "interact",
+	{"name": "Ancient mirror", "rect": [11.41, 0.085, 0.3, 0.08], "base": 1.2, "h": 0.5, "kind": "interact",
 		"gone_flag": "mirror_taken", "script": "res://props/ancient_mirror.gd"},
 	{"name": "Master bed", "rect": [8.6, 2.38, 2.0, 1.5], "h": 0.55, "kind": "hide",
 		"msg": "Hiding spot: under the master bed. (Hiding: M5)"},
@@ -148,7 +152,7 @@ const FURNITURE := [
 
 ## Floor markers that do not block movement: name, x, y, kind, message.
 const MARKERS := [
-	["Hidden space behind wardrobe", 11.2, 0.6, "hide", "Hiding spot: the hidden space behind the wardrobe. (Hiding: M5)"],
+	["Hidden space behind wardrobe", 11.2, 0.4, "hide", "Hiding spot: the hidden space behind the wardrobe. (Hiding: M5)"],
 	["Behind the AC units", 12.7, 2.15, "hide", "Hiding spot: balcony, behind the AC units. (Hiding: M5)"],
 	["Killer entry: front door", 1.1, 8.55, "entry", "Killer entry 1: front door, or lockpick if both are locked. (M5)"],
 	["Killer entry: balcony", 12.6, 6.9, "entry", "Killer entry 2: balcony slider, if only the front is locked. (M5)"],
@@ -162,7 +166,7 @@ const RITUAL_CIRCLE := [1.7, 1.3, 0.75]
 
 ## Ceiling lights (the house_lights group): x, y.
 const LIGHTS := [
-	[1.7, 1.8], [4.4, 1.8], [6.9, 2.4], [10.0, 3.2], [11.2, 0.8],
+	[1.7, 1.8], [4.4, 1.8], [6.9, 2.4], [10.0, 3.2], [11.2, 1.15],
 	[2.7, 4.2], [1.4, 6.9], [5.5, 6.9], [9.5, 6.9],
 ]
 

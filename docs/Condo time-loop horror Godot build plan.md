@@ -79,9 +79,9 @@ res://
 
 The past is one continuous night. While the player is in one timeline, the other is paused: nothing in the past moves until he comes back, and nothing is reset.
 
-1. **Taking it:** he picks the mirror up from the bedroom dresser in the present (`mirror_taken`). On the first trip he does not have it in the past: he has to get it from the dresser there too, and taking it uses it at once. After that he has it in both.
+1. **Finding it:** the mirror is behind a loose panel at the back of the bedroom wardrobe (`wardrobe_panel`), in both timelines, and has to be taken once in each (`mirror_taken`). The player sees the place in the intro, when he puts the mirror back. Scrapes on the floor also give the panel away, and after `search_time` without finding it he says where it is.
 2. **Using it** (changed and built 2026-12-17): the `use_mirror` key (Q), anywhere, in both directions, even near the killer; not during a conversation, a letter or a scene. He brings the mirror up and looks into it, black, and he opens his eyes (`eyelids.gdshader`) where he last stood on the other side, with empty hands: the mirror only shows while he uses it. `main.gd` keeps both overlays loaded and hides and pauses the one he is not in, so the past resumes exactly as he left it.
-3. **First trip:** the first arrival is in the kitchen, in front of his wife. It is short: he warns her and goes to the mirror.
+3. **First trip:** the first arrival is in the kitchen, in front of his wife. He warns her and gets the mirror, and can stay until he uses it.
 4. **Objectives** must follow what he knows and has, not where he is: he can travel at any time (see `act3.gd`).
 5. **Returning into danger:** if the killer was chasing the player or within reach when he left, the player is killed on arrival in the past. Tune "within reach" in a resource.
 6. **Death:** play a short death sting, then `load_checkpoint()`.
@@ -157,11 +157,11 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 ## Puzzles, ending and HUD
 
-**Intro** (built 2026-12-16, `scenes/intro/`): on the night he leaves, he puts the mirror down in the master bedroom, talks to his wife in the kitchen (she teases him about something "weird" he said earlier) and walks out of the front door. Black, "3 days later", then the present. All world flags are cleared at its end.
+**Intro** (built 2026-12-16, revised 2026-12-18, `scenes/intro/`): on the night he leaves, he is ready to go in the master bedroom and talks to his wife in the kitchen. He blacks out on her line about the charger, the same line Act 2 opens with, in the same place. He wakes up in the wardrobe holding the mirror (click-through lines), the player puts it back in the compartment, says goodbye (she teases him about something "weird" he said earlier) and walks out of the front door. Black, "3 days later", then the present. All world flags are cleared at its end.
 
-**Act 1, coming home** (built 2026-12-17, `scenes/act1/`): the present, power out. Objective "Find your wife"; he calls out, then the flashlight hint. Walking into the living room he sees her body sitting slumped on the sofa in the moonlight, a large occult circle on the floor under it: the camera turns to her and he speaks (click through). Sets `body_found`, objective "Investigate the murder of your wife". He reads the letter in her hand (`letter_read`), takes the mirror from the dresser and uses it: black, and he is in the past.
+**Act 1, coming home** (built 2026-12-17, `scenes/act1/`): the present, power out. Objective "Find your wife"; he calls out, then the flashlight hint. Walking into the living room he sees her body sitting slumped on the sofa in the moonlight, a large occult circle on the floor under it: the camera turns to her and he speaks (click through). Sets `body_found`, objective "Investigate the murder of your wife". He reads the letter in her hand (`letter_read`), finds the mirror in the wardrobe and uses it: black, and he is in the past.
 
-**Act 2, the first trip** (built 2026-12-17, `scenes/act2/`): he is suddenly in the kitchen, confused, while his wife casually talks about his trip; once he understands, he warns her (`wife_warned.tres`). Objective "Prevent the murder of your wife". He needs the mirror to get back: taking it from the bedroom dresser sends him back, and leaves him where the intro opens.
+**Act 2, the first trip** (built 2026-12-17, `scenes/act2/`): he is suddenly in the kitchen, confused, while his wife casually talks about his trip; once he understands, he warns her (`wife_warned.tres`). Objective "Prevent the murder of your wife". He needs the mirror to get back, from the same hiding place.
 
 **Act 3, the key and the nursery** (built 2026-12-17, `scenes/act3/`): "See if she's alive". She is still dead (`still_dead_known`). He goes back and asks her about the nursery key, one of the options when talking to her (`dialogue/topics/wife_past.tres`, sets `key_spot_known`). He gets it in the present, under the false bottom of the nightstand's top drawer; in the past she stops him while she is home. In the nursery, the open, empty box has its password scratched in the lid (`box_password_known`), objective "Take the password back to that night". Next: getting her out and opening the box in the past.
 
@@ -169,7 +169,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 **Critical path of the winning run:**
 
-1. Take the mirror from the master bedroom, in the present.
+1. Find the mirror in the master bedroom, in the present.
 2. Warn the wife in the kitchen; she brushes it off.
 3. Knock over the dispenser; she leaves for the store for good, leaving her phone behind.
 4. The killer cuts the power, comes in and starts hunting. Steps 5 to 10 are all done while he hunts.
@@ -207,7 +207,7 @@ Store the answers in one `puzzle_data.tres` resource so they can change without 
 
 | Room | Size (m) | Graybox contents |
 | --- | --- | --- |
-| Master bedroom | 3.6 x 4.8 | Bed, built-in wardrobe with hidden space, mirror on dresser, key search spot, balcony slider |
+| Master bedroom | 3.6 x 4.8 | Bed, built-in wardrobe with hidden space, dresser, mirror behind the wardrobe's false back, key search spot, balcony slider |
 | Nursery | 3.4 x 3.6 | Crib, ritual circle decal, box (past: locked, holds the cult bible; present: open, empty except the password), wardrobe, locked door |
 | Bathroom | 2 x 3.6 | Shower, toilet, vanity, door that never locks |
 | Kitchen | 3 x 4.8 | L counter, island, fridge, calendar on wall |

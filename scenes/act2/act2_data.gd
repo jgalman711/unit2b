@@ -7,5 +7,5 @@ extends Resource
 @export var warning: DialogueSequence
 ## Once he has warned her.
 @export var prevent_objective := ""
-## Said after it, in passing: what he needs to get back.
-@export var mirror_lines: DialogueSequence
+## Shown once he has the mirror.
+@export var mirror_hint := ""

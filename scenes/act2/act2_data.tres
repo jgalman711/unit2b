@@ -2,11 +2,10 @@
 
 [ext_resource type="Script" path="res://scenes/act2/act2_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://dialogue/lines/wife_warned.tres" id="2_warning"]
-[ext_resource type="Resource" path="res://dialogue/lines/act2_mirror.tres" id="3_mirror"]
 
 [resource]
 script = ExtResource("1_data")
 arrive_delay = 0.2
 warning = ExtResource("2_warning")
 prevent_objective = "Prevent the murder of your wife"
-mirror_lines = ExtResource("3_mirror")
+mirror_hint = "[Q]  Use the mirror"

@@ -2,8 +2,8 @@ class_name Act1
 extends Node
 ## Act 1, the present: he comes home to a dark unit, calls out, and finds his
 ## wife dead in the living room (flag "body_found"). The letter in her hand
-## tells him about the mirror ("letter_read"); he takes it ("mirror_taken"), and
-## using it ends the act (main.gd).
+## tells him about the mirror ("letter_read"). He has to find where she hid it
+## ("mirror_taken"); using it ends the act (main.gd).
 
 const FOUND_FLAG := "body_found"
 
@@ -50,8 +50,14 @@ func _on_dialogue_finished(id: String) -> void:
 func _on_letter_closed(id: String) -> void:
 	if id == data.letter.id and not GameState.get_flag(AncientMirror.LETTER_FLAG, false):
 		GameState.set_flag(AncientMirror.LETTER_FLAG, true)
+		get_tree().create_timer(data.search_time, false).timeout.connect(_hint_at_mirror)
 
 
 func _on_flag_changed(flag_name: String, value: Variant) -> void:
 	if flag_name == AncientMirror.TAKEN_FLAG and value == true:
 		Events.message_shown.emit(data.mirror_hint)
+
+
+func _hint_at_mirror() -> void:
+	if not GameState.get_flag(AncientMirror.TAKEN_FLAG, false) and not Dialogue.is_playing():
+		Dialogue.play(data.search_lines)

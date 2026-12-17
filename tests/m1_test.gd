@@ -29,7 +29,7 @@ func _run() -> void:
 
 	# Spawn in every room and check he lands on a floor.
 	var spots := {"Nursery": Vector2(1.7, 2.2), "Bathroom": Vector2(4.4, 2.6), "Kitchen": Vector2(6.9, 3.6),
-		"Master bedroom": Vector2(11.0, 4.0), "Wardrobe": Vector2(11.2, 0.8), "Hallway": Vector2(3.0, 4.2),
+		"Master bedroom": Vector2(11.0, 4.0), "Wardrobe": Vector2(11.4, 1.17), "Hallway": Vector2(3.0, 4.2),
 		"Foyer": Vector2(1.4, 7.5), "Living": Vector2(5.5, 6.5), "Balcony": Vector2(12.7, 4.0)}
 	for room in spots:
 		var p: Vector2 = spots[room]
@@ -56,12 +56,13 @@ func _run() -> void:
 	gs.set_flag("nursery_unlocked", true)
 	for d in doors + sliders:
 		main.get_node("CondoShell/" + d[0]).interact(player)
+	main.get_node("CondoShell/wardrobe_panel").interact(player)
 	await frames(60)
 	for d in doors + arches + sliders:
 		check(not _blocked(player, d), d[0] + " is passable when open")
 	var reached := _walkable(player, Vector2(1.4, 7.5))
 	var places := spots.duplicate()
-	places.merge({"the mirror": Vector2(9.4, 0.9), "the key spot": Vector2(11.0, 4.35), "the counter": Vector2(6.9, 1.5),
+	places.merge({"the dresser": Vector2(9.4, 0.9), "the mirror behind the wardrobe": Vector2(11.55, 0.5), "the key spot": Vector2(11.0, 4.35), "the counter": Vector2(6.9, 1.5),
 		"the box": Vector2(1.1, 3.0), "the water dispenser": Vector2(8.2, 5.7), "the plant": Vector2(3.5, 7.9), "the metal shelf": Vector2(12.5, 5.1)})
 	for place in places:
 		check(reached.has(Vector2i((places[place] / STEP).round())), "can be walked to from the foyer: " + place)
@@ -78,8 +79,8 @@ func _run() -> void:
 
 	gs.set_flag("letter_read", true)
 	# Interact ray: stand in front of the mirror, look at it.
-	player.global_position = Vector3(9.6, 0.0, 0.9)
-	player.rotation = Vector3(0, deg_to_rad(90), 0)  # face -x (west)
+	player.global_position = Vector3(11.55, 0.0, 1.17)
+	player.rotation = Vector3.ZERO  # face -z (north), through the open panel
 	player.get_node("Head").rotation.x = deg_to_rad(-20)
 	var prompt := [""]
 	root.get_node("Events").interact_prompt_changed.connect(func(t): prompt[0] = t)
