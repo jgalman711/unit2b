@@ -1,16 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://props/drawer.tscn" id="1_drawer"]
-[ext_resource type="Script" path="res://props/nursery_key.gd" id="2_key"]
-[ext_resource type="Script" path="res://props/false_bottom.gd" id="4_panel"]
-[ext_resource type="Resource" path="res://dialogue/lines/wife_guard_bedroom.tres" id="3_guard"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_body"]
 albedo_color = Color(0.52, 0.52, 0.52, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="Mat_panel"]
-albedo_color = Color(0.36, 0.34, 0.32, 1)
 roughness = 0.9
 
 [sub_resource type="BoxMesh" id="Mesh_body"]
@@ -20,35 +13,8 @@ size = Vector3(0.42, 0.6, 0.4)
 [sub_resource type="BoxShape3D" id="Shape_body"]
 size = Vector3(0.42, 0.6, 0.4)
 
-[sub_resource type="StandardMaterial3D" id="Mat_key"]
-albedo_color = Color(0.85, 0.65, 0.2, 1)
-metallic = 0.5
-roughness = 0.4
-
-[sub_resource type="BoxMesh" id="Mesh_shaft"]
-material = SubResource("Mat_key")
-size = Vector3(0.01, 0.008, 0.09)
-
-[sub_resource type="BoxMesh" id="Mesh_bow"]
-material = SubResource("Mat_key")
-size = Vector3(0.035, 0.008, 0.03)
-
-[sub_resource type="BoxMesh" id="Mesh_bit"]
-material = SubResource("Mat_key")
-size = Vector3(0.022, 0.008, 0.016)
-
-[sub_resource type="BoxShape3D" id="Shape_key"]
-size = Vector3(0.1, 0.03, 0.18)
-
-[sub_resource type="BoxMesh" id="Mesh_panel"]
-material = SubResource("Mat_panel")
-size = Vector3(0.21, 0.01, 0.318)
-
-[sub_resource type="BoxShape3D" id="Shape_panel"]
-size = Vector3(0.21, 0.02, 0.318)
-
 [node name="Nightstand" type="StaticBody3D"]
-editor_description = "0.45 x 0.6 x 0.4 m, its front towards -x. Two drawers. The top one has a false bottom with the nursery key under it, which he only notices once his wife has told him about it (knowledge key_spot_known)."
+editor_description = "0.45 x 0.6 x 0.4 m, its front towards -x. Two drawers."
 collision_mask = 0
 
 [node name="Body" type="MeshInstance3D" parent="."]
@@ -66,43 +32,6 @@ drawer_id = "nightstand_top"
 [node name="LowerDrawer" parent="." instance=ExtResource("1_drawer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2125, 0.22, 0)
 drawer_id = "nightstand_lower"
-
-[node name="NurseryKey" type="StaticBody3D" parent="TopDrawer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.026, 0)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("2_key")
-taken_message = "The nursery key."
-
-[node name="Shaft" type="MeshInstance3D" parent="TopDrawer/NurseryKey"]
-mesh = SubResource("Mesh_shaft")
-
-[node name="Bow" type="MeshInstance3D" parent="TopDrawer/NurseryKey"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
-mesh = SubResource("Mesh_bow")
-
-[node name="Bit" type="MeshInstance3D" parent="TopDrawer/NurseryKey"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.013, 0, 0.035)
-mesh = SubResource("Mesh_bit")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="TopDrawer/NurseryKey"]
-shape = SubResource("Shape_key")
-
-[node name="FalseBottom" type="StaticBody3D" parent="TopDrawer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.045, 0)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("4_panel")
-panel_id = "nightstand_panel"
-prompt = "Lift the false bottom"
-needs_knowledge = "key_spot_known"
-guard_line = ExtResource("3_guard")
-
-[node name="Mesh" type="MeshInstance3D" parent="TopDrawer/FalseBottom"]
-mesh = SubResource("Mesh_panel")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="TopDrawer/FalseBottom"]
-shape = SubResource("Shape_panel")
 
 [node name="Label" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)

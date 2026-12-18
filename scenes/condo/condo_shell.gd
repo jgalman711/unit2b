@@ -13,6 +13,7 @@ const SliderScript := preload("res://props/slider_door.gd")
 const EntryWindowScript := preload("res://props/entry_window.gd")
 const LatchScript := preload("res://props/window_latch.gd")
 const PropScript := preload("res://props/labelled_prop.gd")
+const PeepholeScript := preload("res://props/peephole.gd")
 
 const LAYER_WORLD := 1
 const LAYER_INTERACT := 2
@@ -150,6 +151,8 @@ func _build_door(o: Array) -> void:
 	door.set("door_id", o[0])
 	door.set("label", o[6])
 	door.set("unlock_flag", o[7])
+	door.set("width", width)
+	door.set("present_ajar_flag", Layout.PRESENT_AJAR.get(o[0], ""))
 	if o[5] == "front":
 		door.set("usable_flag", "front_door_usable")
 		door.set("refuse_message", "I can't leave yet.")
@@ -163,8 +166,46 @@ func _build_door(o: Array) -> void:
 	var size := Vector3(width - 0.02, height, 0.05)
 	_attach_box(body, Vector3(width / 2.0, height / 2.0, 0.0), size,
 			"entry" if o[5] == "front" else "door")
+	if o[5] == "front":
+		_build_peephole(body, width)
 	# Added last: the door script's _ready expects its children to exist.
 	add_child(door)
+
+
+## A small lens on the inside of the front door; its camera looks out into the
+## corridor (props/peephole.gd). Part of the slab, so it swings with it.
+func _build_peephole(slab: Node3D, width: float) -> void:
+	var peephole := StaticBody3D.new()
+	peephole.name = "Peephole"
+	# Inside the unit is -z of the door.
+	peephole.position = Vector3(width / 2.0, Layout.PEEPHOLE_HEIGHT, -0.04)
+	peephole.collision_layer = LAYER_INTERACT
+	peephole.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	# Small, and just under his eye line: looking straight at the door finds the door.
+	box.size = Vector3(0.06, 0.06, 0.04)
+	shape.shape = box
+	peephole.add_child(shape)
+	var lens := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.012
+	disc.bottom_radius = 0.016
+	disc.height = 0.02
+	disc.material = _material("interact")
+	lens.mesh = disc
+	lens.rotation.x = PI / 2.0
+	peephole.add_child(lens)
+	var camera := Camera3D.new()
+	camera.name = "Camera"
+	# Just outside the door, looking out (+z).
+	camera.position = Vector3(0.0, 0.0, 0.1)
+	camera.rotation.y = PI
+	camera.fov = 110.0
+	camera.near = 0.02
+	peephole.add_child(camera)
+	peephole.set_script(PeepholeScript)
+	slab.add_child(peephole)
 
 
 func _build_slider(o: Array) -> void:

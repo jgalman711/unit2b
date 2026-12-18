@@ -28,7 +28,7 @@ learns = "plant_thirsty_known"
 
 [sub_resource type="Resource" id="choice_5"]
 script = ExtResource("2_choice")
-text = "2A has a package for us. Can you go get it?"
+text = "There's a package for us in the delivery lounge. Can you go get it?"
 answer = ExtResource("a_wife_neighbor")
 needs = "neighbor_note_known"
 ends = true

@@ -91,14 +91,16 @@ func _run() -> void:
 
 	check(await until(func(): return window.is_open(), 300), "he opens it")
 	check(await until(func(): return gs.get_flag("killer_in"), 600), "and comes in")
-	check(killer.global_position.x < 11.5 and not killer.is_walking(), "he stands in the living room")
-	check(messages.back() == "(The hunt comes next.)", "what comes next is not built yet")
+	check(killer.global_position.x < 11.5, "he is in the living room")
+	await frames(2)
+	check(main._part == main.HUNT_PART and main.get_node_or_null("Hunt") != null and main.get_node_or_null("BreakIn") == null, "and the hunt begins")
 
 	# The present is as it was: the same window broken, the note there.
 	await travel()
 	check(gs.timeline == gs.Timeline.PRESENT and window.is_broken() and window.is_open(), "in the present that window is broken and open")
 	check(main.get_node("PresentOverlay/NeighborNote").is_visible_in_tree(), "and the neighbor's note is still there")
 	check(not killer.is_visible_in_tree(), "the killer is not in the present")
+	check(main.get_node("PresentOverlay/AtDoor").is_visible_in_tree(), "she lies by the front door there")
 
 	print("\n%d failure(s)" % fails)
 	quit(1 if fails else 0)

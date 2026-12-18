@@ -1,6 +1,6 @@
 extends SceneTree
-## Act 1 after the first trip, starting straight in it: she is still dead, he talks to her (not about
-## the key), then the nursery and the box, which belong to Act 2 and are reached here by hand. Run
+## Act 1 after the first trip, starting straight in it: she is still dead, he talks to her, the
+## nursery stays locked, he sends her down to the delivery lounge, and the present changes. Run
 ## from the repo root: godot --headless -s tests/nursery_search_test.gd
 
 var fails := 0
@@ -50,15 +50,12 @@ func _run() -> void:
 	root.add_child(main)
 	player = main.get_node("Player")
 	var shell = main.get_node("CondoShell")
-	var drawer = shell.get_node("Nightstand/TopDrawer")
-	var panel = drawer.get_node("FalseBottom")
-	var key = drawer.get_node("NurseryKey")
 	var nursery = shell.get_node("nursery_door")
 	var box = shell.get_node("Box")
 	var wife = main.get_node("PastOverlay/Wife")
 	var view = main.get_node("HUD").find_child("ChoiceView", true, false)
 	await frames(20)
-	check(gs.timeline == gs.Timeline.PRESENT and not gs.knows("key_spot_known"), "he is back, and does not know where the key is")
+	check(gs.timeline == gs.Timeline.PRESENT, "he is back")
 	check(objectives.current == "Prevent the murder of your wife", "he still has to save her")
 
 	player.place(Vector3(3.5, 0, 6.0), atan2(-1.98, -1.3))
@@ -75,8 +72,7 @@ func _run() -> void:
 	check(gs.knows("still_dead_known"), "she is still dead")
 	check(objectives.current == "Prevent the murder of your wife", "so that stays his objective")
 	nursery.interact(player)
-	check(not nursery.is_open(), "the nursery is locked")
-	check(panel.get_prompt() == "", "and nothing gives the false bottom away")
+	check(not nursery.is_open() and nursery.is_locked(), "the nursery is locked")
 
 	# Asking her.
 	await travel()
@@ -110,47 +106,10 @@ func _run() -> void:
 	await frames(5)
 	check(not view.visible and not dialogue.is_playing() and player.can_act(), "3 picks the last one, which ends it")
 
-	# The nursery is for Act 2, which will say how he learns where the key is.
-	gs.learn("key_spot_known")
-	drawer.interact(player)
-	panel.interact(player)
-	check(drawer.is_open() and not panel.is_removed() and dialogue._sequence.id == "wife_guard_bedroom", "in the past she stops him at the false bottom")
-	await travel()
-	check(gs.timeline == gs.Timeline.PRESENT, "back to the present")
-	check(drawer.is_open(), "the drawer he left open that night is open")
-	panel.interact(player)
-	check(panel.is_removed(), "the false bottom comes out")
-	key.interact(player)
-	check(objectives.current == "Prevent the murder of your wife", "he has the key")
+	# The nursery stays locked in Act 1, and the box is shut that night.
 	nursery.interact(player)
-	check(nursery.is_open(), "it opens the nursery")
-	await frames(40)
-
-	player.place(Vector3(2.6, 0, 4.2), 0.0)
-	await frames(5)
-	check(objectives.current == "Prevent the murder of your wife", "not inside yet")
-	Input.action_press("move_forward")
-	await frames(60)
-	Input.action_release("move_forward")
-	check(objectives.current == "Prevent the murder of your wife" and dialogue._sequence.id == "act1_nursery", "walking in, he speaks")
-	for i in 2: dialogue._process(60.0)
-
-	check(box.get_node("Open").visible and not box.get_node("Closed").visible, "the box stands open")
-	check(box.get_node("Open/Password").text == box.puzzles.box_password and box.puzzles.box_password.length() == 4, "its password is inside the lid")
-	await aim(Vector3(1.3, 0, 3.0), box.global_position + Vector3(0, 0.3, 0))
-	check(player._prompt == "Look in the box", "he can look into it")
-	player._focused.interact(player)
-	check(not gs.knows("box_password_known"), "he has not read it yet")
-	await click_through(dialogue)
-	check(gs.knows("box_password_known") and objectives.current == "Prevent the murder of your wife", "now he knows the password")
-
-	# The same box in the past.
-	await travel()
-	check(messages.back() == "(Opening the box comes with Act 2.)", "what comes next is not built yet")
-	check(box.get_node("Closed").visible and not box.get_node("Open").visible, "in the past it is shut")
-	box.interact(player)
-	check(messages.back() == "It's locked. It needs four numbers." and not dialogue.is_playing(), "and locked")
-	check(nursery.is_locked() and not nursery.is_open(), "and so is the nursery")
+	check(nursery.is_locked() and not nursery.is_open() and messages.back() == "It's locked.", "in the past the nursery is locked too")
+	check(box.get_node("Closed").visible and not box.get_node("Open").visible, "the box in it is shut")
 
 	# The neighbor's note: only once the window was broken.
 	var note = main.get_node("PresentOverlay/NeighborNote")
@@ -200,7 +159,7 @@ func _run() -> void:
 	await aim(Vector3(6.55, 0, 1.95), wife.global_position + Vector3(0, 1.3, 0))
 	player._focused.interact(player)
 	await frames(5)
-	check(dialogue._choices.size() == 5 and "2A" in dialogue._choices[3].text, "now he can ask her to go to 2A")
+	check(dialogue._choices.size() == 5 and "delivery lounge" in dialogue._choices[3].text, "now he can ask her to fetch the package from the lounge")
 	dialogue.choose(3)
 	for i in 3:
 		await frames(20)
@@ -218,7 +177,20 @@ func _run() -> void:
 	check(not wife.visible and wife.get_node("CollisionShape3D").disabled, "she is gone")
 	var lights := get_nodes_in_group("house_lights")
 	check(lights.all(func(l): return l.visible), "the lights are still on")
+	# The present is a different one now.
 	await travel()
+	var overlay = main.get_node("PresentOverlay")
+	check(overlay.get_node("AtDoor").is_visible_in_tree() and not overlay.get_node("AtTable").is_visible_in_tree(), "she lies by the front door now")
+	check(overlay.body_face() == overlay.get_node("AtDoor/WifeBody/Face"), "and that is where to look at her")
+	check(overlay.get_node("AtDoor/WifeBody").get_node_or_null("Phone") == null and overlay.get_node("Phone").is_visible_in_tree(), "her phone is not in her hand but where she left it")
+	check(overlay.get_node("AtDoor/Package").is_visible_in_tree() and note.is_visible_in_tree(), "the torn-open package beside her, the note where it was")
+	check(not nursery.is_locked() and absf(nursery._slab.rotation.y - deg_to_rad(14.0)) < 0.02, "the nursery is unlocked and stands ajar")
+	check(main.get_node_or_null("Aftermath") != null, "what he finds there is followed")
+	player.place(Vector3(1.6, 0, 5.4), 0.0)
+	await frames(5)
+	await aim(Vector3(1.6, 0, 5.4), overlay.body_face().global_position)
+	check(dialogue.in_conversation() and dialogue._sequence.id == "act2_body_door", "seeing her by the door, he speaks")
+	await click_through(dialogue)
 	await frames(300)
 	check(not gs.get_flag("power_cut"), "that night waits while he is away")
 	await travel()

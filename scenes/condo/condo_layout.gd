@@ -51,6 +51,14 @@ const OPENINGS := [
 	["living_slider", 12.0, 5.6, 12.0, 8.2, "slider", "Balcony window", ""],
 ]
 
+## Doors that, in the present, are unlocked and stand ajar while a flag is true
+## (Door.present_ajar_flag). The nursery: once she has left the unit that night,
+## the killer picked its lock and forgot to lock it again.
+const PRESENT_AJAR := {"nursery_door": "wife_left"}
+
+## The front door's peephole: height above the floor.
+const PEEPHOLE_HEIGHT := 1.5
+
 ## Sliders whose far (south) half opens instead of the near half. The master
 ## slider opens south because the AC condensers sit outside its north half.
 const SLIDERS_OPEN_FAR := ["master_slider"]

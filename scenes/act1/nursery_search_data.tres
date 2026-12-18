@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://scenes/act1/nursery_search_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://dialogue/lines/act1_body_moved.tres" id="2_body"]
-[ext_resource type="Resource" path="res://dialogue/lines/act1_nursery.tres" id="4_nursery"]
-[ext_resource type="Resource" path="res://dialogue/lines/act1_box.tres" id="5_box"]
 
 [resource]
 script = ExtResource("1_data")
@@ -12,7 +10,4 @@ body_lines = ExtResource("2_body")
 notice_distance = 2.6
 notice_angle = 40.0
 touch_distance = 0.9
-nursery_lines = ExtResource("4_nursery")
-box_lines = ExtResource("5_box")
 power_cut_delay = 15.0
-next_step = "(Opening the box comes with Act 2.)"

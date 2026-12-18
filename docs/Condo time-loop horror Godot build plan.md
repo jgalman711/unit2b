@@ -31,9 +31,9 @@ Each milestone ends with something playable. Hand Claude Code one milestone at a
 | 1. Graybox | M1 Player and condo blockout | You can walk the whole 2BR unit in primitives, open doors, crouch and interact with labelled boxes. |
 | 1. Graybox | M2 Timelines and mirror | Using the mirror swaps past and present, each timeline pauses while the other plays, checkpoints save, and death reloads the last checkpoint. |
 | 1. Graybox | M3 State and small changes | Plant, cabinets, metal shelf and calendar carry over from past to present. |
-| 1. Graybox | M4 Wife and power | The wife follows her routine, brushes off his warning, blocks the key search, and leaves for good to the neighbor; the killer then cuts the power. |
+| 1. Graybox | M4 Wife and power | The wife follows her routine, brushes off his warning, and leaves for good to the neighbor; the killer then cuts the power. |
 | 1. Graybox | M5 Killer | After the power cut, the executioner picks his entry from lock states, plays its sound cue, searches, chases, and kills on contact. Hiding works. |
-| 1. Graybox | M6 Puzzles and ending | Nursery key, box, phone pattern, police call, siren, killer flees, final present and ending all play start to finish. |
+| 1. Graybox | M6 Puzzles and ending | Nursery (picked by the killer), box, phone pattern, police call, siren, killer flees, final present and ending all play start to finish. |
 | 2. Art | M7 Megascans pass | Graybox meshes are swapped for Megascans props and surfaces room by room, with gaps filled by simple modelled pieces. |
 | 2. Art | M8 Lighting and audio | Night lighting before and after the power cut, flashlight, ambient sound, entry cues, siren. |
 | 3. Polish | M9 Playtest and tune | A first-time player finishes in about 30 minutes. Hints, AI and the siren wait tuned from playtests. |
@@ -84,10 +84,10 @@ The past is one continuous night. While the player is in one timeline, the other
 3. **First trip:** the first arrival is in the kitchen, in front of his wife. He warns her and gets the mirror, and can stay until he uses it.
 4. **Objectives:** from the warning on there is one, "Prevent the murder of your wife", for as long as she is dead. The next step is for the player to work out (2026-12-18).
 5. **Returning into danger:** if the killer was chasing the player or within reach when he left, the player is killed on arrival in the past. Tune "within reach" in a resource.
-6. **Death:** play a short death sting, then `load_checkpoint()`.
+6. **Death:** play a short death sting, then `load_checkpoint()`. (Built 2026-12-18 in `main.gd`: black, "He found you." from `hunt_data.tres`, then the checkpoint; the overlays and the part are built anew. Without a checkpoint, as when testing from a later part, it starts again with that part.)
 7. **Memory blanks:** on arrival in the past after the first trip, play a brief disorientation effect. This sells the "blanks in memory" theme cheaply.
 
-**Checkpoints:** for now there is only one, before the first trip. Any death sends the player back to it, with knowledge kept. If more are added later, never save while the killer is chasing the player, or a reload could put him straight back into a death.
+**Checkpoints:** for now there is only one, before the first trip (built 2026-12-18: saved as part 2 starts, id `first_trip`, `CHECKPOINTS` in `main.gd`). Any death sends the player back to it, with knowledge kept. If more are added later, never save while the killer is chasing the player, or a reload could put him straight back into a death.
 
 **The present between trips:** the player checks what his changes in the past did, and finds clues for what to do next in the past. The present holds no cult evidence: the killer took the cult's bible out of the box, and everything else. What the present does give is the box's password, still in the open box.
 
@@ -109,12 +109,11 @@ The past is one continuous night. While the player is in one timeline, the other
 | State | Behaviour |
 | --- | --- |
 | `KITCHEN` | Idles in the kitchen. On the first trip the player has to warn her: someone is coming to kill her. She laughs it off (`wife_warned`). This is the "weird" thing she mentions in the intro. |
-| `GUARD_BEDROOM` | While she is home, if the player searches the master bedroom key spot, she calls out "Hey, you better hurry up, you don't want to be late for your flight" and the search is cancelled. |
 | `WARNED` | After the warning. She does not believe him; nothing changes. |
 | `LEAVING` | After `wife_neighbor.tres`. Walks the markers of `WayOut` in `past_overlay.tscn` and out of the front door. Her phone stays behind. |
 | `GONE` | Leaves the unit and never comes back during the game. Sets `wife_left`, which starts the killer's sequence. |
 
-**The note** (built 2026-12-18): `NeighborNote` in `present_overlay.tscn`, there once `front_locked` is set and both balcony windows are locked. Reading it teaches `neighbor_note_known`, which adds the option to send her to 2A (`wife_past.tres`).
+**The note** (built 2026-12-18): `NeighborNote` in `present_overlay.tscn`, there once `front_locked` is set and both balcony windows are locked, It stays there once `wife_left`, in the same place, even if her body covers it. In the past, 2A knocks and slips the same note under the door some time after the break-in, while the killer is inside (built 2026-12-18 in `hunt.gd`: about 30 s into the hunt; he stands still and listens). Reading it teaches `neighbor_note_known`, which adds the option to send her down to the delivery lounge for the package (`wife_past.tres`).
 
 **Power cut:** after `wife_left`, the killer cuts the power after a scripted beat of 15 seconds (`power_cut_delay` in `nursery_search_data.tres`; at least 15, user 2026-12-18; it is not a countdown the player races). That is where Act 2 begins. Emit `power_cut`: turn off all `Light3D` nodes in the `house_lights` group, stop appliance hums, play a breaker clunk, switch the WorldEnvironment to the dark profile. The present always loads with the dark profile.
 
@@ -134,6 +133,7 @@ The executioner is one `CharacterBody3D` with a `NavigationAgent3D` and a small 
 | Front door | Balcony | Route | Extra delay | Sound cue |
 | --- | --- | --- | --- | --- |
 | Unlocked | Any | Front door | None | Latch click, door creak in the foyer |
+| Locked | | He tries it and gives up: he will not pick a lock out in the corridor, where he could be seen | | The handle catching on the lock |
 | Locked | Unlocked | Balcony slider | Short | Slider rattling on its track |
 | Locked | Both locked | Living-room window, breaking the glass by the latch | Longer | Glass cracking, then the latch |
 
@@ -145,10 +145,10 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 | --- | --- |
 | `CUT_POWER` | Off screen. Waits the scripted beat after `wife_left`, then emits `power_cut` (built: `nursery_search.gd`). |
 | `ENTER` | Built as Act 2's break-in (`break_in.gd`): tries the front door, then the window, breaks the glass if it is locked, walks in. |
-| `SEARCH` | Visits a weighted list of room waypoints and checks hiding spots near him. |
+| `SEARCH` | Searches the rooms in a fixed order, nearest first: the master bedroom, the kitchen, then the locked nursery, where he kneels and picks the lock (`nursery_unlocked`). He destroys nothing. Checks hiding spots near him. After the nursery he goes to the front door and stands there; what comes after that is open. Built (`hunt.gd`), except checking hiding spots. |
 | `INVESTIGATE` | Walks to the last noise the player made (sprinting, knocked props, doors). |
-| `CHASE` | Sees the player via raycast vision cone (around 90 degrees, 12 m, blocked by walls only; he sees in the dark). Runs at slightly under sprint speed so chase loops work. |
-| `KILL` | Contact, or finding the player in a hiding spot. Player dies and reloads the last checkpoint. |
+| `CHASE` | Sees the player via raycast vision cone (around 90 degrees, 12 m, blocked by walls only; he sees in the dark). Runs at slightly under sprint speed so chase loops work. Built (`hunt.gd`): walls, closed doors and furniture block his sight; closer than 1 m, or with the flashlight on, he notices from any side. He runs straight at the player, sliding along walls (no navmesh yet), and opens doors in his way. Lost, he runs to where he last saw him, looks round, and walks back along his trail to his search. |
+| `KILL` | Contact, or finding the player in a hiding spot. Player dies and reloads the last checkpoint. Built for contact (0.8 m); hiding spots are not built. |
 | `FLEE` | On `siren_started`, runs to the nearest exit and despawns. Sets `killer_fled`. This is the win. |
 
 **Player stealth:** crouching halves noise; sprinting is loud. Darkness does not hide the player. Hiding spots are `Area3D` interactables that move the camera to a fixed peek pose: wardrobe hidden space, under the bed, behind the sofa, linen cabinet, coat closet, behind the kitchen island, balcony behind AC units, nursery wardrobe once unlocked. A hidden player is safe unless his flashlight is on while the killer can see the spot; then he is found. The bathroom is not a hiding spot and never locks.
@@ -165,9 +165,13 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 **Act 1, the first trip** (built 2026-12-17, `scenes/act1/first_trip.gd`): he is suddenly in the kitchen, confused, while his wife casually talks about his trip; once he understands, he warns her (`wife_warned.tres`). Objective "Prevent the murder of your wife": he can lock the front door (`front_locked`), and this part only ends when he travels back after doing so. He needs the mirror to get back, from the same hiding place.
 
-**Act 1, the key and the nursery** (built 2026-12-17, `scenes/act1/nursery_search.gd`): The objective stays "Prevent the murder of your wife" for as long as she is dead. Because of `front_locked` she now lies by the dining table and a balcony window stands open (`entry_window.gd`): the living room's, or the bedroom's if only the first is locked (latches, in the past). With both locked the living-room glass is broken by the latch. Seeing her, he says one line (`act1_body_moved.tres`; sets `still_dead_known`). He can go back and talk to her (`dialogue/topics/wife_past.tres`). The nursery key option was removed on 2026-12-18: the nursery belongs to Act 2, which has to say how he learns where the key is (`key_spot_known`). The key itself is built (under the false bottom of the nightstand's top drawer; in the past she stops him while she is home), and so is the open, empty box in the nursery with its password scratched in the lid (`box_password_known`). With the neighbor's note he sends her away (`wife_left`); 15 seconds later the power goes out (`power_cut`) and Act 2 begins.
+**Act 1, the key and the nursery** (built 2026-12-17, `scenes/act1/nursery_search.gd`): The objective stays "Prevent the murder of your wife" for as long as she is dead. Because of `front_locked` she now lies by the dining table and a balcony window stands open (`entry_window.gd`): the living room's, or the bedroom's if only the first is locked (latches, in the past). With both locked the living-room glass is broken by the latch. Seeing her, he says one line (`act1_body_moved.tres`; sets `still_dead_known`). He can go back and talk to her (`dialogue/topics/wife_past.tres`). The nursery key option was removed on 2026-12-18, and later that day the key itself was dropped: the killer opens the nursery in Act 2, and the key and the false bottom were removed with the hunt. The nursery stays locked in Act 1. With the neighbor's note he sends her away (`wife_left`); 15 seconds later the power goes out (`power_cut`) and Act 2 begins.
 
-**Act 2, the break-in** (built 2026-12-18, `scenes/act2/break_in.gd`, part 4; start with `act = 2`): the past, the power out, she is gone, everything locked. Time only counts in the past. About 20 s after the power cut someone tries the front door: the handle catches on the lock three times (the slab jolts), with a caption. About 20 s later the killer appears on the balcony by the AC units, only once the player cannot see that spot (off screen or behind a wall, not through glass), so he is never seen popping up; walks to the window he comes by (`EntryWindow.way_in()`; the living room's, since both are locked) and tries it twice. Then he breaks the glass by the latch (`living_slider_broken`), reaches in, undoes the latch, slides it open and walks into the living room, where he stands (`killer_in`, `killer_entered`). The present stays as it was: there that window has always been broken. Until the hunt is built a note says it comes next. Timings and captions are in `break_in_data.tres`; the captions (`dialogue/lines/act2_*.tres`, no speaker) stand in for sound until M8. How he gets onto the balcony does not matter (user, 2026-12-18): he is just there. Next: the hunt, and opening the box in the past.
+**Act 2, the break-in** (built 2026-12-18, `scenes/act2/break_in.gd`, part 4; start with `act = 2`): the past, the power out, she is gone, everything locked. Time only counts in the past. About 20 s after the power cut someone tries the front door: the handle catches on the lock three times (the slab jolts), with a caption. About 20 s later the killer appears on the balcony by the AC units, only once the player cannot see that spot (off screen or behind a wall, not through glass), so he is never seen popping up; walks to the window he comes by (`EntryWindow.way_in()`; the living room's, since both are locked) and tries it twice. Then he breaks the glass by the latch (`living_slider_broken`), reaches in, undoes the latch, slides it open and walks into the living room (`killer_in`, `killer_entered`), and the hunt begins. The present stays as it was: there that window has always been broken. Timings and captions are in `break_in_data.tres`; the captions (`dialogue/lines/act2_*.tres`, no speaker) stand in for sound until M8. How he gets onto the balcony does not matter (user, 2026-12-18): he is just there.
+
+**Act 2, the hunt** (decided 2026-12-18; built the same day, `scenes/act2/hunt.gd`, part 5; start with `act = 2`, `part = 5`): he searches the master bedroom, the kitchen, then the nursery: he kneels at its door and picks the lock with his lockpick. He destroys nothing in the past; the player gets into the nursery after he has moved on and sees it as it was. Some time after the break-in, 2A knocks and slips the note under the front door. He does not pick the front door because out in the corridor he could be seen (why he gave up on it in the break-in). The front door gets a peephole: the player can look through it into the corridor (a mechanic only; nothing is scripted to be seen yet; `props/peephole.gd`). The nursery key is dropped and removed. Built: his route is the markers under `KillerWay/Hunt` in `past_overlay.tscn` (actions in their metadata); after the nursery he pulls its door to without locking it, goes to the front door and stands there, and a note says what comes next is not built (user, 2026-12-18: he searches the whole place in the story, but for now he stops there). Timings, sight, chase and captions are in `hunt_data.tres`. Not built: hiding spots, noise (`INVESTIGATE`), opening the box in the past, the phone and the police.
+
+**The present once she has left** (decided 2026-12-18; built the same day in `present_overlay.tscn`, `Door.present_ajar_flag` and `scenes/act2/aftermath.gd`; placeholders: the phone on the kitchen counter, the debris, the draft lines): from `wife_left` on, the present is the night where she was out when he broke in. She lies dead by the front door (he waited for her to come back). The nursery door stands slightly open (he forgot to lock it) and the room is ransacked, with the open, empty box and its password. Like the broken window, this does not wait for the hunt to happen in the past. The nursery is always intact in the past and always ransacked in the present; the order he sees them in is up to the player. Her phone lies where she left it (cracked, glitchy; the killer has no interest in it). The package she fetched from the delivery lounge lies beside her body, torn open by the killer (what was in it stays a mystery). The neighbor's note is still in its place, even if her body covers it.
 
 **Starting later:** `act` (0 intro, 1 Act 1) and `part` (1 to 3) in `game_config.cfg`. What each part leaves behind is set in `main.gd`.
 
@@ -175,10 +179,10 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 1. Find the mirror in the master bedroom, in the present.
 2. Warn the wife in the kitchen; she brushes it off.
-3. Lock the door and the window; find the neighbor's note in the present; send her to 2A with it. Her phone stays behind.
+3. Lock the door and the window; find the neighbor's note in the present; send her down to the delivery lounge for the package it mentions. Her phone stays behind.
 4. The killer cuts the power, comes in and starts hunting. Steps 5 to 10 are all done while he hunts.
-5. Search the master bedroom for the nursery key (blocked while she is home).
-6. Unlock the nursery and learn the cult lore.
+5. In the present (any time after she has left): she lies dead by the front door; the nursery stands open, ransacked. Learn the box's password there.
+6. In the past, keep out of the killer's way while he searches; once he has picked the nursery lock and moved on, slip in and learn the cult lore.
 7. Open the box with the password found in the present. Inside is the cult's bible; its front cover shows the occult sign, the phone's unlock pattern.
 8. Find her phone and unlock it with the occult sign.
 9. Call the police.
@@ -189,7 +193,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 | Puzzle | Interaction | Answer source | Sets |
 | --- | --- | --- | --- |
-| Nursery key | Under the false bottom of the top drawer of the master bedroom nightstand, both timelines; needs knowledge `key_spot_known` | Open (Act 2); she no longer tells him (2026-12-18) | `nursery_unlocked` |
+| Nursery | None: in the past the killer picks the lock during the hunt; in the present it stands open once she has left (key dropped 2026-12-18) | None | `nursery_unlocked` |
 | Box | Close-up UI with a combination or symbol dial | Present: in the box itself, which stands open and empty there | `box_opened` |
 | Phone | 3x3 pattern lock UI; refuses input until `box_opened` | Occult sign on the cover of the cult's bible, found inside the box: spiral 1-2-3-6-9-8-7-4-5 (grid numbered 1 to 9 from the top left) | `phone_unlocked` |
 | Police call | Dial screen on the unlocked phone, short call line | None | `police_called` |
@@ -200,7 +204,7 @@ Store the answers in one `puzzle_data.tres` resource so they can change without 
 
 **HUD** (`ui/hud.tscn`, a `CanvasLayer`):
 
-- Upper left: objective list from `objectives.gd`. Each shows for a while and fades, and shows again while paused (Esc: resume, options, quit). One current objective in bold, finished ones fade out. Examples: "Find out what happened", "Get her out of the unit", "Find the nursery key", "Open the box", "Unlock her phone", "Call the police", "Survive until the police arrive".
+- Upper left: objective list from `objectives.gd`. Each shows for a while and fades, and shows again while paused (Esc: resume, options, quit). One current objective in bold, finished ones fade out. Examples: "Find out what happened", "Get her out of the unit", "Open the box", "Unlock her phone", "Call the police", "Survive until the police arrive".
 - Centre: small dot and an interact prompt when the raycast hits an interactable.
 - Timeline indicator: a subtle tint or icon showing past or present.
 - No health bar; one hit kills.
@@ -211,7 +215,7 @@ Store the answers in one `puzzle_data.tres` resource so they can change without 
 
 | Room | Size (m) | Graybox contents |
 | --- | --- | --- |
-| Master bedroom | 3.6 x 4.8 | Bed, built-in wardrobe with hidden space, dresser, mirror behind the wardrobe's false back, key search spot, balcony slider |
+| Master bedroom | 3.6 x 4.8 | Bed, built-in wardrobe with hidden space, dresser, mirror behind the wardrobe's false back, nightstand, balcony slider |
 | Nursery | 3.4 x 3.6 | Crib, ritual circle decal, box (past: locked, holds the cult bible; present: open, empty except the password), wardrobe, locked door |
 | Bathroom | 2 x 3.6 | Shower, toilet, vanity, door that never locks |
 | Kitchen | 3 x 4.8 | L counter, island, fridge, calendar on wall |

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AftermathData" format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/aftermath_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_body_door.tres" id="2_body"]
+[ext_resource type="Resource" path="res://dialogue/lines/act1_nursery.tres" id="3_past"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_nursery_ransacked.tres" id="4_present"]
+
+[resource]
+script = ExtResource("1_data")
+body_lines = ExtResource("2_body")
+notice_distance = 2.6
+notice_angle = 40.0
+touch_distance = 0.9
+nursery_past_lines = ExtResource("3_past")
+nursery_present_lines = ExtResource("4_present")

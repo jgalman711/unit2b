@@ -1,10 +1,10 @@
 class_name BreakIn
 extends Node
-## Act 2 begins with the power cut, after his wife has gone to 2A. A while later
+## Act 2 begins with the power cut, after his wife has gone down to the delivery lounge. A while later
 ## someone tries the front door, which he locked. Later still the killer is on
 ## the balcony at the window he comes by (EntryWindow.way_in()): he tries it,
 ## breaks the glass by the latch if it is locked, reaches in, opens it and steps
-## in. The hunt (M5) starts from there.
+## in. main.gd starts the hunt (hunt.gd) from there.
 ##
 ## He shows up on the balcony only where the player cannot see him come: when
 ## that spot is off screen or behind a wall (user, 2026-12-18).
@@ -76,7 +76,6 @@ func _run() -> void:
 	await _killer.arrived
 	GameState.set_flag(KILLER_IN_FLAG, true)
 	Events.killer_entered.emit(StringName(window.door_id))
-	Events.message_shown.emit(data.next_step)
 
 
 ## Whether the player would see someone standing at `at`: on screen, with no

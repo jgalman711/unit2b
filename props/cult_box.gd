@@ -1,10 +1,12 @@
 class_name CultBox
 extends StaticBody3D
 ## The box in the nursery. In the present it stands open and empty, with its
-## password scratched inside the lid. In the past it is locked until the flag
-## "box_opened" (the lock comes with the second trip).
+## password scratched inside the lid: once he has looked in there he knows it
+## (`PASSWORD_KNOWN`). In the past it is locked until the flag "box_opened" (opening it
+## comes later in Act 2).
 
 const OPENED_FLAG := "box_opened"
+const PASSWORD_KNOWN := "box_password_known"
 
 @export var puzzles: PuzzleData
 ## What he says when he looks into it in the present.
@@ -23,6 +25,9 @@ func _ready() -> void:
 	$Open/Password.text = puzzles.box_password
 	Events.timeline_changed.connect(func(_timeline: int) -> void: _update())
 	Events.flag_changed.connect(func(_flag_name: String, _value: Variant) -> void: _update())
+	Events.dialogue_finished.connect(func(id: String) -> void:
+		if id == look_lines.id and GameState.timeline == GameState.Timeline.PRESENT:
+			GameState.learn(PASSWORD_KNOWN))
 	_update()
 
 

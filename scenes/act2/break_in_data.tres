@@ -21,4 +21,3 @@ door_lines = ExtResource("2_door")
 window_lines = ExtResource("3_window")
 glass_lines = ExtResource("4_glass")
 latch_lines = ExtResource("5_latch")
-next_step = "(The hunt comes next.)"

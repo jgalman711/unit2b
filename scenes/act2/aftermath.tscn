@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/aftermath.gd" id="1_script"]
+[ext_resource type="Resource" path="res://scenes/act2/aftermath_data.tres" id="2_data"]
+
+[sub_resource type="BoxShape3D" id="Shape_nursery"]
+size = Vector3(3.1, 2, 2.9)
+
+[node name="Aftermath" type="Node3D"]
+script = ExtResource("1_script")
+data = ExtResource("2_data")
+
+[node name="NurseryArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 1, 1.6)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NurseryArea"]
+shape = SubResource("Shape_nursery")

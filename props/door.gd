@@ -5,6 +5,9 @@ extends Node3D
 ## rotated, because an AnimatableBody3D only syncs its collision when its own
 ## transform changes, not its parent's. Open state lives in GameState as
 ## "<door_id>_open".
+##
+## With `present_ajar_flag` set, the door in the present is unlocked and stands
+## slightly open while that flag is true, until he moves it there.
 
 const SWING_TIME := 0.45
 ## He locked the front door that night. The killer then comes in by the balcony.
@@ -23,6 +26,12 @@ const FRONT_LOCKED_FLAG := "front_locked"
 ## In the past, after the intro, he can lock the door instead of opening it; this
 ## GameState flag is then true. Empty = no lock.
 @export var lock_flag := ""
+## In the present, while this GameState flag is true: unlocked, and ajar until he
+## moves it. Empty = never.
+@export var present_ajar_flag := ""
+@export var ajar_angle_deg := 14.0
+## Along the wall from the hinge, in metres.
+@export var width := 0.8
 
 var _slab: Node3D
 var _tween: Tween
@@ -30,8 +39,9 @@ var _tween: Tween
 
 func _ready() -> void:
 	_slab = get_child(0)
-	_slab.rotation.y = _angle_for(is_open())
+	_slab.rotation.y = _target_angle()
 	Events.flag_changed.connect(_on_flag_changed)
+	Events.timeline_changed.connect(func(_timeline: int) -> void: _swing())
 
 
 func is_open() -> bool:
@@ -39,7 +49,12 @@ func is_open() -> bool:
 
 
 func is_locked() -> bool:
-	return unlock_flag != "" and not GameState.get_flag(unlock_flag, false)
+	return unlock_flag != "" and not GameState.get_flag(unlock_flag, false) and not _open_in_present()
+
+
+## The middle of the doorway, on the floor.
+func centre() -> Vector3:
+	return global_transform * Vector3(width / 2.0, 0.0, 0.0)
 
 
 func is_usable() -> bool:
@@ -76,6 +91,8 @@ func interact(_player: Node) -> void:
 	if is_locked():
 		Events.message_shown.emit("It's locked.")
 		return
+	if present_ajar_flag != "" and GameState.timeline == GameState.Timeline.PRESENT:
+		GameState.set_flag(_moved_flag(), true)
 	GameState.set_flag(_open_flag(), not is_open())
 
 
@@ -95,15 +112,32 @@ func _open_flag() -> String:
 	return "%s_open" % door_id
 
 
-func _angle_for(open: bool) -> float:
-	return deg_to_rad(open_angle_deg) if open else 0.0
+## Set in the present only, once he has opened or closed it there.
+func _moved_flag() -> String:
+	return "%s_moved" % door_id
 
 
-func _on_flag_changed(flag_name: String, value: Variant) -> void:
-	if flag_name != _open_flag():
-		return
+func _open_in_present() -> bool:
+	return present_ajar_flag != "" and GameState.timeline == GameState.Timeline.PRESENT \
+			and GameState.get_flag(present_ajar_flag, false)
+
+
+func _target_angle() -> float:
+	if is_open():
+		return deg_to_rad(open_angle_deg)
+	if _open_in_present() and not GameState.get_flag(_moved_flag(), false):
+		return deg_to_rad(ajar_angle_deg * signf(open_angle_deg))
+	return 0.0
+
+
+func _on_flag_changed(flag_name: String, _value: Variant) -> void:
+	if flag_name in [_open_flag(), _moved_flag(), present_ajar_flag]:
+		_swing()
+
+
+func _swing() -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_tween.tween_property(_slab, "rotation:y", _angle_for(bool(value)), SWING_TIME) \
+	_tween.tween_property(_slab, "rotation:y", _target_angle(), SWING_TIME) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

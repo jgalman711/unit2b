@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="HuntData" format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/hunt_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_lockpick.tres" id="2_pick"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_knock.tres" id="3_knock"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_note.tres" id="4_note"]
+
+[resource]
+script = ExtResource("1_data")
+look_time = 2.5
+door_time = 0.7
+pick_time = 6.0
+sight_angle = 90.0
+sight_distance = 12.0
+light_sight_angle = 360.0
+touch_distance = 1.0
+notice_time = 0.3
+run_speed = 4.0
+catch_distance = 0.8
+look_around_time = 3.0
+knock_delay = 30.0
+knock_freeze = 5.0
+note_delay = 2.5
+pick_lines = ExtResource("2_pick")
+knock_lines = ExtResource("3_knock")
+note_lines = ExtResource("4_note")
+caught_text = "He found you."
+caught_time = 2.5
+next_step = "(What he does after the front door comes later.)"

@@ -115,20 +115,16 @@ func _run() -> void:
 	await frames(60)
 	check(not dialogue.is_playing(), "it happens once")
 
-	# The nightstand: its top drawer has a false bottom.
+	# The nightstand's drawers.
 	var stand = main.get_node("CondoShell/Nightstand")
 	var drawer = stand.get_node("TopDrawer")
-	var panel = drawer.get_node("FalseBottom")
-	var key_spot := Vector3(10.95, 0, 4.4)
-	await aim(key_spot, stand.global_position + Vector3(-0.22, 0.49, 0))
+	var by_stand := Vector3(10.95, 0, 4.4)
+	await aim(by_stand, stand.global_position + Vector3(-0.22, 0.49, 0))
 	check(player._focused == drawer and player._prompt == "Open drawer", "he can check the drawers")
 	player._focused.interact(player)
 	await frames(30)
 	check(drawer.is_open() and drawer.position.x < -0.4, "a drawer opens")
-	await aim(key_spot, panel.global_position)
-	check(player._prompt == "", "it looks empty: nothing gives the false bottom away (got '%s')" % player._prompt)
-	panel.interact(player)
-	check(not panel.is_removed(), "and it stays in")
+	check(drawer.get_node_or_null("FalseBottom") == null and drawer.get_node_or_null("NurseryKey") == null, "there is no nursery key: the killer picks that lock")
 
 	# The phone in her hand, then the mirror.
 	var mirror = main.get_node("CondoShell/Ancient mirror")
@@ -161,18 +157,7 @@ func _run() -> void:
 
 	# A change of the present stays in the present.
 	gs.set_flag("bathroom_door_open", true)
-	gs.learn("key_spot_known")  # his wife tells him, later
-	await aim(key_spot, panel.global_position)
-	check(player._prompt == "Lift the false bottom", "once she has told him, he notices the false bottom")
-	player._focused.interact(player)
-	await frames(60)
-	check(not panel.visible, "it comes out")
-	await aim(key_spot, drawer.get_node("NurseryKey").global_position)
-	check(player._prompt == "Take the key", "the key is under it (got '%s')" % player._prompt)
-	player._focused.interact(player)
-	await frames(5)
-	check(not drawer.get_node("NurseryKey").visible, "he takes it")
-	check(not main.get_node("CondoShell/nursery_door").is_locked(), "with the nursery key")
+	check(main.get_node("CondoShell/nursery_door").is_locked(), "the nursery is locked")
 
 	wardrobe_panel.interact(player)
 	await frames(60)
@@ -180,7 +165,7 @@ func _run() -> void:
 	check(player._prompt == "Take the mirror", "now he can take the mirror")
 	press_mirror()
 	await frames(5)
-	check(gs.timeline == gs.Timeline.PRESENT and not main._travelling, "the key does nothing before he has it")
+	check(gs.timeline == gs.Timeline.PRESENT and not main._travelling, "the mirror key does nothing before he has it")
 	mirror.interact(player)
 	var held = player.get_camera().get_node("CarriedMirror")
 	check(not mirror.visible and not held.visible, "it is off the wall, and put away")
@@ -201,7 +186,7 @@ func _run() -> void:
 	var shell = main.get_node("CondoShell")
 	check(shell.get_node("nursery_door").is_locked(), "in the past the nursery is still locked")
 	check(not shell.get_node("bathroom_door").is_open() and absf(shell.get_node("bathroom_door")._slab.rotation.y) < 0.01, "and the door he opened is shut")
-	check(not drawer.is_open() and not panel.is_removed() and panel.visible and drawer.get_node("NurseryKey").visible, "and the key is back under the false bottom")
+	check(not drawer.is_open(), "and the drawer he opened is shut")
 
 	print("\n%d failure(s)" % fails)
 	quit(1 if fails else 0)

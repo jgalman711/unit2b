@@ -41,6 +41,10 @@ editor_description = "The first trip: in the kitchen, facing his wife."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0, 2.1)
 editor_description = "In front of the bedroom wardrobe, where the mirror is hidden: where he is when the game starts with the nursery search."
 
+[node name="HuntStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.4, 0, 2.6)
+editor_description = "In the bathroom, facing its door: where he is when the game starts with the hunt (part 5), out of the killer's way."
+
 [node name="Travel" type="CanvasLayer" parent="."]
 layer = 5
 
@@ -50,6 +54,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("8_eyelids")
+
+[node name="DeathText" type="Label" parent="Travel"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="PauseMenu" type="CanvasLayer" parent="."]
 script = ExtResource("9_pause")

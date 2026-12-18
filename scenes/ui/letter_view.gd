@@ -62,6 +62,10 @@ func _init() -> void:
 
 func _ready() -> void:
 	Events.letter_opened.connect(_open)
+	# Caught while reading: it is dropped at once.
+	Events.player_died.connect(func() -> void:
+		_age = MIN_OPEN_TIME
+		close())
 
 
 func _process(delta: float) -> void:

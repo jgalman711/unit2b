@@ -26,5 +26,3 @@ extends Resource
 @export var glass_lines: DialogueSequence
 @export var latch_lines: DialogueSequence
 
-## Shown once he is in, until the hunt is built.
-@export var next_step := ""

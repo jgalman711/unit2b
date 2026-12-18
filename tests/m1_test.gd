@@ -62,7 +62,7 @@ func _run() -> void:
 		check(not _blocked(player, d), d[0] + " is passable when open")
 	var reached := _walkable(player, Vector2(1.4, 7.5))
 	var places := spots.duplicate()
-	places.merge({"the dresser": Vector2(9.4, 0.9), "the mirror behind the wardrobe": Vector2(11.55, 0.5), "the key spot": Vector2(11.0, 4.35), "the counter": Vector2(6.9, 1.5),
+	places.merge({"the dresser": Vector2(9.4, 0.9), "the mirror behind the wardrobe": Vector2(11.55, 0.5), "the nightstand": Vector2(11.0, 4.35), "the counter": Vector2(6.9, 1.5),
 		"the box": Vector2(1.1, 3.0), "the water dispenser": Vector2(8.2, 5.7), "the plant": Vector2(3.5, 7.9), "the metal shelf": Vector2(12.5, 5.1)})
 	for place in places:
 		check(reached.has(Vector2i((places[place] / STEP).round())), "can be walked to from the foyer: " + place)

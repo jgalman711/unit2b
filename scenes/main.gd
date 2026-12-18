@@ -2,18 +2,28 @@ extends Node3D
 ## Game entry point. Plays the game in parts: 0 is the intro, on the night he
 ## leaves. Act 1 runs until his wife leaves the unit: 1 he comes home in the
 ## present, 2 the first trip to the past, 3 finding out why, from his return on.
-## Act 2 starts with the power cut once she is gone: 4 the killer breaks in; the
-## hunt is not built yet. Where to start is set in res://game_config.cfg.
+## Act 2 starts with the power cut once she is gone: 4 the killer breaks in, 5
+## he hunts. Once she has left, the present is a different one: Aftermath runs
+## beside the parts from then on. Where to start is set in res://game_config.cfg.
 ##
 ## Also does the travelling: the mirror swaps the timelines whenever he uses it,
 ## and he arrives where he last was on the other side. Both overlays stay
 ## loaded; the one he is not in is hidden and paused.
+##
+## And dying: caught, the screen goes black and the game goes back to the
+## checkpoint, saved as the first trip starts (the only one for now). Knowledge
+## is kept. Without one (started later, for testing), it starts again where it
+## started.
 
 const CONFIG_PATH := "res://game_config.cfg"
 ## Act 1's last part; the ones before it end when he uses the mirror.
 const LAST_PART := 3
 ## Act 2's first part, started by the power cut.
 const BREAK_IN_PART := 4
+## Started once the killer is in.
+const HUNT_PART := 5
+## The checkpoint saved as each part starts, and the part it goes back to.
+const CHECKPOINTS := {2: "first_trip"}
 const POWER_CUT_FLAG := "power_cut"
 
 const IntroScene := preload("res://scenes/intro/intro.tscn")
@@ -21,6 +31,8 @@ const HomecomingScene := preload("res://scenes/act1/homecoming.tscn")
 const FirstTripScene := preload("res://scenes/act1/first_trip.tscn")
 const NurserySearchScene := preload("res://scenes/act1/nursery_search.tscn")
 const BreakInScene := preload("res://scenes/act2/break_in.tscn")
+const HuntScene := preload("res://scenes/act2/hunt.tscn")
+const AftermathScene := preload("res://scenes/act2/aftermath.tscn")
 const PastOverlay := preload("res://scenes/condo/past_overlay.tscn")
 const PresentOverlay := preload("res://scenes/condo/present_overlay.tscn")
 const PowerOnEnvironment := preload("res://scenes/condo/env_power_on.tres")
@@ -41,12 +53,20 @@ const PowerOffEnvironment := preload("res://scenes/condo/env_power_off.tres")
 ## Moonlight with the power out; fainter beside the lamps.
 @export var moon_energy_dark := 1.8
 @export var moon_energy_lit := 0.4
+@export_group("Dying")
+## The screen going black once he is caught.
+@export var death_fade_time := 0.35
 
 var _intro: Intro = null
 ## The part being played, and its node.
 var _part := 0
 var _part_node: Node = null
+## What he finds once she has left (Aftermath), beside the parts.
+var _aftermath: Aftermath = null
+## The part the game started with.
+var _first_part := 0
 var _travelling := false
+var _dying := false
 ## Whether his flashlight was on when he left each timeline.
 var _flashlights := {}
 ## What is only in one of the timelines.
@@ -58,7 +78,9 @@ var _overlays := {}
 @onready var _present_start: Marker3D = $PresentStart
 @onready var _past_start: Marker3D = $PastStart
 @onready var _mirror_start: Marker3D = $MirrorStart
+@onready var _hunt_start: Marker3D = $HuntStart
 @onready var _eyes: Eyelids = $Travel/Eyes
+@onready var _death_text: Label = $Travel/DeathText
 ## The wife and killer placeholders, off until F11 (debug) or their milestones.
 @onready var _previews: Node3D = $Previews
 
@@ -67,12 +89,26 @@ func _ready() -> void:
 	_show_previews(false)
 	Events.mirror_used.connect(_travel)
 	Events.power_cut.connect(_cut_power)
+	Events.killer_entered.connect(_on_killer_entered)
+	Events.player_died.connect(_die)
+	Events.flag_changed.connect(func(flag_name: String, value: Variant) -> void:
+		if flag_name == Wife.LEFT_FLAG and value == true:
+			_start_aftermath())
+	_add_overlays()
+	_first_part = start_part if start_part >= 0 else _configured_part()
+	_begin(_first_part)
+
+
+func _add_overlays() -> void:
 	for timeline: int in [GameState.Timeline.PAST, GameState.Timeline.PRESENT]:
 		var scene := PastOverlay if timeline == GameState.Timeline.PAST else PresentOverlay
 		_overlays[timeline] = scene.instantiate()
 		add_child(_overlays[timeline])
 		_set_active(_overlays[timeline], false)
-	match start_part if start_part >= 0 else _configured_part():
+
+
+func _begin(part: int) -> void:
+	match part:
 		0:
 			_start_intro()
 		1:
@@ -86,12 +122,19 @@ func _ready() -> void:
 			_set_first_trip_done()
 			_enter(GameState.Timeline.PRESENT, _mirror_start)
 			_start_part(3)
-		_:
+		BREAK_IN_PART:
 			_set_homecoming_done()
 			_set_first_trip_done()
 			_set_act1_done()
 			_enter(GameState.Timeline.PAST, _mirror_start)
 			_start_part(BREAK_IN_PART)
+		_:
+			_set_homecoming_done()
+			_set_first_trip_done()
+			_set_act1_done()
+			_set_break_in_done()
+			_enter(GameState.Timeline.PAST, _hunt_start)
+			_start_part(HUNT_PART)
 
 
 static func _configured_part() -> int:
@@ -104,7 +147,7 @@ static func _configured_part() -> int:
 	if act >= 2:
 		if act > 2:
 			push_warning("game_config.cfg: act %d is not built yet, starting Act 2" % act)
-		return BREAK_IN_PART
+		return HUNT_PART if int(config.get_value("start", "part", BREAK_IN_PART)) == HUNT_PART else BREAK_IN_PART
 	return clampi(int(config.get_value("start", "part", 1)), 1, LAST_PART)
 
 
@@ -129,6 +172,8 @@ func _start_part(part: int) -> void:
 		_part_node = null
 	if not play_story:
 		return
+	if CHECKPOINTS.has(part):
+		GameState.save_checkpoint(CHECKPOINTS[part])
 	var body_face: Node3D = _overlays[GameState.Timeline.PRESENT].body_face()
 	match part:
 		1:
@@ -148,6 +193,20 @@ func _start_part(part: int) -> void:
 			add_child(_part_node)
 			var past: Node3D = _overlays[GameState.Timeline.PAST]
 			(_part_node as BreakIn).begin(_player, past.get_node("Killer"), $CondoShell, past.get_node("KillerWay"))
+		HUNT_PART:
+			_part_node = HuntScene.instantiate()
+			add_child(_part_node)
+			var past: Node3D = _overlays[GameState.Timeline.PAST]
+			(_part_node as Hunt).begin(_player, past.get_node("Killer"), $CondoShell, past.get_node("KillerWay"))
+
+
+## Once she has left the unit that night, for the rest of the game.
+func _start_aftermath() -> void:
+	if _aftermath != null or not play_story:
+		return
+	_aftermath = AftermathScene.instantiate()
+	add_child(_aftermath)
+	_aftermath.begin(_player, _overlays[GameState.Timeline.PRESENT].body_face())
 
 
 ## What his homecoming leaves behind, for starting after it.
@@ -166,7 +225,7 @@ func _set_first_trip_done() -> void:
 	GameState.store_player_position(GameState.Timeline.PAST, _mirror_start.global_position, _mirror_start.global_rotation.y)
 
 
-## What Act 1 leaves behind: everything locked, she has gone to 2A, and the
+## What Act 1 leaves behind: everything locked, she has gone down to the delivery lounge, and the
 ## power is out.
 func _set_act1_done() -> void:
 	GameState.set_timeline(GameState.Timeline.PAST)
@@ -176,6 +235,17 @@ func _set_act1_done() -> void:
 		GameState.set_flag("%s_locked" % window, true)
 	GameState.set_flag(Wife.LEFT_FLAG, true)
 	GameState.set_flag(POWER_CUT_FLAG, true)
+
+
+## What the break-in leaves behind: the living-room glass broken, the window open,
+## and the killer standing inside it.
+func _set_break_in_done() -> void:
+	GameState.set_flag("%s_broken" % EntryWindow.LIVING, true)
+	GameState.set_flag("%s_open" % EntryWindow.LIVING, true)
+	GameState.set_flag(BreakIn.KILLER_IN_FLAG, true)
+	var past: Node3D = _overlays[GameState.Timeline.PAST]
+	past.get_node("Killer").appear(past.get_node("KillerWay/%s_inside/Stop" % EntryWindow.LIVING).global_position)
+	GameState.store_player_position(GameState.Timeline.PAST, _hunt_start.global_position, _hunt_start.global_rotation.y)
 
 
 ## Through the mirror: he looks into it, black, and he opens his eyes on the
@@ -211,6 +281,55 @@ func _travel() -> void:
 		Events.objective_changed.emit()  # shows it again: she is still dead
 	if part_over:
 		_start_part(_part + 1)
+
+
+func _on_killer_entered(_route: StringName) -> void:
+	if play_story and _part == BREAK_IN_PART:
+		_start_part(HUNT_PART)
+
+
+## Caught: black, a line, then back to the checkpoint with what he knows.
+func _die() -> void:
+	if _dying:
+		return
+	_dying = true
+	_player.controls_enabled = false
+	Dialogue.stop()
+	var text := (_part_node as Hunt).data.caught_text if _part_node is Hunt else ""
+	var hold: float = (_part_node as Hunt).data.caught_time if _part_node is Hunt else 1.0
+	await _eyes.darken(death_fade_time)
+	_death_text.text = text
+	_death_text.visible = true
+	await get_tree().create_timer(hold, false).timeout
+	_death_text.visible = false
+	_restart()
+	await _eyes.wake(eyes_open_time)
+	_player.controls_enabled = true
+	_dying = false
+
+
+## Back to the last checkpoint, or to where the game started if there is none.
+## Everything in the unit is built again; GameState keeps what he knows.
+func _restart() -> void:
+	# Out of the tree at once, so the new ones get the same names.
+	for old: Node in [_part_node, _aftermath] + _overlays.values():
+		if old != null:
+			remove_child(old)
+			old.queue_free()
+	_part_node = null
+	_aftermath = null
+	_flashlights.clear()
+	_add_overlays()
+	var part: Variant = CHECKPOINTS.find_key(GameState.checkpoint_id)
+	if part != null and GameState.load_checkpoint():
+		if GameState.get_flag(Wife.LEFT_FLAG, false):
+			_start_aftermath()
+		_enter(GameState.timeline, _past_start)
+		_start_part(part)
+		return
+	GameState.clear_flags()
+	GameState.player_positions.clear()
+	_begin(_first_part)
 
 
 func _cut_power() -> void:

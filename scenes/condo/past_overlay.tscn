@@ -4,11 +4,39 @@
 [ext_resource type="Resource" path="res://dialogue/topics/wife_past.tres" id="2_topics"]
 [ext_resource type="Resource" path="res://dialogue/lines/wife_neighbor.tres" id="3_leaving"]
 [ext_resource type="PackedScene" path="res://scenes/npc/killer.tscn" id="4_killer"]
+[ext_resource type="Script" path="res://scenes/condo/past_overlay.gd" id="5_overlay"]
+[ext_resource type="PackedScene" path="res://props/wife_phone.tscn" id="6_phone"]
+[ext_resource type="Script" path="res://props/letter.gd" id="7_letter"]
+[ext_resource type="Resource" path="res://dialogue/letters/neighbor_note.tres" id="8_note"]
+[ext_resource type="Script" path="res://props/labelled_prop.gd" id="9_prop"]
 
 [sub_resource type="BoxShape3D" id="Shape_doorway"]
 size = Vector3(1, 2.1, 0.1)
 
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.93, 0.9, 0.82, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_note"]
+material = SubResource("Mat_paper")
+size = Vector3(0.21, 0.004, 0.15)
+
+[sub_resource type="BoxShape3D" id="Shape_note"]
+size = Vector3(0.45, 0.1, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="Mat_shelf"]
+albedo_color = Color(0.22, 0.42, 0.95, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_shelf"]
+material = SubResource("Mat_shelf")
+size = Vector3(0.3, 1.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_shelf"]
+size = Vector3(0.3, 1.2, 1.2)
+
 [node name="PastOverlay" type="Node3D"]
+script = ExtResource("5_overlay")
 
 [node name="Wife" parent="." node_paths=PackedStringArray("way_out") instance=ExtResource("1_wife")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.55, 0, 1.15)
@@ -17,7 +45,7 @@ leaving_lines = ExtResource("3_leaving")
 way_out = NodePath("../WayOut")
 
 [node name="WayOut" type="Node3D" parent="."]
-editor_description = "Her way to the neighbor in 2A (wife.gd)."
+editor_description = "Her way out to the delivery lounge (wife.gd)."
 
 [node name="Counter" type="Marker3D" parent="WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 1.6)
@@ -82,6 +110,98 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0, 2.95)
 [node name="Stop" type="Marker3D" parent="KillerWay/master_slider_inside"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 3.0)
 
+[node name="Hunt" type="Node3D" parent="KillerWay"]
+editor_description = "The hunt (hunt.gd): from where the break-in leaves him, in order. metadata/action: look (stands looking at metadata/face), open:<door>, pick:<door> (kneels, picks its lock: nursery_unlocked, opens it), close:<door>, end (stands there, facing metadata/face). He searches the master bedroom, the kitchen, then the nursery, and goes to the front door (user, 2026-12-18)."
+
+[node name="MasterDoor" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 5.4)
+metadata/action = "open:master_door"
+metadata/face = Vector3(9.2, 0, 4.8)
+
+[node name="MasterIn" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 4.3)
+
+[node name="BedFoot" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 4.3)
+metadata/action = "look"
+metadata/face = Vector3(11.6, 0, 4.5)
+
+[node name="ByWardrobe" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 2.1)
+metadata/action = "look"
+metadata/face = Vector3(9.5, 0, 2.0)
+
+[node name="BackEast" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 4.3)
+
+[node name="MasterOut" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 4.3)
+
+[node name="MasterDoorOut" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 5.4)
+
+[node name="KitchenWay" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 5.4)
+
+[node name="KitchenIn" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 4.2)
+metadata/action = "look"
+metadata/face = Vector3(6.9, 0, 2.7)
+
+[node name="IslandEast" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 0, 2.7)
+
+[node name="ByFridge" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0, 1.95)
+
+[node name="IslandNorth" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0, 1.95)
+metadata/action = "look"
+metadata/face = Vector3(6.9, 0, 0.4)
+
+[node name="KitchenWest" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0, 4.2)
+
+[node name="Hallway" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 4.2)
+
+[node name="NurseryDoor" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 4.25)
+metadata/action = "pick:nursery_door"
+metadata/face = Vector3(2.6, 0, 3.6)
+
+[node name="NurseryIn" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 3.0)
+
+[node name="ByCircle" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, 2.3)
+metadata/action = "look"
+metadata/face = Vector3(1.7, 0, 1.3)
+
+[node name="ByShelf" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0, 1.7)
+metadata/action = "look"
+metadata/face = Vector3(0.2, 0, 1.9)
+
+[node name="NurseryLeave" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 2.8)
+
+[node name="NurseryDoorOut" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 4.25)
+metadata/action = "close:nursery_door"
+metadata/face = Vector3(2.6, 0, 3.6)
+
+[node name="HallWest" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 4.2)
+
+[node name="Foyer" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 5.4)
+
+[node name="FrontDoor" type="Marker3D" parent="KillerWay/Hunt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 8.2)
+metadata/action = "end"
+metadata/face = Vector3(1.1, 0, 9.0)
+
 [node name="Doorway" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.05, 9)
 collision_layer = 8
@@ -90,3 +210,55 @@ editor_description = "Keeps the player in when the front door is open. Layer 4 d
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Doorway"]
 shape = SubResource("Shape_doorway")
+
+[node name="Phone" parent="." instance=ExtResource("6_phone")]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 6.6, 0.9, 0.45)
+needs_flag = ""
+
+[node name="NeighborNote" type="StaticBody3D" parent="."]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 1.15, 0.01, 8)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_letter")
+letter = ExtResource("8_note")
+prompt = "Read the note"
+learns = "neighbor_note_known"
+editor_description = "Slipped under the front door by 2A during the hunt (hunt.gd, Hunt.NOTE_FLAG). The same note, in the same place, as in the present."
+
+[node name="Paper" type="MeshInstance3D" parent="NeighborNote"]
+mesh = SubResource("Mesh_note")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NeighborNote"]
+shape = SubResource("Shape_note")
+
+[node name="Label" type="Label3D" parent="NeighborNote"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+pixel_size = 0.004
+billboard = 1
+text = "Note"
+font_size = 28
+outline_size = 8
+
+[node name="CultShelf" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.6, 1.9)
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("9_prop")
+label = "Shelf"
+message = "Candles, old books, drawings of the same symbols. (The cult's lore: placeholder.)"
+editor_description = "The nursery as it was: in the past it is always intact. Toppled in the present (present_overlay.tscn, Ransacked/Shelf). Placeholder for the cult's lore."
+
+[node name="Mesh" type="MeshInstance3D" parent="CultShelf"]
+mesh = SubResource("Mesh_shelf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CultShelf"]
+shape = SubResource("Shape_shelf")
+
+[node name="Label" type="Label3D" parent="CultShelf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(0.45, 0.59, 0.97, 1)
+text = "Shelf"
+font_size = 28
+outline_size = 8

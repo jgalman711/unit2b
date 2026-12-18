@@ -3,10 +3,7 @@ extends Node3D
 ## Act 1, from his return on: locking the door has not saved her; she lies
 ## somewhere else. If he locks the balcony windows too, the neighbor's note tells
 ## him where she would be safe. He sends her there, the power goes out, and Act 1
-## is over: main.gd starts Act 2 then.
-##
-## The nursery (the key in the nightstand, the box's password) is built here but
-## belongs to Act 2: nothing tells him where the key is yet (`KEY_SPOT`).
+## is over: main.gd starts Act 2 then. The nursery stays locked in this part.
 ##
 ## He can travel whenever he likes, so this part runs on in both timelines. The
 ## objective stays the same for as long as she is dead.
@@ -14,14 +11,11 @@ extends Node3D
 ## Knowledge, in the order he gains it. `needs` and `learns` in
 ## dialogue/topics/wife_past.tres use the first.
 const STILL_DEAD := "still_dead_known"
-const KEY_SPOT := "key_spot_known"
-const PASSWORD := "box_password_known"
 
 @export var data: NurserySearchData
 
 var _player: Player
 var _face: Node3D
-var _in_nursery := false
 var _wife_left := false
 ## Seconds in the past until the power goes out; below 0 = not counting.
 var _power_cut_in := -1.0
@@ -33,8 +27,6 @@ func begin(player: Player, face: Node3D) -> void:
 	_face = face
 	Events.dialogue_finished.connect(_on_dialogue_finished)
 	Events.flag_changed.connect(_on_flag_changed)
-	Events.timeline_changed.connect(_on_timeline_changed)
-	$NurseryArea.body_entered.connect(_on_nursery_entered)
 	Objectives.set_objective(data.objective)
 
 
@@ -48,7 +40,9 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	# Once she has left, she lies elsewhere in the present (Aftermath).
 	if _player != null and GameState.timeline == GameState.Timeline.PRESENT and _player.can_act() \
+			and _face.is_visible_in_tree() \
 			and _player.sees(_face.global_position, data.notice_distance, data.notice_angle, data.touch_distance):
 		set_physics_process(false)
 		Dialogue.converse(data.body_lines, _face)
@@ -57,23 +51,9 @@ func _physics_process(_delta: float) -> void:
 func _on_dialogue_finished(id: String) -> void:
 	if id == data.body_lines.id:
 		GameState.learn(STILL_DEAD)
-	elif id == data.box_lines.id:
-		GameState.learn(PASSWORD)
 
 
 func _on_flag_changed(flag_name: String, value: Variant) -> void:
 	if flag_name == Wife.LEFT_FLAG and value == true and not _wife_left:
 		_wife_left = true
 		_power_cut_in = data.power_cut_delay
-
-
-func _on_timeline_changed(timeline: int) -> void:
-	if timeline == GameState.Timeline.PAST and GameState.knows(PASSWORD):
-		Events.message_shown.emit(data.next_step)
-
-
-func _on_nursery_entered(_body: Node3D) -> void:
-	if _in_nursery:
-		return
-	_in_nursery = true
-	Dialogue.play(data.nursery_lines)
