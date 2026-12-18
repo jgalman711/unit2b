@@ -72,7 +72,12 @@ func _run() -> void:
 	check(not front.is_open() and gs.get_flag("front_locked"), "it holds")
 	check(not killer.visible, "nobody to be seen")
 
-	check(await until(func(): return killer.visible, 500), "then he is on the balcony")
+	# Watching the spot by the AC units from the bedroom, through the glass: he does not show up.
+	player.place(Vector3(10.9, 0, 2.2), PI / 2.0 * -1.0)
+	await frames(500)
+	check(not killer.visible, "not while the player watches where he would appear")
+	player.place(Vector3(10.9, 0, 2.2), PI / 2.0)
+	check(await until(func(): return killer.visible, 60), "looking away, he is there")
 	check(killer.global_position.x > 12.0 and killer.global_position.z < 3.0, "by the AC units")
 	check(await until(func(): return said.any(func(t): return "rattles" in t), 600), "he tries the living-room window")
 	check(killer.global_position.distance_to(main.get_node("PastOverlay/KillerWay/living_slider_outside").global_position) < 0.1, "standing outside it")
