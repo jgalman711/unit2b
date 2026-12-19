@@ -8,8 +8,8 @@ extends Resource
 @export var look_time := 2.5
 ## Opening or closing a door.
 @export var door_time := 0.7
-## Kneeling at the nursery door, picking its lock.
-@export var pick_time := 6.0
+## Kneeling at the nursery door the second time, until its lock gives.
+@export var pick_time := 8.0
 
 @export_group("Sight")
 ## He sees in the dark; only walls and furniture hide the player (build plan:
@@ -32,23 +32,26 @@ extends Resource
 @export var look_around_time := 3.0
 
 @export_group("The neighbor")
-## From the start of the hunt to 2A knocking at the front door.
-@export var knock_delay := 30.0
-## He stands still, listening, this long.
-@export var knock_freeze := 5.0
-## From the knock to the note under the door.
-@export var note_delay := 2.5
+## Picking the lock the first time, until 2A knocks at the front door.
+@export var knock_after := 4.0
+## Startled, he stands there this long before he goes to look.
+@export var startle_time := 1.2
+## At the peephole, ready, until the neighbor leaves.
+@export var peep_time := 4.0
+## Then he listens a little longer.
+@export var listen_time := 2.0
+## From picking the lock again to the note under the front door. Less than
+## pick_time: he is busy and does not notice.
+@export var note_delay := 3.5
 
 @export_group("Captions")
 ## Closed captions until there is sound (M8); no speaker.
 @export var pick_lines: DialogueSequence
 @export var knock_lines: DialogueSequence
+@export var leave_lines: DialogueSequence
 @export var note_lines: DialogueSequence
 
 @export_group("Death")
 ## Shown over black when he catches the player, before the checkpoint loads.
 @export var caught_text := ""
 @export var caught_time := 2.5
-
-## Shown once he stands at the front door, until what comes after is built.
-@export var next_step := ""

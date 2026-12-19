@@ -2,10 +2,21 @@ class_name Hunt
 extends Node
 ## Act 2, the hunt: once in, the killer searches the unit room by room, nearest
 ## first: the master bedroom, the kitchen, then the locked nursery, where he
-## kneels and picks the lock (`nursery_unlocked`) and looks round inside. He
-## destroys nothing yet. Then he goes to the front door and stands there; what he
-## does after that is not decided (user, 2026-12-18). His way is the markers under
-## KillerWay/Hunt in past_overlay.tscn, each with an action in its metadata.
+## kneels and picks the lock. His way is the markers under KillerWay/Hunt in
+## past_overlay.tscn, each with an action in its metadata.
+##
+## While he picks it, the neighbor in 2A knocks. Startled, he goes to the front
+## door (KillerWay/ToFrontDoor), looks through the peephole and gets ready to
+## kill whoever is there; but the neighbor leaves, and he goes back to the lock.
+## While he is at it again, a note comes under the front door (past_overlay.gd),
+## which he does not notice. Then the lock gives (`nursery_unlocked`): he looks
+## round inside, destroying nothing yet, and leaves. From then on he roams the
+## unit, looking for the wife: at random between the "look" points under
+## KillerWay/Roam, along their links (user, 2026-12-18).
+##
+## Once he has looked round the nursery he does not search it again, so the player
+## is safe in there as long as he is not seen. Seen in there, or going in, he is
+## chased like anywhere else (user, 2026-12-19).
 ##
 ## The player has to keep out of his sight. He sees in the dark, in a cone in
 ## front of him; walls, closed doors and furniture hide the player, and with the
@@ -14,13 +25,13 @@ extends Node
 ## searches on. If he gets close enough, he has caught the player
 ## (`Events.player_died`; main.gd does the rest).
 ##
-## Some time in, the neighbor in 2A knocks and slips the note under the front
-## door (past_overlay.gd); he stands still and listens.
+## For testing, the chase can be switched off (`chase` in game_config.cfg): he
+## then searches as usual but never notices the player.
 ##
 ## That night stands still while he is in the present, so all this only happens
 ## in the past.
 
-enum State { SEARCH, CHASE, LOOK_AROUND, RETURN, DONE, CAUGHT }
+enum State { SEARCH, ROAM, CHASE, LOOK_AROUND, RETURN, CAUGHT }
 
 ## 2A's note lies inside the front door (past_overlay.gd shows it).
 const NOTE_FLAG := "note_slipped"
@@ -32,9 +43,15 @@ const TRAIL_STEP := 0.5
 const STUCK_TIME := 1.0
 ## How near a closed door he has to be, running, to open it.
 const DOOR_REACH := 0.6
+## Walking, a closed door this near his line is in his way.
+const DOOR_IN_WAY := 0.5
+## Roaming, he does not go back to the last few places he looked at.
+const ROAM_MEMORY := 3
 
 @export var data: HuntData
 
+## Off = he does not notice the player, so he never chases or catches him.
+var _chase_on := true
 var _player: Player
 var _killer: Killer
 var _shell: Node3D
@@ -50,19 +67,33 @@ var _trail: Array[Vector3] = []
 var _look_left := 0.0
 var _stuck_for := 0.0
 var _last_at := Vector3.ZERO
-## Past seconds until 2A knocks; below 0 = done.
-var _knock_in := 0.0
+## Where he has to go back through before his route goes on: he left it to
+## answer the knock.
+var _detour: Array[Vector3] = []
+var _knocked := false
+## Past seconds until the note comes under the door; below 0 = not coming, or there.
 var _note_in := -1.0
-var _told_next := false
+var _note_sent := false
+## The Roam markers, linked; ids are their indices.
+var _roam_points: Array[Node] = []
+var _roam_map := AStar3D.new()
+## The roam marker he is at or heading to; below 0 = not roaming yet.
+var _roam_at := -1
+var _looked_at: Array[int] = []
+var _to_front_door: Array[Vector3] = []
 
 
-func begin(player: Player, killer: Killer, shell: Node3D, way: Node3D) -> void:
+## `from` is the Hunt marker he starts at, for testing; empty = the first.
+func begin(player: Player, killer: Killer, shell: Node3D, way: Node3D, chase_on := true, from: StringName = &"") -> void:
+	_chase_on = chase_on
 	_player = player
 	_killer = killer
 	_shell = shell
 	_route = way.get_node("Hunt").get_children()
-	_knock_in = data.knock_delay
-	_search_from(0)
+	for marker: Node3D in way.get_node("ToFrontDoor").get_children():
+		_to_front_door.append(marker.global_position)
+	_map_roam(way.get_node("Roam"))
+	_search_from(way.get_node("Hunt/%s" % from).get_index() if from != &"" else 0)
 
 
 func state() -> State:
@@ -78,13 +109,13 @@ func _physics_process(delta: float) -> void:
 	if _player == null or _state == State.CAUGHT or not _running():
 		return
 	_neighbor(delta)
-	if _player_seen():
+	if _chase_on and _player_seen():
 		_seen_for += delta
 		_last_seen = _player.global_position
 	else:
 		_seen_for = 0.0
 	match _state:
-		State.SEARCH, State.LOOK_AROUND, State.RETURN, State.DONE:
+		State.SEARCH, State.ROAM, State.LOOK_AROUND, State.RETURN:
 			if _seen_for >= data.notice_time:
 				_chase()
 		State.CHASE:
@@ -97,37 +128,53 @@ func _physics_process(delta: float) -> void:
 			_go_back()
 
 
+## The note comes whether he is still at the lock or not.
 func _neighbor(delta: float) -> void:
-	if _knock_in >= 0.0:
-		_knock_in -= delta
-		if _knock_in < 0.0:
-			Dialogue.play(data.knock_lines)
-			_killer.hold(data.knock_freeze)
-			_note_in = data.note_delay
-	elif _note_in >= 0.0:
-		_note_in -= delta
-		if _note_in < 0.0:
-			GameState.set_flag(NOTE_FLAG, true)
-			Dialogue.play(data.note_lines)
+	if _note_in < 0.0:
+		return
+	_note_in -= delta
+	if _note_in < 0.0:
+		GameState.set_flag(NOTE_FLAG, true)
+		Dialogue.play(data.note_lines)
 
 
 # --- Searching ----------------------------------------------------------------
 
-## Walks the route from marker `from` on, doing what each one says.
+## Walks the route from marker `from` on, doing what each one says. At its end
+## he starts roaming.
 func _search_from(from: int) -> void:
 	_state = State.SEARCH
 	_token += 1
 	var token := _token
+	while not _detour.is_empty():
+		await _go(_detour[0], token)
+		if token != _token:
+			return
+		_detour.pop_front()
 	for i in range(from, _route.size()):
 		_next = i
 		var marker := _route[i] as Node3D
-		_killer.walk([marker.global_position], _player)
-		await _killer.arrived
+		await _go(marker.global_position, token)
 		if token != _token:
 			return
 		await _act(marker, token)
 		if token != _token:
 			return
+	_roam(_nearest_roam_point())
+
+
+## Straight to `point`, opening a door in his way first. Returns once he is
+## there, or once `token` is old.
+func _go(point: Vector3, token: int) -> void:
+	var door := _door_in_way(point)
+	if door != null:
+		_killer.face(door.centre())
+		GameState.set_flag("%s_open" % door.door_id, true)
+		await _wait(data.door_time, token)
+		if token != _token:
+			return
+	_killer.walk([point], _player)
+	await _killer.arrived
 
 
 func _act(marker: Node3D, token: int) -> void:
@@ -143,28 +190,139 @@ func _act(marker: Node3D, token: int) -> void:
 	match action:
 		"look":
 			await _wait(data.look_time, token)
-		"open":
-			GameState.set_flag("%s_open" % door.door_id, true)
-			await _wait(data.door_time, token)
 		"pick":
 			if door.is_locked():
-				_killer.kneel(true)
-				Dialogue.play(data.pick_lines)
-				await _wait(data.pick_time, token)
-				_killer.kneel(false)
+				await _pick(marker, door, token)
 				if token != _token:
 					return
-				GameState.set_flag(door.unlock_flag, true)
 			GameState.set_flag("%s_open" % door.door_id, true)
 			await _wait(data.door_time, token)
 		"close":
 			GameState.set_flag("%s_open" % door.door_id, false)
 			await _wait(data.door_time, token)
-		"end":
-			_state = State.DONE
-			if not _told_next:
-				_told_next = true
-				Events.message_shown.emit(data.next_step)
+
+
+## Picks the lock of `door`, kneeling at `marker`. The first time, the knock
+## comes before he is done.
+func _pick(marker: Node3D, door: Door, token: int) -> void:
+	_killer.kneel(true)
+	Dialogue.play(data.pick_lines)
+	if not _knocked:
+		await _wait(data.knock_after, token)
+		if token != _token:
+			return
+		await _answer_knock(marker.global_position, token)
+		if token != _token:
+			return
+		_killer.face(marker.get_meta("face"))
+		_killer.kneel(true)
+		Dialogue.play(data.pick_lines)
+	if not _note_sent:
+		_note_sent = true
+		_note_in = data.note_delay
+	await _wait(data.pick_time, token)
+	if token != _token:
+		return
+	_killer.kneel(false)
+	GameState.set_flag(door.unlock_flag, true)
+
+
+## Startled by the knock: up, to the front door, and an eye to the peephole with
+## his blade ready. The neighbor leaves, and he goes back to `from`.
+func _answer_knock(from: Vector3, token: int) -> void:
+	_knocked = true
+	Dialogue.play(data.knock_lines)
+	_killer.kneel(false)
+	_killer.face(_front_door().centre())
+	await _wait(data.startle_time, token)
+	if token != _token:
+		return
+	_detour = [from]
+	for point in _to_front_door:
+		await _go(point, token)
+		if token != _token:
+			return
+		_detour.push_front(point)
+	_killer.face(_front_door().centre())
+	_killer.raise_blade(true)
+	await _wait(data.peep_time, token)
+	if token != _token:
+		return
+	Dialogue.play(data.leave_lines)
+	await _wait(data.listen_time, token)
+	if token != _token:
+		return
+	_killer.raise_blade(false)
+	while not _detour.is_empty():
+		await _go(_detour[0], token)
+		if token != _token:
+			return
+		_detour.pop_front()
+
+
+func _front_door() -> Door:
+	return _shell.get_node("front_door")
+
+
+## A closed door between him and `point` that he can open.
+func _door_in_way(point: Vector3) -> Door:
+	var from := Vector2(_killer.global_position.x, _killer.global_position.z)
+	var to := Vector2(point.x, point.z)
+	for child in _shell.get_children():
+		var door := child as Door
+		if door == null or door.door_id == "front_door" or door.is_open() or door.is_locked():
+			continue
+		var centre := Vector2(door.centre().x, door.centre().z)
+		# Only if he goes through it: it is not at either end of his way.
+		if Geometry2D.get_closest_point_to_segment(centre, from, to).distance_to(centre) < DOOR_IN_WAY \
+				and centre.distance_to(from) > 0.1 and (from.y - centre.y) * (to.y - centre.y) < 0.0:
+			return door
+	return null
+
+
+# --- Roaming ------------------------------------------------------------------
+
+## Each marker's metadata/links names the ones he can walk straight to.
+func _map_roam(roam: Node3D) -> void:
+	_roam_points = roam.get_children()
+	for i in _roam_points.size():
+		_roam_map.add_point(i, (_roam_points[i] as Node3D).global_position)
+	for i in _roam_points.size():
+		for link: String in _roam_points[i].get_meta("links", []):
+			_roam_map.connect_points(i, roam.get_node(link).get_index())
+
+
+func _nearest_roam_point() -> int:
+	return _roam_map.get_closest_point(_killer.global_position)
+
+
+## Looking for the wife: to one place after the other, without end. Starts by
+## walking to marker `from`.
+func _roam(from: int) -> void:
+	_state = State.ROAM
+	_token += 1
+	var token := _token
+	_roam_at = from
+	await _go(_roam_map.get_point_position(from), token)
+	while token == _token:
+		var target := _pick_place()
+		for i in _roam_map.get_id_path(_roam_at, target):
+			_roam_at = i
+			await _go(_roam_map.get_point_position(i), token)
+			if token != _token:
+				return
+		_looked_at.append(target)
+		if _looked_at.size() > ROAM_MEMORY:
+			_looked_at.pop_front()
+		await _act(_roam_points[target], token)
+
+
+func _pick_place() -> int:
+	var places: Array[int] = []
+	for i in _roam_points.size():
+		if _roam_points[i].get_meta("action", "") == "look" and i != _roam_at and i not in _looked_at:
+			places.append(i)
+	return places.pick_random()
 
 
 ## Past seconds; returns early once `token` is old.
@@ -205,6 +363,7 @@ func _chase() -> void:
 	_state = State.CHASE
 	_token += 1  # cuts off the route
 	_killer.kneel(false)
+	_killer.raise_blade(false)
 	_stuck_for = 0.0
 	_last_at = _killer.global_position
 
@@ -229,7 +388,7 @@ func _keep_chasing(delta: float) -> void:
 		_look_left = data.look_around_time
 
 
-## Back along the trail to where the chase began, then on with the search.
+## Back along the trail to where the chase began, then on with what he was doing.
 func _go_back() -> void:
 	_state = State.RETURN
 	_token += 1
@@ -239,7 +398,11 @@ func _go_back() -> void:
 	_trail.clear()
 	_killer.walk(back, _player)
 	await _killer.arrived
-	if token == _token:
+	if token != _token:
+		return
+	if _roam_at >= 0:
+		_roam(_roam_at)
+	else:
 		_search_from(_next)
 
 

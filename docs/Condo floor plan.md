@@ -30,7 +30,7 @@ The killer sees through the dark. A hiding spot only fails if he spots the playe
 
 | Room | Size (m) | Role |
 | --- | --- | --- |
-| Nursery | 3.4 × 3.6 | Second bedroom, the dead child's room. Locked; the killer picks it in the past, and in the present it stands slightly open once she has left the unit in the past. Crib, ritual circle, the box and the cult lore. |
+| Nursery | 3.4 × 3.6 | Second bedroom, the dead child's room. Locked; the killer picks it in the past, and in the present it stands slightly open once he has. Crib, ritual circle, the box and the cult lore. Once the killer has checked it he does not search it again: safe unless he sees the player. |
 | Bathroom | 2 × 3.6 | An ordinary room. The door never locks. |
 | Kitchen | 3 × 4.8 | Two openings and an island to circle. The goodbye (intro) and the warning (first trip) happen here. Calendar on the wall. |
 | Master bedroom | 3.6 × 4.8 | Built-in wardrobe with a hidden space behind it, where the mirror hangs. |
@@ -110,6 +110,7 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | First arrival in the past (kitchen) | 6.55 | 1.95 |
 | Her body once the front door was locked (floor, west of the dining table) | 7.7 | 7.25 |
 | Nightstand (the nursery key under its false bottom was dropped and removed 2026-12-18) | 11.65 | 4.5 |
+| Her phone, charging on the nightstand (2026-12-19) | 11.58 | 4.5 |
 | Ritual circle centre (radius 0.75) | 1.7 | 1.3 |
 | Calendar (kitchen wall, draft) | 6.9 | 0.95 |
 | Her body (present), sitting on the sofa | 5.6 | 7.27 |

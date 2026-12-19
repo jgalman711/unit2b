@@ -1,9 +1,10 @@
 extends SceneTree
 ## Act 2, the hunt, starting straight in it: the killer is in the living room.
-## He searches the master bedroom, the kitchen, picks the nursery lock, looks
-## round inside and goes to the front door, while the player hides in the
-## bathroom. 2A knocks and slips the note under the door. In the present the
-## nursery stands open and ransacked; the front door has a peephole. Seen, the
+## He searches the master bedroom and the kitchen, and picks the nursery lock,
+## while the player hides in the bathroom. 2A knocks: he goes to the peephole,
+## ready to kill, and back to the lock; he misses the note. He looks round the
+## nursery, then roams the unit. In the present the nursery opens by a gap once
+## he has picked it, ransacked; the front door has a peephole. Seen, the
 ## killer gives chase; lost, he goes back to his search; caught, the game starts
 ## again with what the player knows. Timings are shortened and game time runs
 ## faster. Run from the repo root: godot --headless -s tests/hunt_test.gd
@@ -54,9 +55,11 @@ func click_through(dialogue: Node) -> void:
 func _run() -> void:
 	var data = load("res://scenes/act2/hunt_data.tres")
 	data.look_time = 0.5
-	data.pick_time = 2.0
-	data.knock_delay = 3.0
-	data.knock_freeze = 1.0
+	data.knock_after = 1.5
+	data.peep_time = 1.5
+	data.listen_time = 1.0
+	data.pick_time = 4.0
+	data.note_delay = 1.5
 	data.caught_time = 0.5
 	var gs = root.get_node("GameState")
 	var dialogue = root.get_node("Dialogue")
@@ -82,16 +85,8 @@ func _run() -> void:
 	check(player.global_position.distance_to(Vector3(4.4, 0, 2.6)) < 0.1 and not shell.get_node("bathroom_door").is_open(), "the player is in the bathroom, its door shut")
 	check(nursery.is_locked(), "the nursery is locked")
 	check(main.get_node("PastOverlay/CultShelf").is_visible_in_tree() and not main.get_node("PresentOverlay").visible, "in the past the nursery is as she kept it")
-	check(main.get_node("PastOverlay/Phone").is_visible_in_tree(), "her phone is on the kitchen counter: she went down without it")
+	check(main.get_node("PastOverlay/Phone").is_visible_in_tree(), "her phone is on the nightstand: she went down without it")
 	Engine.time_scale = 4.0
-
-	# 2A knocks; he stands still and listens; a note comes under the door.
-	check(await until(func(): return said.any(func(t): return "knocks" in t), 400), "someone knocks at the front door")
-	var at: Vector3 = killer.global_position
-	await frames(5)
-	check(killer.global_position.distance_to(at) < 0.01, "he stands still, listening")
-	check(await until(func(): return gs.get_flag("note_slipped"), 200), "a note comes under the door")
-	check(main.get_node("PastOverlay/NeighborNote").is_visible_in_tree() and "[Paper slides under the front door.]" in said, "it lies inside the front door")
 
 	# His search: the bedroom, the kitchen, the nursery.
 	check(await until(func(): return gs.get_flag("master_door_open"), 600), "he opens the bedroom door")
@@ -100,8 +95,31 @@ func _run() -> void:
 	check(await until(func(): return killer.is_kneeling(), 900), "he kneels at the nursery door")
 	check(killer.global_position.distance_to(Vector3(2.6, 0, 4.25)) < 0.1 and nursery.is_locked(), "it is still locked")
 	check("[Metal scratches inside a lock.]" in said, "he picks it")
-	check(await until(func(): return gs.get_flag("nursery_unlocked") and nursery.is_open(), 300), "it opens")
+	check(not said.any(func(t): return "knocks" in t), "no knock before that")
+
+	# Meanwhile in the present: still locked.
+	Engine.time_scale = 1.0
+	await travel()
+	check(gs.timeline == gs.Timeline.PRESENT and nursery.is_locked() and absf(nursery._slab.rotation.y) < 0.02, "in the present the nursery is still shut and locked")
+	await travel()
+	Engine.time_scale = 4.0
+
+	# 2A knocks: startled, he goes to the peephole, ready to kill; the neighbor leaves.
+	check(await until(func(): return said.any(func(t): return "knocks" in t), 300), "someone knocks at the front door while he is at it")
+	check(not killer.is_kneeling() and nursery.is_locked(), "he is up at once, the lock not picked yet")
+	check(await until(func(): return killer.is_blade_raised(), 400), "he gets ready to kill")
+	check(killer.global_position.distance_to(Vector3(1.1, 0, 8.45)) < 0.1 and -killer.global_basis.z.z > 0.99, "at the peephole")
+	check(not gs.get_flag("note_slipped"), "no note yet")
+	check(await until(func(): return "[Footsteps go off down the corridor.]" in said, 200), "the neighbor leaves")
+	check(await until(func(): return killer.is_kneeling(), 500), "he goes back to the lock")
+	check(killer.global_position.distance_to(Vector3(2.6, 0, 4.25)) < 0.1 and not killer.is_blade_raised() and nursery.is_locked(), "at the nursery door, blade down")
+	check(await until(func(): return gs.get_flag("note_slipped"), 200), "a note comes under the front door")
+	check(killer.is_kneeling() and nursery.is_locked() and hunt.state() == hunt.State.SEARCH, "while he is still picking: he does not notice")
+	check(main.get_node("PastOverlay/NeighborNote").is_visible_in_tree() and "[Paper slides under the front door.]" in said, "it lies inside the front door")
+	check(said.filter(func(t): return "knocks" in t).size() == 1, "one knock")
+	check(await until(func(): return gs.get_flag("nursery_unlocked") and nursery.is_open(), 300), "the lock gives, the door opens")
 	check(not killer.is_kneeling(), "he stands up")
+	var at: Vector3
 	check(hunt.state() == hunt.State.SEARCH and died[0] == 0, "he never saw the player in the bathroom")
 
 	# The present waits; there the nursery is open and ransacked.
@@ -111,7 +129,13 @@ func _run() -> void:
 	check(gs.timeline == gs.Timeline.PRESENT, "in the present")
 	var overlay = main.get_node("PresentOverlay")
 	check(overlay.get_node("Ransacked").is_visible_in_tree() and not main.get_node("PastOverlay/CultShelf").is_visible_in_tree(), "the nursery is ransacked")
-	check(nursery.is_open(), "its door is open: he opened it that night")
+	check(not nursery.is_locked() and not nursery.is_open() and absf(nursery._slab.rotation.y - deg_to_rad(25.0)) < 0.02, "its door is unlocked now, and stands open by a gap")
+	check(overlay.get_node("Ransacked/Symbol").is_visible_in_tree() and not main.get_node("PastOverlay/Nursery").is_visible_in_tree(), "what is left of the cult's things is there")
+	await aim(Vector3(2.6, 0, 4.4), nursery.centre() + Vector3(0.1, 1.2, -0.05))
+	check(player._prompt == "Open nursery door", "he can open it (got '%s')" % player._prompt)
+	nursery.interact(player)
+	await frames(40)
+	check(nursery.is_open() and absf(nursery._slab.rotation.y - deg_to_rad(90.0)) < 0.02, "it opens")
 	var box = shell.get_node("Box")
 	player.place(Vector3(2.6, 0, 3.0), 0.0)
 	await frames(10)
@@ -135,15 +159,59 @@ func _run() -> void:
 	check(not peephole.is_looking() and player.get_camera().current and player.can_act(), "E takes him back")
 	check(killer.global_position.distance_to(at) < 0.01, "the killer has not moved while he was away")
 
-	# Back that night, in the bathroom: he closes the nursery behind him and goes to the front door.
+	# Back that night, in the bathroom: he closes the nursery behind him and roams the unit.
 	await travel()
 	player.place(Vector3(4.4, 0, 2.6), PI)
+	hunt._chase_on = false
 	Engine.time_scale = 4.0
-	check(await until(func(): return hunt.state() == hunt.State.DONE, 1500), "he ends up at the front door")
-	check(killer.global_position.distance_to(Vector3(1.4, 0, 8.2)) < 0.2, "inside it")
+	check(await until(func(): return hunt.state() == hunt.State.ROAM, 1500), "done with the nursery, he roams the unit")
 	check(not nursery.is_open() and not nursery.is_locked(), "he pulled the nursery door to, without locking it")
-	check(messages.back() == "(What he does after the front door comes later.)", "what comes next is not built yet")
+	# Nobody in his way: he goes from room to room and never through a wall.
+	player.place(Vector3(2.0, 0, 2.6), PI)
+	var rooms := {}
+	var walls := [0]
+	var was: Vector3 = killer.global_position
+	var space = killer.get_world_3d().direct_space_state
+	for i in 7000:
+		await physics_frame
+		var now: Vector3 = killer.global_position
+		if now.distance_to(was) > 0.3:
+			var ray := PhysicsRayQueryParameters3D.create(was + Vector3.UP * 1.2, now + Vector3.UP * 1.2, 1)
+			var hit: Dictionary = space.intersect_ray(ray)
+			if not hit.is_empty():
+				walls[0] += 1
+				print("through ", hit.collider.name, " at ", now)
+			was = now
+		var room := "living"
+		if now.z < 4.8: room = "hall or bath" if now.x < 5.4 else ("kitchen" if now.x < 8.4 else "bedroom")
+		elif now.x < 2.8: room = "foyer"
+		rooms[room] = true
+		if rooms.size() == 5 and i > 4000: break
+	check(rooms.size() == 5, "through the whole unit (%s)" % [rooms.keys()])
+	check(walls[0] == 0, "not through any wall or furniture")
+	check(not nursery.is_open(), "he leaves the nursery alone: he has checked it")
+	check(hunt.state() == hunt.State.ROAM, "and goes on looking")
 	Engine.time_scale = 1.0
+
+	# In the nursery, unseen, the player is safe; seen going in, he is followed.
+	player.place(Vector3(2.6, 0, 3.75), 0.0)
+	gs.set_flag("nursery_door_open", true)
+	killer.global_position = Vector3(5.0, 0, 4.25)
+	killer.global_rotation.y = PI / 2.0
+	hunt._roam(main.get_node("PastOverlay/KillerWay/Roam/Hall").get_index())  # towards the player
+	hunt._chase_on = true
+	check(await until(func(): return hunt.state() == hunt.State.CHASE, 60), "seen in the nursery doorway, he gives chase")
+	# Running in and round the corner, at a sprint.
+	for stop in [Vector3(2.6, 0, 2.3), Vector3(1.0, 0, 2.2)]:
+		while player.global_position.distance_to(stop) > 0.05:
+			player.place(player.global_position.move_toward(stop, 4.4 / 60.0), PI)
+			await physics_frame
+	check(await until(func(): return killer.global_position.z < 3.5 and killer.global_position.x < 3.4, 300), "and follows him into the nursery")
+	hunt._chase_on = false
+	player.place(Vector3(4.4, 0, 2.6), PI)
+	hunt._seen_for = 0.0
+	check(await until(func(): return hunt.state() == hunt.State.ROAM and killer.global_position.z > 3.6, 1500), "not finding him, he comes out and roams on")
+	gs.set_flag("nursery_door_open", false)
 
 	# The nursery as she kept it.
 	player.place(Vector3(2.6, 0, 4.4), 0.0)
@@ -155,10 +223,15 @@ func _run() -> void:
 	check(main.get_node("PastOverlay/CultShelf").is_visible_in_tree() and box.get_node("Closed").visible, "the shelf and the locked box are there")
 
 	# Behind him, in the dark, he is not seen; with the flashlight on he is.
+	killer.set_physics_process(false)
+	killer.global_position = Vector3(1.4, 0, 8.2)
+	killer.global_rotation.y = PI
 	player.place(Vector3(1.4, 0, 6.6), PI)
+	hunt._chase_on = true
 	await frames(30)
-	check(hunt.state() == hunt.State.DONE, "behind him, he does not notice")
+	check(hunt.state() == hunt.State.ROAM, "behind him, he does not notice")
 	player.set_flashlight(true)
+	killer.set_physics_process(true)
 	check(await until(func(): return hunt.state() == hunt.State.CHASE, 30), "the flashlight gives him away")
 	check(await until(func(): return died[0] == 1, 120), "he catches him")
 	check(not player.can_act(), "it goes black")
@@ -199,6 +272,69 @@ func _run() -> void:
 	check(main._part == 2 and main.get_node_or_null("FirstTrip") != null, "with a checkpoint, he goes back to the first trip")
 	check(not gs.get_flag("nursery_unlocked") and not gs.get_flag("killer_in"), "as that night was then")
 	check(gs.knows("box_password_known"), "knowing what he knows")
+
+	# With the chase switched off (game_config.cfg), he searches but never notices the player.
+	gs.checkpoint_id = ""
+	main.chase_on = false
+	events.player_died.emit()
+	await frames(200)
+	hunt = main.get_node("Hunt")
+	killer = main.get_node("PastOverlay/Killer")
+	var before: int = died[0]
+	at = killer.global_position
+	player.place(killer.global_position + Vector3(-1.5, 0, 1.2), 0.0)
+	player.set_flashlight(true)
+	await frames(40)
+	check(hunt.state() == hunt.State.SEARCH and died[0] == before, "chase off: beside him with the flashlight on, he takes no notice")
+	check(killer.global_position.distance_to(at) > 0.5, "and goes on searching")
+	hunt._chase_on = true
+	check(await until(func(): return hunt.state() == hunt.State.CHASE, 60), "chase on: from there he does")
+
+	# Seen while he answers the knock: after the chase he finds his way back to the lock, round the walls.
+	events.player_died.emit()
+	await frames(200)
+	hunt = main.get_node("Hunt")
+	killer = main.get_node("PastOverlay/Killer")
+	player.set_flashlight(false)
+	player.place(Vector3(4.4, 0, 2.6), PI)
+	killer.global_position = Vector3(2.6, 0, 4.25)
+	hunt._search_from(main.get_node("PastOverlay/KillerWay/Hunt/NurseryDoor").get_index())
+	check(await until(func(): return hunt._knocked and killer.global_position.z > 6.5, 900), "on his way to the front door")
+	hunt._chase_on = true
+	player.place(Vector3(1.4, 0, 8.3), PI)
+	check(await until(func(): return hunt.state() == hunt.State.CHASE, 60), "he sees the player there")
+	player.place(Vector3(4.4, 0, 2.6), PI)
+	var through := [0]
+	was = killer.global_position
+	for i in 2500:
+		await physics_frame
+		if killer.global_position.distance_to(was) > 0.2:
+			var ray := PhysicsRayQueryParameters3D.create(was + Vector3.UP * 1.2, killer.global_position + Vector3.UP * 1.2, 1)
+			if not space.intersect_ray(ray).is_empty(): through[0] += 1
+			was = killer.global_position
+		if gs.get_flag("nursery_unlocked"): break
+	check(gs.get_flag("nursery_unlocked") and through[0] == 0, "he goes back round the walls and picks the lock after all")
+	check(gs.get_flag("note_slipped"), "the note came too")
+
+	# Started at the nursery lock (part = 6 in game_config.cfg).
+	main.queue_free()
+	await frames(5)
+	gs.clear_flags()
+	gs.player_positions.clear()
+	gs.checkpoint_id = ""
+	said.clear()
+	main = load("res://scenes/main.tscn").instantiate()
+	main.start_part = 6
+	main.chase_on = false
+	root.add_child(main)
+	await frames(20)
+	killer = main.get_node("PastOverlay/Killer")
+	check(killer.is_kneeling() and killer.global_position.distance_to(Vector3(2.6, 0, 4.25)) < 0.1, "part 6: he is already kneeling at the nursery door")
+	check(main.get_node("CondoShell/nursery_door").is_locked() and gs.get_flag("master_door_open"), "still locked, the bedroom searched")
+	check(main.get_node("Player").global_position.distance_to(Vector3(4.4, 0, 2.6)) < 0.1, "the player is in the bathroom")
+	Engine.time_scale = 4.0
+	check(await until(func(): return said.any(func(t): return "knocks" in t), 600), "then 2A knocks")
+	check(await until(func(): return gs.get_flag("nursery_unlocked"), 2500), "and the lock gives in the end")
 
 	Engine.time_scale = 1.0
 	print("\n%d failure(s)" % fails)

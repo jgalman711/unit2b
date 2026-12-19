@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://props/letter.gd" id="1_letter"]
+[ext_resource type="Script" path="res://props/wife_phone.gd" id="1_letter"]
 [ext_resource type="Resource" path="res://dialogue/letters/wife_phone.tres" id="2_text"]
+[ext_resource type="Resource" path="res://props/puzzle_data.tres" id="9_puzzles"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_clothes"]
 albedo_color = Color(0.62, 0.45, 0.72, 1)
@@ -150,6 +151,7 @@ script = ExtResource("1_letter")
 letter = ExtResource("2_text")
 prompt = "Look at her phone"
 learns = "phone_locked_known"
+puzzles = ExtResource("9_puzzles")
 needs_flag = "body_found"
 editor_description = "On her lap, under her hand."
 

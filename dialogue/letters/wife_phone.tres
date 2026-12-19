@@ -1,12 +1,26 @@
-[gd_resource type="Resource" script_class="LetterText" format=3]
+[gd_resource type="Resource" script_class="PhoneText" format=3]
 
-[ext_resource type="Script" path="res://dialogue/letter_text.gd" id="1_letter"]
+[ext_resource type="Script" path="res://dialogue/phone_text.gd" id="1_phone"]
 
 [resource]
-script = ExtResource("1_letter")
+script = ExtResource("1_phone")
+messages = "Hubby · 2 hours ago
+On my way home. Can't wait to see you.
+
+Hubby · Yesterday
+You're not answering. Are you okay?
+
+Hubby · 3 days ago
+Landed! Goodnight, love you."
+missed_calls = "Hubby · Yesterday
+6 missed calls
+
+Unknown number · 3 days ago
+2 missed calls"
+no_service = "Call failed. No service."
+called_text = ""
 id = "wife_phone"
 is_draft = true
 text = "3 messages
 
 8 missed calls"
-on_phone = true

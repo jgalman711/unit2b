@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## First-person player: walk, sprint, crouch, mouse look, flashlight, and a
 ## raycast that finds interactables (any node with interact() and get_prompt()).
 ## Once he has the mirror a key uses it anywhere; it only shows while he does.
+## The same goes for his wife's phone.
 
 const WORLD_LAYER := 1
 ## Where he holds the mirror to look into it, and where it comes up from, seen
@@ -60,7 +61,9 @@ func _ready() -> void:
 	Events.conversation_started.connect(_on_conversation_started)
 	Events.conversation_ended.connect(_on_conversation_ended)
 	Events.letter_opened.connect(func(_letter: LetterText) -> void: _reading = true)
-	Events.letter_closed.connect(_on_letter_closed)
+	Events.letter_closed.connect(func(_id: String) -> void: _put_down())
+	Events.held_view_opened.connect(func() -> void: _reading = true)
+	Events.held_view_closed.connect(_put_down)
 	_capture_mouse(true)
 
 
@@ -133,6 +136,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_focused.interact(self)
 	elif event.is_action_pressed("use_mirror") and _has_mirror():
 		Events.mirror_used.emit()
+	elif event.is_action_pressed("use_phone") and WifePhone.is_taken(GameState.timeline):
+		Events.phone_used.emit()
 	elif event.is_action_pressed("flashlight"):
 		_flashlight.visible = not _flashlight.visible
 
@@ -229,7 +234,7 @@ func _on_conversation_ended() -> void:
 	_interact_pause = 0.4
 
 
-func _on_letter_closed(_id: String) -> void:
+func _put_down() -> void:
 	_reading = false
 	_interact_pause = 0.4
 

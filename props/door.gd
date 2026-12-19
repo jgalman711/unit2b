@@ -7,7 +7,8 @@ extends Node3D
 ## "<door_id>_open".
 ##
 ## With `present_ajar_flag` set, the door in the present is unlocked and stands
-## slightly open while that flag is true, until he moves it there.
+## slightly open while that flag is true, until he moves it there. How it stands
+## that night does not matter then.
 
 const SWING_TIME := 0.45
 ## He locked the front door that night. The killer then comes in by the balcony.
@@ -29,7 +30,7 @@ const FRONT_LOCKED_FLAG := "front_locked"
 ## In the present, while this GameState flag is true: unlocked, and ajar until he
 ## moves it. Empty = never.
 @export var present_ajar_flag := ""
-@export var ajar_angle_deg := 14.0
+@export var ajar_angle_deg := 25.0
 ## Along the wall from the hinge, in metres.
 @export var width := 0.8
 
@@ -45,6 +46,8 @@ func _ready() -> void:
 
 
 func is_open() -> bool:
+	if _open_in_present():
+		return GameState.get_flag(_moved_flag(), false)
 	return GameState.get_flag(_open_flag(), false)
 
 
@@ -91,8 +94,9 @@ func interact(_player: Node) -> void:
 	if is_locked():
 		Events.message_shown.emit("It's locked.")
 		return
-	if present_ajar_flag != "" and GameState.timeline == GameState.Timeline.PRESENT:
-		GameState.set_flag(_moved_flag(), true)
+	if _open_in_present():
+		GameState.set_flag(_moved_flag(), not is_open())
+		return
 	GameState.set_flag(_open_flag(), not is_open())
 
 
@@ -112,7 +116,7 @@ func _open_flag() -> String:
 	return "%s_open" % door_id
 
 
-## Set in the present only, once he has opened or closed it there.
+## Set in the present only, once he has moved it there: true = open, false = shut.
 func _moved_flag() -> String:
 	return "%s_moved" % door_id
 
@@ -125,7 +129,7 @@ func _open_in_present() -> bool:
 func _target_angle() -> float:
 	if is_open():
 		return deg_to_rad(open_angle_deg)
-	if _open_in_present() and not GameState.get_flag(_moved_flag(), false):
+	if _open_in_present() and GameState.get_flag(_moved_flag(), null) == null:
 		return deg_to_rad(ajar_angle_deg * signf(open_angle_deg))
 	return 0.0
 
