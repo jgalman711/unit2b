@@ -2,7 +2,7 @@ class_name Killer
 extends CharacterBody3D
 ## Placeholder for the killer: a standing figure. He shows up and walks where he
 ## is sent (Act 2: the break-in, scenes/act2/break_in.gd; the hunt,
-## scenes/act2/hunt.gd), kneels, stands still for a while, and runs after
+## scenes/act2/hunt.gd), kneels, raises his blade, and runs after
 ## someone. What he does and when is up to those scripts.
 ##
 ## Walking goes straight from point to point through anything, so the points
@@ -16,6 +16,11 @@ const WALK_SPEED := 1.3
 ## Above his feet.
 const EYE_HEIGHT := 1.7
 const KNEEL_DROP := 0.5
+## His right arm, hanging from the shoulder; degrees raised forward with the blade.
+const SHOULDER := Vector3(0.33, 1.613, 0.0)
+const ARM_LENGTH := 0.768
+const RAISED_DEG := 160.0
+const RAISE_TIME := 0.5
 
 ## Off = not there yet: not drawn, not solid.
 @export var present_at_start := true
@@ -23,13 +28,16 @@ const KNEEL_DROP := 0.5
 ## The points he still has to pass.
 var _way: Array[Vector3] = []
 var _player: Node3D = null
+var _blade_raised := false
 ## Running: where to, and how fast; below 0 = not running.
 var _run_to := Vector3.ZERO
 var _run_speed := -1.0
-## Seconds left standing still.
-var _hold := 0.0
+var _arm_deg := 0.0
+var _arm_tween: Tween
 
 @onready var _figure: Node3D = $Figure
+@onready var _arm: Node3D = $Figure/ArmR
+@onready var _blade: Node3D = $Figure/ArmR/Blade
 
 
 func _ready() -> void:
@@ -63,11 +71,6 @@ func stop() -> void:
 	velocity = Vector3.ZERO
 
 
-## Stands still for `seconds`, then goes on with what he was doing.
-func hold(seconds: float) -> void:
-	_hold = maxf(_hold, seconds)
-
-
 func is_walking() -> bool:
 	return not _way.is_empty()
 
@@ -88,15 +91,37 @@ func is_kneeling() -> bool:
 	return _figure.position.y < 0.0
 
 
+## Ready to strike, or the arm down again and the blade put away.
+func raise_blade(up: bool) -> void:
+	if up == is_blade_raised():
+		return
+	if _arm_tween:
+		_arm_tween.kill()
+	_blade.visible = true
+	_arm_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_arm_tween.tween_method(_set_arm, _arm_deg, RAISED_DEG if up else 0.0, RAISE_TIME)
+	if not up:
+		_arm_tween.tween_callback(_blade.hide)
+	_blade_raised = up
+
+
+func is_blade_raised() -> bool:
+	return _blade_raised
+
+
+func _set_arm(degrees: float) -> void:
+	_arm_deg = degrees
+	var angle := deg_to_rad(degrees)
+	_arm.rotation.x = angle
+	_arm.position = SHOULDER + Vector3(0.0, -cos(angle), -sin(angle)) * ARM_LENGTH / 2.0
+
+
 func face(point: Vector3) -> void:
 	var to := point - global_position
 	global_rotation.y = atan2(-to.x, -to.z)
 
 
 func _physics_process(delta: float) -> void:
-	if _hold > 0.0:
-		_hold -= delta
-		return
 	if is_running():
 		_run(delta)
 		return

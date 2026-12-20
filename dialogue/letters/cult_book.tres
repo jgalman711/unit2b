@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LetterText" format=3]
+
+[ext_resource type="Script" path="res://dialogue/letter_text.gd" id="1_letter"]
+[ext_resource type="Texture2D" path="res://props/cult_book_cover.svg" id="2_cover"]
+
+[resource]
+script = ExtResource("1_letter")
+id = "cult_book"
+is_draft = true
+text = ""
+picture = ExtResource("2_cover")

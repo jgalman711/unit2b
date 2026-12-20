@@ -1,0 +1,247 @@
+extends SceneTree
+## Act 2, calling the police: the diary in the nursery, the box opened with the
+## password from the present, the sign on the cult's book, her phone's pattern,
+## and the phone itself in both timelines. The killer does not notice the player
+## here. Run from the repo root: godot --headless -s tests/phone_test.gd
+
+var fails := 0
+var player: CharacterBody3D
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(cond: bool, what: String) -> void:
+	print(("PASS  " if cond else "FAIL  ") + what)
+	if not cond: fails += 1
+
+func frames(n: int) -> void:
+	for i in n: await physics_frame
+
+func press(action: String) -> void:
+	for down in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = down
+		Input.parse_input_event(event)
+
+func type(digits: String) -> void:
+	for digit in digits:
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_0 + int(digit)
+		event.pressed = true
+		Input.parse_input_event(event)
+		await frames(3)
+
+## Stands him somewhere, looking at a point.
+func aim(from: Vector3, at: Vector3) -> void:
+	var to := at - (from + Vector3.UP * 1.6)
+	player.place(from, atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+	await frames(30)
+
+## Draws over the dots on the phone's pad with the mouse, as the engine sends it.
+func draw_pattern(pad, dots: Array) -> void:
+	for i in dots.size():
+		var event: InputEvent
+		if i == 0:
+			event = InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = true
+		else:
+			event = InputEventMouseMotion.new()
+		event.position = pad.dot(dots[i])
+		pad._gui_input(event)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.position = pad.dot(dots[-1])
+	pad._gui_input(up)
+
+func button(under: Node, text: String) -> Button:
+	for each in under.find_children("*", "Button", true, false):
+		if each.text == text: return each
+	return null
+
+func texts(under: Node) -> String:
+	var all := ""
+	for each in under.find_children("*", "Label", true, false): all += each.text + "|"
+	return all
+
+func _run() -> void:
+	var gs = root.get_node("GameState")
+	var dialogue = root.get_node("Dialogue")
+	var said := []
+	root.get_node("Events").subtitle_changed.connect(func(line): if line != null: said.append(line.text))
+	var called := [0]
+	root.get_node("Events").police_called.connect(func(): called[0] += 1)
+	var main = load("res://scenes/main.tscn").instantiate()
+	main.start_part = 5
+	main.chase_on = false
+	root.add_child(main)
+	player = main.get_node("Player")
+	await frames(10)
+	var hud = main.find_child("LetterView", true, false).get_parent()
+	var letter = hud.get_node("LetterView")
+	var lock = hud.get_node("CodeLockView")
+	var view = hud.get_node("PhoneView")
+	var box = main.get_node("CondoShell/Box")
+	var phone = main.get_node("PastOverlay/Phone")
+	gs.set_flag("nursery_unlocked", true)
+
+	# Her phone, charging on the nightstand: his once she has gone out without it.
+	press("use_phone")
+	await frames(10)
+	check(player.can_act(), "without her phone the key does nothing")
+	var shown := []
+	root.get_node("Events").message_shown.connect(func(text): shown.append(text))
+	gs.set_flag("wife_left", false)
+	await aim(Vector3(11.0, 0, 4.4), phone.global_position)
+	check(player._prompt == "Look at her phone", "her phone is on the nightstand; while she is there he can only look (got '%s')" % player._prompt)
+	gs.set_flag("wife_left", true)
+	await frames(5)
+	check(player._prompt == "Pick up her phone", "once she is gone he can pick it up (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	await frames(5)
+	check(gs.get_flag("phone_taken") and not phone.is_visible_in_tree() and shown.back() == "[R]  Use her phone", "he has it, and is told how to use it")
+
+	# He can draw on it before he knows the sign.
+	press("use_phone")
+	await frames(40)
+	check(view.visible and not letter.visible and texts(view).contains("2 missed calls") and not texts(view).contains("messages"), "locked; that night only two missed calls")
+	draw_pattern(view.screen.pad, [1, 2, 3, 6])
+	check(view.screen.pad._pattern.size() == 4 and not gs.knows("cult_sign_known") and not gs.get_flag("phone_unlocked"), "he can draw before he has seen the sign; a wrong pattern is refused")
+	draw_pattern(view.screen.pad, [5, 4, 7, 8, 9, 6, 3, 2, 1])
+	check(gs.get_flag("phone_unlocked"), "the right one opens it even then")
+	gs.set_flag("phone_unlocked", false)
+	press("use_phone")
+	await frames(40)
+	check(player.can_act() and not view.visible, "the same key puts it away")
+
+	# What she tried to do.
+	var nursery = main.get_node("PastOverlay/Nursery")
+	await aim(Vector3(1.0, 0, 2.8), nursery.get_node("Diary").global_position)
+	check(player._prompt == "Read the diary", "her diary is in the nursery (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	await frames(40)
+	check(letter.visible and letter._text.text.contains("my daughter"), "she tried to bring their daughter back")
+	press("interact")
+	await frames(40)
+	for thing in ["Dress", "Bowl"]:
+		await aim(Vector3(2.2, 0, 2.35), nursery.get_node(thing).global_position)
+		check(player._focused == nursery.get_node(thing), "he can look at the ritual: %s" % thing)
+
+	# The box.
+	await aim(Vector3(1.0, 0, 2.95), box.global_position + Vector3(0, 0.3, 0))
+	check(player._prompt == "Box (locked)" and not box.get_node("Book").visible, "the box is locked")
+	player._focused.interact(player)
+	await frames(30)
+	check(lock.visible and not player.can_act(), "its lock has four wheels")
+	await type("1234")
+	check(lock.visible and not gs.get_flag("box_opened"), "wrong numbers do nothing")
+	press("interact")
+	await frames(30)
+	check(not lock.visible and player.can_act() and not gs.get_flag("box_opened"), "E leaves it")
+	player._focused.interact(player)
+	await frames(30)
+	var code: String = box.puzzles.box_password
+	for wheel in 3:
+		lock.set_digit(wheel, int(code[wheel]))
+	for i in int(code[3]):
+		lock.find_children("*", "Button", true, false)[6].pressed.emit()
+	await frames(60)
+	check(gs.get_flag("box_opened") and not lock.visible and player.can_act(), "the password from the present opens it")
+	check(box.get_node("Book").visible and box.get_node("Open").visible, "the cult's book lies inside")
+	check(player._prompt == "Look at the book", "he can look at it (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	await frames(40)
+	check(letter.visible and letter._picture.visible and not letter._paper.visible, "its cover, with the sign")
+	press("interact")
+	await frames(40)
+	check(gs.knows("cult_sign_known"), "now he knows the sign")
+
+	# The phone.
+	press("use_phone")
+	await frames(30)
+	check(view.visible and not letter.visible, "now he can draw on the phone")
+	draw_pattern(view.screen.pad, [1, 2, 3])
+	check(not gs.get_flag("phone_unlocked"), "a wrong pattern is refused")
+	await frames(60)
+	draw_pattern(view.screen.pad, [1, 3, 9, 7, 4, 5])
+	await frames(5)
+	check(gs.get_flag("phone_unlocked"), "the sign unlocks it")
+	var screen = view.screen
+	check(button(screen, "Phonebook") != null and button(screen, "Messages") != null, "a phonebook and messages")
+	button(screen, "Messages").pressed.emit()
+	await frames(3)
+	check(texts(screen).contains("No messages"), "his messages are not sent yet")
+	button(screen, "Back").pressed.emit()
+	await frames(3)
+	button(screen, "Phonebook").pressed.emit()
+	await frames(3)
+	gs.set_flag("killer_in", false)
+	button(screen, "Emergency").pressed.emit()
+	await frames(5)
+	check(not view.visible and called[0] == 0 and said.back().begins_with("And tell them what"), "with nobody in the unit there is nothing to report")
+	gs.set_flag("killer_in", true)
+	await frames(30)
+	press("use_phone")
+	await frames(30)
+	check(button(screen, "Phonebook") != null, "it stays unlocked")
+	button(screen, "Phonebook").pressed.emit()
+	await frames(3)
+	button(screen, "Emergency").pressed.emit()
+	await frames(20)
+	check(texts(screen).contains("Calling...") and called[0] == 0, "Emergency rings")
+	press("interact")
+	await frames(150)
+	check(called[0] == 0 and player.can_act(), "putting it away hangs up")
+	press("use_phone")
+	await frames(30)
+	button(screen, "Phonebook").pressed.emit()
+	await frames(3)
+	button(screen, "Emergency").pressed.emit()
+	await frames(150)
+	check(called[0] == 1 and gs.get_flag("police_called"), "he calls the police")
+	check(said.back() == "Police. What is your emergency?" and player.can_act() and not view.visible, "and can move while he talks")
+	press("use_phone")
+	await frames(30)
+	button(screen, "Phonebook").pressed.emit()
+	await frames(3)
+	button(screen, "Emergency").pressed.emit()
+	await frames(150)
+	check(called[0] == 1 and texts(screen).contains("on their way"), "once is enough")
+	press("interact")
+	await frames(40)
+
+	# The present: the same phone, three days later.
+	press("use_mirror")
+	await frames(260)
+	check(gs.timeline == gs.Timeline.PRESENT, "in the present")
+	check(not nursery.is_visible_in_tree() and main.get_node("PresentOverlay/Ransacked/Dress").is_visible_in_tree(), "the diary is gone, the rest of the ritual is there")
+	check(box.get_node("Open").visible and not box.get_node("Book").visible and box.get_prompt() == "Look in the box", "the box is still empty there")
+	phone = main.get_node("PresentOverlay/Phone")
+	press("use_phone")
+	await frames(10)
+	check(phone.is_visible_in_tree() and player.can_act(), "her phone is on the nightstand here: he does not have this one yet")
+	await aim(Vector3(11.0, 0, 4.4), phone.global_position)
+	check(player._prompt == "Pick up her phone", "he can pick it up here too (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	await frames(5)
+	check(not phone.is_visible_in_tree(), "now he has it here as well")
+	press("use_phone")
+	await frames(30)
+	check(view.visible and button(screen, "Messages") != null, "her phone is unlocked here too")
+	button(screen, "Messages").pressed.emit()
+	await frames(3)
+	check(texts(screen).contains("Landed!") and texts(screen).contains("Are you okay?"), "with his messages")
+	button(screen, "Back").pressed.emit()
+	await frames(3)
+	button(screen, "Phonebook").pressed.emit()
+	await frames(3)
+	button(screen, "Emergency").pressed.emit()
+	await frames(150)
+	check(view.visible and called[0] == 1 and texts(screen).contains("No service"), "but no call goes through")
+	root.get_node("Events").player_died.emit()
+	await frames(5)
+	check(not view.visible, "being caught drops it")
+
+	print("\n%d failure(s)" % fails)
+	quit(1 if fails else 0)

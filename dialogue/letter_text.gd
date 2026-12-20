@@ -7,6 +7,5 @@ extends Resource
 ## True while the wording is a placeholder the lore bible has not settled.
 @export var is_draft := true
 @export_multiline var text := ""
-## Notifications on a locked phone, not writing on paper. Each is a block in
-## `text`, with a blank line between. With two lines, the first is who and when.
-@export var on_phone := false
+## Shown instead of writing on paper, e.g. the cover of a book.
+@export var picture: Texture2D

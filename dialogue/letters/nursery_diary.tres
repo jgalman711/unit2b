@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LetterText" format=3]
+
+[ext_resource type="Script" path="res://dialogue/letter_text.gd" id="1_letter"]
+
+[resource]
+script = ExtResource("1_letter")
+id = "nursery_diary"
+is_draft = true
+text = "I have stopped counting the nights.
+
+They said to bring something she wore. I laid her dress in the circle, lit the candles, and read the words out loud until I had no voice left.
+
+She did not come back.
+
+They say it was my fault. I said one word wrong, or I did not want it enough. How could I not want it enough?
+
+He sleeps down the hall. He never comes in here. He doesn't know I still hear her crying.
+
+Tomorrow I will try again. I only want to hold my daughter one more time."

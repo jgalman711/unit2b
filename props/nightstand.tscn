@@ -13,8 +13,16 @@ size = Vector3(0.42, 0.6, 0.4)
 [sub_resource type="BoxShape3D" id="Shape_body"]
 size = Vector3(0.42, 0.6, 0.4)
 
+[sub_resource type="StandardMaterial3D" id="Mat_charger"]
+albedo_color = Color(0.9, 0.9, 0.88, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_cable"]
+material = SubResource("Mat_charger")
+size = Vector3(0.2, 0.006, 0.008)
+
 [node name="Nightstand" type="StaticBody3D"]
-editor_description = "0.45 x 0.6 x 0.4 m, its front towards -x. Two drawers."
+editor_description = "0.45 x 0.6 x 0.4 m, its front towards -x. Two drawers. On it his charger, which he forgot to pack: in both timelines, also when her phone is not on it."
 collision_mask = 0
 
 [node name="Body" type="MeshInstance3D" parent="."]
@@ -32,6 +40,10 @@ drawer_id = "nightstand_top"
 [node name="LowerDrawer" parent="." instance=ExtResource("1_drawer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2125, 0.22, 0)
 drawer_id = "nightstand_lower"
+
+[node name="Charger" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.603, 0)
+mesh = SubResource("Mesh_cable")
 
 [node name="Label" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)

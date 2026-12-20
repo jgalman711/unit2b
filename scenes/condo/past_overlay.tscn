@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://props/letter.gd" id="7_letter"]
 [ext_resource type="Resource" path="res://dialogue/letters/neighbor_note.tres" id="8_note"]
 [ext_resource type="Script" path="res://props/labelled_prop.gd" id="9_prop"]
+[ext_resource type="Texture2D" path="res://scenes/condo/occult_circle.svg" id="10_circle"]
+[ext_resource type="Resource" path="res://dialogue/letters/nursery_diary.tres" id="11_diary"]
+[ext_resource type="Resource" path="res://dialogue/letters/wife_phone_past.tres" id="12_phone_text"]
 
 [sub_resource type="BoxShape3D" id="Shape_doorway"]
 size = Vector3(1, 2.1, 0.1)
@@ -34,6 +37,92 @@ size = Vector3(0.3, 1.2, 1.2)
 
 [sub_resource type="BoxShape3D" id="Shape_shelf"]
 size = Vector3(0.3, 1.2, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wax"]
+albedo_color = Color(0.5, 0.06, 0.05, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="Mesh_candle"]
+material = SubResource("Mat_wax")
+top_radius = 0.03
+bottom_radius = 0.035
+height = 0.16
+
+[sub_resource type="BoxShape3D" id="Shape_symbol"]
+size = Vector3(0.9, 0.9, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="Mat_symbol"]
+transparency = 1
+albedo_color = Color(0.6, 0.03, 0.03, 1)
+albedo_texture = ExtResource("10_circle")
+roughness = 0.8
+
+[sub_resource type="QuadMesh" id="Mesh_symbol"]
+material = SubResource("Mat_symbol")
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dress"]
+albedo_color = Color(0.85, 0.72, 0.74, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_dress"]
+material = SubResource("Mat_dress")
+size = Vector3(0.2, 0.02, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_skirt"]
+material = SubResource("Mat_dress")
+size = Vector3(0.32, 0.016, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_sleeve"]
+material = SubResource("Mat_dress")
+size = Vector3(0.14, 0.016, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_dress"]
+size = Vector3(0.45, 0.12, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bowl"]
+albedo_color = Color(0.3, 0.28, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_bowl"]
+material = SubResource("Mat_bowl")
+top_radius = 0.11
+bottom_radius = 0.06
+height = 0.07
+
+[sub_resource type="StandardMaterial3D" id="Mat_dregs"]
+albedo_color = Color(0.16, 0.03, 0.02, 1)
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="Mesh_dregs"]
+material = SubResource("Mat_dregs")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.004
+
+[sub_resource type="CylinderMesh" id="Mesh_stain"]
+material = SubResource("Mat_dregs")
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.002
+
+[sub_resource type="BoxShape3D" id="Shape_bowl"]
+size = Vector3(0.28, 0.14, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="Mat_diary"]
+albedo_color = Color(0.22, 0.42, 0.95, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_diary"]
+material = SubResource("Mat_diary")
+size = Vector3(0.32, 0.02, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_diary_pages"]
+material = SubResource("Mat_paper")
+size = Vector3(0.3, 0.02, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_diary"]
+size = Vector3(0.4, 0.12, 0.3)
 
 [node name="PastOverlay" type="Node3D"]
 script = ExtResource("5_overlay")
@@ -111,12 +200,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0, 2.95)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 3.0)
 
 [node name="Hunt" type="Node3D" parent="KillerWay"]
-editor_description = "The hunt (hunt.gd): from where the break-in leaves him, in order. metadata/action: look (stands looking at metadata/face), open:<door>, pick:<door> (kneels, picks its lock: nursery_unlocked, opens it), close:<door>, end (stands there, facing metadata/face). He searches the master bedroom, the kitchen, then the nursery, and goes to the front door (user, 2026-12-18)."
+editor_description = "The hunt (hunt.gd): from where the break-in leaves him, in order. metadata/action: look (stands looking at metadata/face), pick:<door> (kneels, picks its lock: nursery_unlocked, opens it), close:<door>. Closed doors on the way he opens. He searches the master bedroom, the kitchen, then the nursery, and then roams (Roam)."
 
 [node name="MasterDoor" type="Marker3D" parent="KillerWay/Hunt"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 5.4)
-metadata/action = "open:master_door"
-metadata/face = Vector3(9.2, 0, 4.8)
 
 [node name="MasterIn" type="Marker3D" parent="KillerWay/Hunt"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 4.3)
@@ -171,7 +258,7 @@ metadata/action = "pick:nursery_door"
 metadata/face = Vector3(2.6, 0, 3.6)
 
 [node name="NurseryIn" type="Marker3D" parent="KillerWay/Hunt"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 3.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 2.9)
 
 [node name="ByCircle" type="Marker3D" parent="KillerWay/Hunt"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, 2.3)
@@ -191,16 +278,143 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 4.25)
 metadata/action = "close:nursery_door"
 metadata/face = Vector3(2.6, 0, 3.6)
 
-[node name="HallWest" type="Marker3D" parent="KillerWay/Hunt"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 4.2)
+[node name="ToFrontDoor" type="Node3D" parent="KillerWay"]
+editor_description = "From the nursery door to the front door's peephole, when 2A knocks (hunt.gd); he goes back the same way."
 
-[node name="Foyer" type="Marker3D" parent="KillerWay/Hunt"]
+[node name="HallWest" type="Marker3D" parent="KillerWay/ToFrontDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 4.25)
+
+[node name="Foyer" type="Marker3D" parent="KillerWay/ToFrontDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 5.4)
 
-[node name="FrontDoor" type="Marker3D" parent="KillerWay/Hunt"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 8.2)
-metadata/action = "end"
-metadata/face = Vector3(1.1, 0, 9.0)
+[node name="Peephole" type="Marker3D" parent="KillerWay/ToFrontDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 8.45)
+
+[node name="Roam" type="Node3D" parent="KillerWay"]
+editor_description = "After the nursery he roams the unit (hunt.gd), at random between the points with metadata/action look (he stands there facing metadata/face). metadata/links: the points he can walk straight to; a link works both ways. Closed doors on the way he opens."
+
+[node name="Hall" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 4.25)
+metadata/links = PackedStringArray("HallWest", "HallBath")
+
+[node name="HallWest" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 4.25)
+metadata/links = PackedStringArray("Foyer")
+
+[node name="HallBath" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 4.25)
+metadata/links = PackedStringArray("BathIn", "HallEast")
+
+[node name="BathIn" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 2.6)
+metadata/action = "look"
+metadata/face = Vector3(4.4, 0, 0.5)
+
+[node name="HallEast" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 4.2)
+metadata/links = PackedStringArray("KitchenWest")
+
+[node name="KitchenWest" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0, 4.2)
+metadata/links = PackedStringArray("IslandNorth", "KitchenIn")
+
+[node name="IslandNorth" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0, 1.95)
+metadata/links = PackedStringArray("ByFridge")
+metadata/action = "look"
+metadata/face = Vector3(6.9, 0, 0.4)
+
+[node name="ByFridge" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0, 1.95)
+metadata/links = PackedStringArray("IslandEast")
+
+[node name="IslandEast" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 0, 2.7)
+metadata/links = PackedStringArray("KitchenIn")
+
+[node name="KitchenIn" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 4.2)
+metadata/links = PackedStringArray("KitchenWay")
+metadata/action = "look"
+metadata/face = Vector3(6.9, 0, 2.7)
+
+[node name="KitchenWay" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 5.6)
+metadata/links = PackedStringArray("MasterDoor", "LivingEast")
+
+[node name="MasterDoor" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 5.5)
+metadata/links = PackedStringArray("MasterIn", "DiningNorth")
+
+[node name="MasterIn" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 4.3)
+metadata/links = PackedStringArray("BedFoot")
+
+[node name="BedFoot" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 4.3)
+metadata/links = PackedStringArray("ByWardrobe")
+metadata/action = "look"
+metadata/face = Vector3(9.5, 0, 3.0)
+
+[node name="ByWardrobe" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 2.1)
+metadata/action = "look"
+metadata/face = Vector3(9.5, 0, 2.0)
+
+[node name="DiningNorth" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0, 5.5)
+metadata/links = PackedStringArray("DiningEast")
+
+[node name="DiningEast" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0, 7.3)
+metadata/links = PackedStringArray("DiningSouth")
+metadata/action = "look"
+metadata/face = Vector3(12.5, 0, 7.0)
+
+[node name="DiningSouth" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0, 7.9)
+metadata/links = PackedStringArray("BehindSofaEast")
+
+[node name="BehindSofaEast" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0, 8.3)
+metadata/links = PackedStringArray("BehindSofaWest", "SofaEast")
+metadata/action = "look"
+metadata/face = Vector3(5.0, 0, 8.2)
+
+[node name="BehindSofaWest" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, 8.3)
+metadata/links = PackedStringArray("LivingWest")
+
+[node name="SofaEast" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0, 7.2)
+metadata/links = PackedStringArray("LivingEast")
+
+[node name="LivingEast" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 6.1)
+metadata/links = PackedStringArray("SofaFront")
+
+[node name="SofaFront" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 6.1)
+metadata/links = PackedStringArray("LivingNorthWest")
+metadata/action = "look"
+metadata/face = Vector3(5.6, 0, 7.3)
+
+[node name="LivingNorthWest" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 6.2)
+metadata/links = PackedStringArray("LivingWest")
+
+[node name="LivingWest" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 7.2)
+metadata/links = PackedStringArray("FoyerMid")
+
+[node name="FoyerMid" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 7.2)
+metadata/links = PackedStringArray("Foyer")
+metadata/action = "look"
+metadata/face = Vector3(0.4, 0, 5.9)
+
+[node name="Foyer" type="Marker3D" parent="KillerWay/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 5.4)
 
 [node name="Doorway" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.05, 9)
@@ -212,7 +426,8 @@ editor_description = "Keeps the player in when the front door is open. Layer 4 d
 shape = SubResource("Shape_doorway")
 
 [node name="Phone" parent="." instance=ExtResource("6_phone")]
-transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 6.6, 0.9, 0.45)
+transform = Transform3D(0.342, 0, 0.94, 0, 1, 0, -0.94, 0, 0.342, 11.58, 0.605, 4.5)
+letter = ExtResource("12_phone_text")
 needs_flag = ""
 
 [node name="NeighborNote" type="StaticBody3D" parent="."]
@@ -245,7 +460,7 @@ collision_layer = 3
 collision_mask = 0
 script = ExtResource("9_prop")
 label = "Shelf"
-message = "Candles, old books, drawings of the same symbols. (The cult's lore: placeholder.)"
+message = "Candles, old books, drawings of the same symbols."
 editor_description = "The nursery as it was: in the past it is always intact. Toppled in the present (present_overlay.tscn, Ransacked/Shelf). Placeholder for the cult's lore."
 
 [node name="Mesh" type="MeshInstance3D" parent="CultShelf"]
@@ -261,4 +476,145 @@ billboard = 1
 modulate = Color(0.45, 0.59, 0.97, 1)
 text = "Shelf"
 font_size = 28
+outline_size = 8
+
+[node name="Nursery" type="Node3D" parent="."]
+editor_description = "The rest of the cult's things as they were that night: see CultShelf."
+
+[node name="Symbol" type="StaticBody3D" parent="Nursery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.5, 0.085)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("9_prop")
+label = "Symbol"
+message = "Painted on the wall, in something dark."
+editor_description = "Placeholder drawing (the symbol is open in the lore bible) and draft message."
+
+[node name="Mesh" type="MeshInstance3D" parent="Nursery/Symbol"]
+cast_shadow = 0
+mesh = SubResource("Mesh_symbol")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Nursery/Symbol"]
+shape = SubResource("Shape_symbol")
+
+[node name="Candle1" type="MeshInstance3D" parent="Nursery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 0.08, 1.68)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle2" type="MeshInstance3D" parent="Nursery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.70, 0.08, 2.05)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle3" type="MeshInstance3D" parent="Nursery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.08, 1.68)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle4" type="MeshInstance3D" parent="Nursery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.08, 0.92)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle5" type="MeshInstance3D" parent="Nursery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.70, 0.08, 0.55)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle6" type="MeshInstance3D" parent="Nursery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 0.08, 0.92)
+mesh = SubResource("Mesh_candle")
+
+[node name="Dress" type="StaticBody3D" parent="Nursery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.012, 1.25)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("9_prop")
+label = "Little dress"
+message = "Her dress. Laid out as if she were lying there."
+editor_description = "Their daughter's, in the middle of the ritual circle: what is left of trying to bring her back. Draft message."
+
+[node name="Body" type="MeshInstance3D" parent="Nursery/Dress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.05)
+mesh = SubResource("Mesh_dress")
+
+[node name="Skirt" type="MeshInstance3D" parent="Nursery/Dress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0.2)
+mesh = SubResource("Mesh_skirt")
+
+[node name="SleeveL" type="MeshInstance3D" parent="Nursery/Dress"]
+transform = Transform3D(0.82, 0, 0.57, 0, 1, 0, -0.57, 0, 0.82, -0.15, 0.01, -0.04)
+mesh = SubResource("Mesh_sleeve")
+
+[node name="SleeveR" type="MeshInstance3D" parent="Nursery/Dress"]
+transform = Transform3D(0.82, 0, -0.57, 0, 1, 0, 0.57, 0, 0.82, 0.15, 0.01, -0.04)
+mesh = SubResource("Mesh_sleeve")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Nursery/Dress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("Shape_dress")
+
+[node name="Label" type="Label3D" parent="Nursery/Dress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(0.45, 0.59, 0.97, 1)
+text = "Little dress"
+font_size = 24
+outline_size = 8
+
+[node name="Bowl" type="StaticBody3D" parent="Nursery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.012, 1.55)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("9_prop")
+label = "Bowl"
+message = "Something dark, dried to the bottom."
+editor_description = "Draft message."
+
+[node name="Mesh" type="MeshInstance3D" parent="Nursery/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+mesh = SubResource("Mesh_bowl")
+
+[node name="Dregs" type="MeshInstance3D" parent="Nursery/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("Mesh_dregs")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Nursery/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("Shape_bowl")
+
+[node name="Label" type="Label3D" parent="Nursery/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(0.45, 0.59, 0.97, 1)
+text = "Bowl"
+font_size = 24
+outline_size = 8
+
+[node name="Diary" type="StaticBody3D" parent="Nursery"]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 0.75, 0.01, 2.2)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_letter")
+letter = ExtResource("11_diary")
+prompt = "Read the diary"
+editor_description = "One page, written by her (dialogue/letters/nursery_diary.tres). Only that night: in the present the killer has taken it with her other papers. On the floor outside the circle, a placeholder place."
+
+[node name="Cover" type="MeshInstance3D" parent="Nursery/Diary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Mesh_diary")
+
+[node name="Pages" type="MeshInstance3D" parent="Nursery/Diary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
+mesh = SubResource("Mesh_diary_pages")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Nursery/Diary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("Shape_diary")
+
+[node name="Label" type="Label3D" parent="Nursery/Diary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(0.45, 0.59, 0.97, 1)
+text = "Diary"
+font_size = 24
 outline_size = 8

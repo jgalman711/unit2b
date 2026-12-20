@@ -143,9 +143,9 @@ func _run() -> void:
 		await aim(spot, letter.global_position)
 		check(player._prompt == "Look at her phone", "he can reach her phone from %s" % spot)
 	player._focused.interact(player)
-	var view = main.get_node("HUD").find_child("LetterView", true, false)
+	var view = main.get_node("HUD").find_child("PhoneView", true, false)
 	check(view.visible and not player.can_act(), "the phone fills the screen and holds him")
-	check(view._phone.visible and not view._paper.visible and view._phone._notices.get_child_count() == 2, "locked, with only how many messages and missed calls")
+	check(view.screen._notices.get_child_count() == 2, "locked, with only how many messages and missed calls")
 	await frames(60)
 	var key := InputEventAction.new()
 	key.action = "interact"

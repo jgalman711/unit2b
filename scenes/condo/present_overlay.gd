@@ -6,20 +6,23 @@ extends Node3D
 ##
 ## Once she has left the unit that night (`Wife.LEFT_FLAG`), she lies by the
 ## front door instead, the torn-open package beside her, and her phone lies where
-## she left it. The nursery is always ransacked here (`Ransacked`); its door is
+## she left it, on the nightstand, until he picks it up here (whether or not he did that night). The nursery is always ransacked here (`Ransacked`); its door is
 ## Door.present_ajar_flag.
 
 @onready var _at_sofa: Node3D = $AtSofa
 @onready var _at_table: Node3D = $AtTable
 @onready var _at_door: Node3D = $AtDoor
 @onready var _note: Node3D = $NeighborNote
-@onready var _phone: Node3D = $Phone
+@onready var _phone: WifePhone = $Phone
 
 
 func _ready() -> void:
 	# She did not take it to the delivery lounge: it lies elsewhere, not in her hand.
 	$AtDoor/WifeBody/Phone.free()
 	Events.flag_changed.connect(_on_flag_changed)
+	Events.phone_used.connect(func() -> void:
+		if GameState.timeline == GameState.Timeline.PRESENT:
+			_phone.use())
 	_update()
 
 
@@ -47,7 +50,7 @@ func _update() -> void:
 	for each: Node3D in [_at_sofa, _at_table, _at_door]:
 		_set_here(each, each == place)
 	_set_here(_note, _door_locked() and EntryWindow.all_locked())
-	_set_here(_phone, _wife_left())
+	_set_here(_phone, _wife_left() and not WifePhone.is_taken(GameState.Timeline.PRESENT))
 
 
 func _set_here(node: Node3D, here: bool) -> void:
@@ -56,5 +59,5 @@ func _set_here(node: Node3D, here: bool) -> void:
 
 
 func _on_flag_changed(flag_name: String, _value: Variant) -> void:
-	if flag_name.ends_with("_locked") or flag_name == Wife.LEFT_FLAG:
+	if flag_name.ends_with("_locked") or flag_name in [Wife.LEFT_FLAG, WifePhone.TAKEN_FLAGS[GameState.Timeline.PRESENT]]:
 		_update()

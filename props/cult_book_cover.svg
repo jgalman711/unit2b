@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="940" viewBox="0 0 700 940">
+<!-- Placeholder cover. The sign is settled: a spiral in one line, the phone's pattern (puzzle_data.tres). -->
+<rect width="700" height="940" rx="14" fill="#1d110d"/>
+<rect x="0" y="0" width="64" height="940" rx="14" fill="#120a08"/>
+<rect x="96" y="34" width="570" height="872" rx="8" fill="none" stroke="#3a241a" stroke-width="6"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M211 300 H551 V640 H211 V470 H381" stroke="#0c0605" stroke-width="42"/>
+<path d="M211 300 H551 V640 H211 V470 H381" stroke="#8d1f17" stroke-width="22"/>
+</g>
+</svg>

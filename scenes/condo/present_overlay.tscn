@@ -63,6 +63,86 @@ size = Vector3(1.2, 0.3, 0.3)
 material = SubResource("Mat_paper")
 size = Vector3(0.21, 0.003, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="Mat_wax"]
+albedo_color = Color(0.5, 0.06, 0.05, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="Mesh_candle"]
+material = SubResource("Mat_wax")
+top_radius = 0.03
+bottom_radius = 0.035
+height = 0.16
+
+[sub_resource type="BoxShape3D" id="Shape_symbol"]
+size = Vector3(0.9, 0.9, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="Mat_symbol"]
+transparency = 1
+albedo_color = Color(0.6, 0.03, 0.03, 1)
+albedo_texture = ExtResource("2_circle")
+roughness = 0.8
+
+[sub_resource type="QuadMesh" id="Mesh_symbol"]
+material = SubResource("Mat_symbol")
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="Mat_page_symbol"]
+transparency = 1
+albedo_color = Color(0.12, 0.02, 0.02, 1)
+albedo_texture = ExtResource("2_circle")
+
+[sub_resource type="PlaneMesh" id="Mesh_page_symbol"]
+material = SubResource("Mat_page_symbol")
+size = Vector2(0.17, 0.17)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dress"]
+albedo_color = Color(0.85, 0.72, 0.74, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_dress"]
+material = SubResource("Mat_dress")
+size = Vector3(0.2, 0.02, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_skirt"]
+material = SubResource("Mat_dress")
+size = Vector3(0.32, 0.016, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_sleeve"]
+material = SubResource("Mat_dress")
+size = Vector3(0.14, 0.016, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_dress"]
+size = Vector3(0.45, 0.12, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bowl"]
+albedo_color = Color(0.3, 0.28, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_bowl"]
+material = SubResource("Mat_bowl")
+top_radius = 0.11
+bottom_radius = 0.06
+height = 0.07
+
+[sub_resource type="StandardMaterial3D" id="Mat_dregs"]
+albedo_color = Color(0.16, 0.03, 0.02, 1)
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="Mesh_dregs"]
+material = SubResource("Mat_dregs")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.004
+
+[sub_resource type="CylinderMesh" id="Mesh_stain"]
+material = SubResource("Mat_dregs")
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.002
+
+[sub_resource type="BoxShape3D" id="Shape_bowl"]
+size = Vector3(0.28, 0.14, 0.28)
+
 [node name="PresentOverlay" type="Node3D"]
 script = ExtResource("4_overlay")
 
@@ -175,10 +255,10 @@ font_size = 28
 outline_size = 8
 
 [node name="Phone" parent="." instance=ExtResource("7_phone")]
-transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 6.6, 0.9, 0.45)
+transform = Transform3D(0.342, 0, 0.94, 0, 1, 0, -0.94, 0, 0.342, 11.58, 0.605, 4.5)
 
 [node name="Ransacked" type="Node3D" parent="."]
-editor_description = "The nursery in the present: always ransacked (the killer destroyed the cult's things after killing her). Placeholder debris; the lore bible has not settled what is left of the ritual circles."
+editor_description = "The nursery in the present: always ransacked (the killer went through the cult's things after killing her). He took the bible and the books; the circle, the symbol on the wall, candles and torn pages are still there (user, 2026-12-18: occult stuff and the empty box). Placeholders."
 
 [node name="Shelf" type="StaticBody3D" parent="Ransacked"]
 transform = Transform3D(0.174, 0, -0.985, 0, 1, 0, 0.985, 0, 0.174, 0.6, 0.15, 1.9)
@@ -219,3 +299,131 @@ mesh = SubResource("Mesh_page")
 [node name="Page4" type="MeshInstance3D" parent="Ransacked"]
 transform = Transform3D(0.71, 0, -0.71, 0, 1, 0, 0.71, 0, 0.71, 2.4, 0.004, 1.3)
 mesh = SubResource("Mesh_page")
+
+[node name="Drawing" type="MeshInstance3D" parent="Ransacked/Page1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_page_symbol")
+
+[node name="Drawing" type="MeshInstance3D" parent="Ransacked/Page2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_page_symbol")
+
+[node name="Drawing" type="MeshInstance3D" parent="Ransacked/Page3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_page_symbol")
+
+[node name="Drawing" type="MeshInstance3D" parent="Ransacked/Page4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_page_symbol")
+
+[node name="Symbol" type="StaticBody3D" parent="Ransacked"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.5, 0.085)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("8_prop")
+label = "Symbol"
+message = "Someone tried to scrape it off."
+editor_description = "The same one as that night (past_overlay.tscn). Placeholder drawing and draft message."
+
+[node name="Mesh" type="MeshInstance3D" parent="Ransacked/Symbol"]
+cast_shadow = 0
+mesh = SubResource("Mesh_symbol")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ransacked/Symbol"]
+shape = SubResource("Shape_symbol")
+
+[node name="Candle1" type="MeshInstance3D" parent="Ransacked"]
+transform = Transform3D(0, 0.432, 0.902, 1, 0, 0, 0, 0.902, -0.432, 2.40, 0.035, 1.78)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle2" type="MeshInstance3D" parent="Ransacked"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.70, 0.08, 2.05)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle3" type="MeshInstance3D" parent="Ransacked"]
+transform = Transform3D(0, -0.997, -0.076, 1, 0, 0, 0, -0.076, 0.997, 0.93, 0.035, 1.67)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle4" type="MeshInstance3D" parent="Ransacked"]
+transform = Transform3D(0, -0.432, -0.902, 1, 0, 0, 0, -0.902, 0.432, 1.00, 0.035, 0.82)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle5" type="MeshInstance3D" parent="Ransacked"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.70, 0.08, 0.55)
+mesh = SubResource("Mesh_candle")
+
+[node name="Candle6" type="MeshInstance3D" parent="Ransacked"]
+transform = Transform3D(0, 0.997, 0.076, 1, 0, 0, 0, 0.076, -0.997, 2.47, 0.035, 0.93)
+mesh = SubResource("Mesh_candle")
+
+[node name="Dress" type="StaticBody3D" parent="Ransacked"]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 2.3, 0.012, 2.2)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("8_prop")
+label = "Little dress"
+message = "Her dress. Someone has walked over it."
+editor_description = "Laid out in the circle that night (past_overlay.tscn). Draft message."
+
+[node name="Body" type="MeshInstance3D" parent="Ransacked/Dress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.05)
+mesh = SubResource("Mesh_dress")
+
+[node name="Skirt" type="MeshInstance3D" parent="Ransacked/Dress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0.2)
+mesh = SubResource("Mesh_skirt")
+
+[node name="SleeveL" type="MeshInstance3D" parent="Ransacked/Dress"]
+transform = Transform3D(0.82, 0, 0.57, 0, 1, 0, -0.57, 0, 0.82, -0.15, 0.01, -0.04)
+mesh = SubResource("Mesh_sleeve")
+
+[node name="SleeveR" type="MeshInstance3D" parent="Ransacked/Dress"]
+transform = Transform3D(0.82, 0, -0.57, 0, 1, 0, 0.57, 0, 0.82, 0.15, 0.01, -0.04)
+mesh = SubResource("Mesh_sleeve")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ransacked/Dress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("Shape_dress")
+
+[node name="Label" type="Label3D" parent="Ransacked/Dress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(0.45, 0.59, 0.97, 1)
+text = "Little dress"
+font_size = 24
+outline_size = 8
+
+[node name="Bowl" type="StaticBody3D" parent="Ransacked"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.012, 1.55)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("8_prop")
+label = "Bowl"
+message = "Knocked over. Whatever was in it dried long ago."
+editor_description = "Upright that night (past_overlay.tscn). Draft message."
+
+[node name="Mesh" type="MeshInstance3D" parent="Ransacked/Bowl"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("Mesh_bowl")
+
+[node name="Stain" type="MeshInstance3D" parent="Ransacked/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0, 0.02)
+mesh = SubResource("Mesh_stain")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ransacked/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("Shape_bowl")
+
+[node name="Label" type="Label3D" parent="Ransacked/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(0.45, 0.59, 0.97, 1)
+text = "Bowl"
+font_size = 24
+outline_size = 8

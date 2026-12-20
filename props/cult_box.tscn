@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://props/cult_box.gd" id="1_box"]
 [ext_resource type="Resource" path="res://props/puzzle_data.tres" id="2_puzzles"]
 [ext_resource type="Resource" path="res://dialogue/lines/act1_box.tres" id="3_look"]
+[ext_resource type="Resource" path="res://dialogue/letters/cult_book.tres" id="4_book"]
+[ext_resource type="Texture2D" path="res://props/cult_book_cover.svg" id="5_cover"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_box"]
 albedo_color = Color(0.22, 0.42, 0.95, 1)
@@ -35,6 +37,22 @@ size = Vector3(0.46, 0.3, 0.02)
 material = SubResource("Mat_box")
 size = Vector3(0.46, 0.3, 0.02)
 
+[sub_resource type="StandardMaterial3D" id="Mat_book"]
+albedo_color = Color(0.11, 0.06, 0.05, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_book"]
+material = SubResource("Mat_book")
+size = Vector3(0.22, 0.06, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_cover"]
+albedo_texture = ExtResource("5_cover")
+roughness = 0.8
+
+[sub_resource type="PlaneMesh" id="Mesh_cover"]
+material = SubResource("Mat_cover")
+size = Vector2(0.22, 0.3)
+
 [node name="Box" type="StaticBody3D"]
 editor_description = "0.5 x 0.35 m, its front towards +x, the lid hinged at the back."
 collision_layer = 3
@@ -42,7 +60,7 @@ collision_mask = 0
 script = ExtResource("1_box")
 puzzles = ExtResource("2_puzzles")
 look_lines = ExtResource("3_look")
-locked_message = "It's locked. It needs four numbers."
+book = ExtResource("4_book")
 
 [node name="Bottom" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
@@ -88,6 +106,18 @@ modulate = Color(0.95, 0.93, 0.85, 1)
 text = "0000"
 font_size = 96
 outline_size = 0
+
+[node name="Book" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.24, 0)
+editor_description = "The cult's bible, only in the past (cult_box.gd). Its top turned to the box's back, so it reads the right way round from the front."
+
+[node name="Pages" type="MeshInstance3D" parent="Book"]
+mesh = SubResource("Mesh_book")
+
+[node name="Cover" type="MeshInstance3D" parent="Book"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_cover")
 
 [node name="Face" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.5, 0)

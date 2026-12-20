@@ -1,6 +1,6 @@
 class_name LetterView
 extends Control
-## Shows a letter, or a phone's lock screen, over the whole screen until E or a click puts it down.
+## Shows a letter or a picture over the whole screen until E or a click puts it down.
 
 const PAPER_WIDTH := 820.0
 const PAPER_COLOUR := Color(0.91, 0.87, 0.77)
@@ -13,7 +13,7 @@ var _letter: LetterText = null
 var _age := 0.0
 var _text: Label
 var _paper: PanelContainer
-var _phone: PhoneScreen
+var _picture: TextureRect
 
 
 func _init() -> void:
@@ -33,9 +33,10 @@ func _init() -> void:
 	column.add_theme_constant_override("separation", 18)
 	centre.add_child(column)
 
-	_phone = PhoneScreen.new()
-	_phone.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(_phone)
+	_picture = TextureRect.new()
+	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(_picture)
 	_paper = PanelContainer.new()
 	_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
@@ -94,12 +95,10 @@ func close() -> void:
 func _open(letter: LetterText) -> void:
 	_letter = letter
 	_age = 0.0
-	_paper.visible = not letter.on_phone
-	_phone.visible = letter.on_phone
-	if letter.on_phone:
-		_phone.show_notices(letter.text)
-	else:
-		_text.text = letter.text
+	_paper.visible = letter.picture == null
+	_picture.visible = letter.picture != null
+	_picture.texture = letter.picture
+	_text.text = letter.text
 	visible = true
 
 

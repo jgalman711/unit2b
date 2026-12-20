@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PhoneText" format=3]
+
+[ext_resource type="Script" path="res://dialogue/phone_text.gd" id="1_phone"]
+
+[resource]
+script = ExtResource("1_phone")
+messages = ""
+missed_calls = "Unknown number · Today
+2 missed calls"
+no_service = ""
+called_text = "They are on their way."
+id = "wife_phone_past"
+is_draft = true
+text = "2 missed calls"

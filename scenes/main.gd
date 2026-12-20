@@ -22,6 +22,9 @@ const LAST_PART := 3
 const BREAK_IN_PART := 4
 ## Started once the killer is in.
 const HUNT_PART := 5
+## For testing: the hunt, from when he kneels at the nursery door.
+const LOCKPICK_START := 6
+const LOCKPICK_MARKER := &"NurseryDoor"
 ## The checkpoint saved as each part starts, and the part it goes back to.
 const CHECKPOINTS := {2: "first_trip"}
 const POWER_CUT_FLAG := "power_cut"
@@ -40,6 +43,9 @@ const PowerOffEnvironment := preload("res://scenes/condo/env_power_off.tres")
 
 ## The part to start with; -1 = the one in game_config.cfg. Tests set it.
 @export var start_part := -1
+## Off = the killer never notices the player. Read from game_config.cfg, unless
+## start_part is set: tests do not depend on that file.
+@export var chase_on := true
 ## Off = the unit without its story, for walking round and for tests.
 @export var play_story := true
 @export_group("Travelling")
@@ -95,6 +101,8 @@ func _ready() -> void:
 		if flag_name == Wife.LEFT_FLAG and value == true:
 			_start_aftermath())
 	_add_overlays()
+	if start_part < 0:
+		chase_on = _configured_chase()
 	_first_part = start_part if start_part >= 0 else _configured_part()
 	_begin(_first_part)
 
@@ -133,6 +141,8 @@ func _begin(part: int) -> void:
 			_set_first_trip_done()
 			_set_act1_done()
 			_set_break_in_done()
+			if part == LOCKPICK_START:
+				_set_at_nursery()
 			_enter(GameState.Timeline.PAST, _hunt_start)
 			_start_part(HUNT_PART)
 
@@ -147,8 +157,16 @@ static func _configured_part() -> int:
 	if act >= 2:
 		if act > 2:
 			push_warning("game_config.cfg: act %d is not built yet, starting Act 2" % act)
-		return HUNT_PART if int(config.get_value("start", "part", BREAK_IN_PART)) == HUNT_PART else BREAK_IN_PART
+		var part := int(config.get_value("start", "part", BREAK_IN_PART))
+		return part if part in [HUNT_PART, LOCKPICK_START] else BREAK_IN_PART
 	return clampi(int(config.get_value("start", "part", 1)), 1, LAST_PART)
+
+
+static func _configured_chase() -> bool:
+	var config := ConfigFile.new()
+	if config.load(CONFIG_PATH) != OK:
+		return true
+	return bool(config.get_value("testing", "chase", true))
 
 
 func _start_intro() -> void:
@@ -197,7 +215,8 @@ func _start_part(part: int) -> void:
 			_part_node = HuntScene.instantiate()
 			add_child(_part_node)
 			var past: Node3D = _overlays[GameState.Timeline.PAST]
-			(_part_node as Hunt).begin(_player, past.get_node("Killer"), $CondoShell, past.get_node("KillerWay"))
+			(_part_node as Hunt).begin(_player, past.get_node("Killer"), $CondoShell, past.get_node("KillerWay"), chase_on,
+					LOCKPICK_MARKER if _first_part == LOCKPICK_START else &"")
 
 
 ## Once she has left the unit that night, for the rest of the game.
@@ -206,7 +225,7 @@ func _start_aftermath() -> void:
 		return
 	_aftermath = AftermathScene.instantiate()
 	add_child(_aftermath)
-	_aftermath.begin(_player, _overlays[GameState.Timeline.PRESENT].body_face())
+	_aftermath.begin(_player)
 
 
 ## What his homecoming leaves behind, for starting after it.
@@ -246,6 +265,13 @@ func _set_break_in_done() -> void:
 	var past: Node3D = _overlays[GameState.Timeline.PAST]
 	past.get_node("Killer").appear(past.get_node("KillerWay/%s_inside/Stop" % EntryWindow.LIVING).global_position)
 	GameState.store_player_position(GameState.Timeline.PAST, _hunt_start.global_position, _hunt_start.global_rotation.y)
+
+
+## He has been through the bedroom and the kitchen, and is at the nursery door.
+func _set_at_nursery() -> void:
+	GameState.set_flag("master_door_open", true)
+	var past: Node3D = _overlays[GameState.Timeline.PAST]
+	past.get_node("Killer").appear(past.get_node("KillerWay/Hunt/%s" % LOCKPICK_MARKER).global_position)
 
 
 ## Through the mirror: he looks into it, black, and he opens his eyes on the

@@ -40,6 +40,15 @@ height = 0.275
 material = SubResource("Mat_hair")
 size = Vector3(0.262, 0.324, 0.137)
 
+[sub_resource type="StandardMaterial3D" id="Mat_blade"]
+albedo_color = Color(0.75, 0.75, 0.78, 1)
+metallic = 0.6
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="Mesh_blade"]
+material = SubResource("Mat_blade")
+size = Vector3(0.015, 0.28, 0.05)
+
 [node name="Killer" type="CharacterBody3D"]
 script = ExtResource("1_killer")
 collision_layer = 8
@@ -70,6 +79,12 @@ mesh = SubResource("Mesh_arm")
 [node name="ArmR" type="MeshInstance3D" parent="Figure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 1.229, 0)
 mesh = SubResource("Mesh_arm")
+
+[node name="Blade" type="MeshInstance3D" parent="Figure/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+visible = false
+mesh = SubResource("Mesh_blade")
+editor_description = "Placeholder: what he kills with is open in the lore bible. Only shown while raised (killer.gd, raise_blade)."
 
 [node name="Head" type="MeshInstance3D" parent="Figure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.783, 0)
