@@ -1,8 +1,10 @@
 extends Node3D
-## What is only in the present. Where his wife lies depends on what he did that
-## night: on the sofa, or, if he locked the front door, on the floor by the
-## dining table, with a balcony window open (entry_window.gd). If he locked both of those too,
-## the killer broke one; the neighbor heard, and left a note under the front door.
+## What is only in the present. His wife sits dead on the sofa, also once he has
+## locked the front door that night (the dining-room place was dropped, user
+## 2026-12-21: her body is to change pose with his progress instead, not decided
+## yet); then a balcony window stands open (entry_window.gd). If he locked both
+## of those too, the killer broke one; the neighbor heard, and left a note under
+## the front door.
 ##
 ## Once she has left the unit that night (`Wife.LEFT_FLAG`), she lies by the
 ## front door instead, the torn-open package beside her, and her phone lies where
@@ -10,7 +12,6 @@ extends Node3D
 ## Door.present_ajar_flag.
 
 @onready var _at_sofa: Node3D = $AtSofa
-@onready var _at_table: Node3D = $AtTable
 @onready var _at_door: Node3D = $AtDoor
 @onready var _note: Node3D = $NeighborNote
 @onready var _phone: WifePhone = $Phone
@@ -40,14 +41,12 @@ func _wife_left() -> bool:
 
 
 func _place() -> Node3D:
-	if _wife_left():
-		return _at_door
-	return _at_table if _door_locked() else _at_sofa
+	return _at_door if _wife_left() else _at_sofa
 
 
 func _update() -> void:
 	var place := _place()
-	for each: Node3D in [_at_sofa, _at_table, _at_door]:
+	for each: Node3D in [_at_sofa, _at_door]:
 		_set_here(each, each == place)
 	_set_here(_note, _door_locked() and EntryWindow.all_locked())
 	_set_here(_phone, _wife_left() and not WifePhone.is_taken(GameState.Timeline.PRESENT))

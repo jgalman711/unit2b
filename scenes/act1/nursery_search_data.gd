@@ -6,9 +6,7 @@ extends Resource
 @export var objective := ""
 
 @export_group("Her body")
-## When he finds her in the new place.
-@export var body_lines: DialogueSequence
-## See Player.sees().
+## When he has seen her still dead (no line, user 2026-12-21); see Player.sees().
 @export var notice_distance := 1.7
 @export var notice_angle := 32.0
 @export var touch_distance := 0.9

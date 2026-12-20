@@ -1,7 +1,7 @@
 class_name NurserySearch
 extends Node3D
-## Act 1, from his return on: locking the door has not saved her; she lies
-## somewhere else. If he locks the balcony windows too, the neighbor's note tells
+## Act 1, from his return on: locking the door has not saved her. Seeing her
+## still dead on the sofa he says nothing (user, 2026-12-21). If he locks the balcony windows too, the neighbor's note tells
 ## him where she would be safe. He sends her there, the power goes out, and Act 1
 ## is over: main.gd starts Act 2 then. The nursery stays locked in this part.
 ##
@@ -25,7 +25,6 @@ var _power_cut_in := -1.0
 func begin(player: Player, face: Node3D) -> void:
 	_player = player
 	_face = face
-	Events.dialogue_finished.connect(_on_dialogue_finished)
 	Events.flag_changed.connect(_on_flag_changed)
 	Objectives.set_objective(data.objective)
 
@@ -45,11 +44,6 @@ func _physics_process(_delta: float) -> void:
 			and _face.is_visible_in_tree() \
 			and _player.sees(_face.global_position, data.notice_distance, data.notice_angle, data.touch_distance):
 		set_physics_process(false)
-		Dialogue.converse(data.body_lines, _face)
-
-
-func _on_dialogue_finished(id: String) -> void:
-	if id == data.body_lines.id:
 		GameState.learn(STILL_DEAD)
 
 

@@ -166,16 +166,6 @@ text = "Occult circle (placeholder)"
 font_size = 24
 outline_size = 8
 
-[node name="AtTable" type="Node3D" parent="."]
-
-[node name="WifeBody" parent="AtTable" instance=ExtResource("3_floor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 0, 7.25)
-
-[node name="OccultCircle" type="MeshInstance3D" parent="AtTable"]
-transform = Transform3D(0.74, 0, 0, 0, 1, 0, 0, 0, 0.74, 7.7, 0.006, 7.25)
-cast_shadow = 0
-mesh = SubResource("Mesh_circle")
-
 [node name="NeighborNote" type="StaticBody3D" parent="."]
 transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 1.15, 0.01, 8)
 collision_layer = 2
