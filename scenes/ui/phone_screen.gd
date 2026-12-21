@@ -1,6 +1,6 @@
 class_name PhoneScreen
 extends PanelContainer
-## His wife's phone: the time, and a page under it. Locked, how many messages
+## His wife's phone: its signal at the top right, the time, and a page under it. Locked, how many messages
 ## and missed calls there are and the pattern it wants. Unlocked: home, the phonebook with its one number, and the
 ## messages.
 
@@ -14,6 +14,7 @@ const WHITE := Color(1, 1, 1, 0.95)
 const EMERGENCY_COLOUR := Color(0.62, 0.1, 0.1)
 
 var pad: PatternPad
+var _bars: HBoxContainer
 var _notices: VBoxContainer
 var _page: VBoxContainer
 
@@ -31,10 +32,28 @@ func _init() -> void:
 
 	var column := _make_column(26)
 	add_child(column)
+	_bars = HBoxContainer.new()
+	_bars.alignment = BoxContainer.ALIGNMENT_END
+	_bars.add_theme_constant_override("separation", 4)
+	_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in 4:
+		var bar := ColorRect.new()
+		bar.custom_minimum_size = Vector2(8, 7 * (i + 1))
+		bar.size_flags_vertical = Control.SIZE_SHRINK_END
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bars.add_child(bar)
+	column.add_child(_bars)
 	column.add_child(_label(TIME_TEXT, 76, WHITE))
+	set_bars(0)
 	_page = _make_column(26)
 	_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_page)
+
+
+## 0 to 4 bars of signal.
+func set_bars(bars: int) -> void:
+	for i in _bars.get_child_count():
+		(_bars.get_child(i) as ColorRect).color = WHITE if i < bars else Color(1, 1, 1, 0.2)
 
 
 ## Locked: one box per block of text (see PhoneText).
@@ -76,12 +95,14 @@ func show_messages(phone: PhoneText) -> void:
 	_end_page(phone)
 
 
-## The emergency call: ringing, or why it does not go through.
-func show_call(status: String, phone: PhoneText) -> void:
+## The emergency call: ringing, connected, or why it does not go through. With
+## no `phone` there is no way back (during the call).
+func show_call(status: String, phone: PhoneText = null) -> void:
 	_clear()
 	_page.add_child(_label("Emergency", 40, WHITE))
 	_page.add_child(_label(status, 26, FAINT))
-	_end_page(phone)
+	if phone != null:
+		_end_page(phone)
 
 
 func _start_page(title: String) -> void:

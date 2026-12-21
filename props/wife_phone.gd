@@ -4,7 +4,8 @@ extends Letter
 ## cult's sign, on the cover of their book (CultBox). He can draw at any time;
 ## the right one opens it whether or not he has seen the sign. Unlocked that
 ## night, it is unlocked in the present too. From the present no call goes
-## through; that night, with the killer in the unit, he can call the police.
+## through; that night, with the killer in the unit, he can call the police
+## (scenes/act2/police_call.gd).
 ##
 ## Where she left it (`can_take`) he can pick it up once she has gone out without
 ## it, once in each timeline: having it that night does not give it to him in the
@@ -25,8 +26,6 @@ const CALLED_FLAG := "police_called"
 @export var take_prompt := "Pick up her phone"
 ## Shown once he has it.
 @export var taken_hint := "[R]  Use her phone"
-## The call, said while he keeps moving.
-@export var call_lines: DialogueSequence
 ## What he says to calling before the killer is in.
 @export var nothing_lines: DialogueSequence
 
@@ -89,7 +88,7 @@ func say_nothing_to_report() -> void:
 	Dialogue.play(nothing_lines)
 
 
+## The call goes through; the hunt's PoliceCall runs it, and sets CALLED_FLAG once
+## the police are coming.
 func call_police() -> void:
-	GameState.set_flag(CALLED_FLAG, true)
-	Dialogue.play(call_lines)
-	Events.police_called.emit()
+	Events.call_connected.emit()

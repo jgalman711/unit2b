@@ -28,6 +28,7 @@ const RAISE_TIME := 0.5
 ## The points he still has to pass.
 var _way: Array[Vector3] = []
 var _player: Node3D = null
+var _walk_speed := WALK_SPEED
 var _blade_raised := false
 ## Running: where to, and how fast; below 0 = not running.
 var _run_to := Vector3.ZERO
@@ -51,9 +52,11 @@ func appear(at: Vector3) -> void:
 	_set_there(true)
 
 
-## Walks to each point in turn, waiting if the player is in his way.
-func walk(points: Array[Vector3], player: Node3D = null) -> void:
+## Walks to each point in turn, waiting if the player is in his way. Faster
+## than WALK_SPEED he hurries, still straight through anything.
+func walk(points: Array[Vector3], player: Node3D = null, speed := WALK_SPEED) -> void:
 	_run_speed = -1.0
+	_walk_speed = speed
 	_way = points.duplicate()
 	_player = player
 
@@ -135,7 +138,7 @@ func _physics_process(delta: float) -> void:
 		player_at.y = 0.0
 		if player_at.length() < 0.7 and direction.dot(player_at.normalized()) > 0.85:
 			return
-	global_position += direction * minf(WALK_SPEED * delta, to.length())
+	global_position += direction * minf(_walk_speed * delta, to.length())
 	_turn(direction, delta)
 	if to.length() > 0.05:
 		return

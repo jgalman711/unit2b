@@ -108,13 +108,13 @@ const WARDROBE_PANEL := [10.475, 11.925, 0.76]
 ## the prop's own script.
 ## shape "sofa" gives it a seat, arms and a back (on its south side).
 ## msg is what interacting shows (placeholder until the milestone that builds it).
+## Hiding spots ("hide") are set up from HIDING below instead.
 const FURNITURE := [
 	# Nursery
 	{"name": "Crib", "rect": [0.3, 0.3, 0.9, 0.6], "h": 1.0, "kind": "structure"},
 	{"name": "Box", "rect": [0.15, 2.95, 0.5, 0.35], "h": 0.4, "kind": "interact",
 		"scene": "res://props/cult_box.tscn"},
-	{"name": "Nursery wardrobe", "rect": [2.85, 0.2, 0.5, 1.8], "h": 2.0, "kind": "hide",
-		"msg": "Hiding spot: nursery wardrobe. (Hiding: M5)"},
+	{"name": "Nursery wardrobe", "rect": [2.85, 0.2, 0.5, 1.8], "h": 2.0, "kind": "hide"},
 	# Bathroom
 	{"name": "Shower", "rect": [3.5, 0.1, 1.8, 0.9], "h": 0.12, "kind": "structure"},
 	{"name": "Toilet", "rect": [3.6, 1.4, 0.5, 0.6], "h": 0.75, "kind": "structure"},
@@ -123,28 +123,23 @@ const FURNITURE := [
 	{"name": "Counter", "rect": [5.5, 0.1, 2.8, 0.6], "h": 0.9, "kind": "structure"},
 	{"name": "Counter", "rect": [5.5, 0.7, 0.6, 0.8], "h": 0.9, "kind": "structure"},
 	{"name": "Fridge", "rect": [7.6, 0.8, 0.7, 0.7], "h": 1.8, "kind": "structure"},
-	{"name": "Kitchen island", "rect": [6.3, 2.3, 1.2, 0.8], "h": 0.9, "kind": "hide",
-		"msg": "Hiding spot: behind the kitchen island. (Hiding: M5)"},
+	{"name": "Kitchen island", "rect": [6.3, 2.3, 1.2, 0.8], "h": 0.9, "kind": "hide"},
 	{"name": "Calendar", "rect": [6.65, 0.08, 0.5, 0.03], "base": 1.3, "h": 0.6, "kind": "interact",
 		"msg": "The calendar. Drawings made in the past show in the present. (M3)"},
 	# Master bedroom
 	{"name": "Dresser", "rect": [8.5, 0.4, 0.5, 1.0], "h": 0.8, "kind": "structure"},
 	{"name": "Ancient mirror", "rect": [11.41, 0.085, 0.3, 0.08], "base": 1.2, "h": 0.5, "kind": "interact",
 		"gone_flag": "mirror_taken", "script": "res://props/ancient_mirror.gd"},
-	{"name": "Master bed", "rect": [8.6, 2.38, 2.0, 1.5], "h": 0.55, "kind": "hide",
-		"msg": "Hiding spot: under the master bed. (Hiding: M5)"},
+	{"name": "Master bed", "rect": [8.6, 2.38, 2.0, 1.5], "h": 0.55, "kind": "hide"},
 	{"name": "Nightstand", "rect": [11.42, 4.3, 0.45, 0.4], "h": 0.6, "kind": "interact",
 		"scene": "res://props/nightstand.tscn"},
 	# Hallway
-	{"name": "Linen cabinet", "rect": [0.1, 3.7, 0.9, 0.4], "h": 2.0, "kind": "hide",
-		"msg": "Hiding spot: hallway linen cabinet. (Hiding: M5)"},
+	{"name": "Linen cabinet", "rect": [0.1, 3.7, 0.9, 0.4], "h": 2.0, "kind": "hide"},
 	# Foyer
-	{"name": "Coat closet", "rect": [0.1, 5.0, 0.6, 1.8], "h": 2.2, "kind": "hide",
-		"msg": "Hiding spot: foyer coat closet. (Hiding: M5)"},
+	{"name": "Coat closet", "rect": [0.1, 5.0, 0.6, 1.8], "h": 2.2, "kind": "hide"},
 	# Living and dining
 	{"name": "TV console", "rect": [4.2, 4.9, 2.4, 0.3], "h": 0.5, "kind": "structure"},
-	{"name": "Sofa", "rect": [4.4, 6.9, 2.4, 0.8], "h": 0.85, "kind": "hide", "shape": "sofa",
-		"msg": "Hiding spot: behind the sofa. (Hiding: M5)"},
+	{"name": "Sofa", "rect": [4.4, 6.9, 2.4, 0.8], "h": 0.85, "kind": "hide", "shape": "sofa"},
 	{"name": "Dining table", "rect": [8.6, 6.0, 1.6, 1.0], "h": 0.75, "kind": "structure"},
 	{"name": "Water dispenser", "rect": [8.0, 4.9, 0.38, 0.38], "h": 1.1, "kind": "interact",
 		"msg": "The water dispenser."},
@@ -158,10 +153,46 @@ const FURNITURE := [
 	{"name": "Laundry rack", "rect": [12.4, 8.0, 0.8, 0.45], "h": 1.2, "kind": "structure"},
 ]
 
+## Hiding spots (props/hide_spot.gd), by the name of their furniture or marker.
+## at: where he is hidden (x, y), eye: how high his eyes are there, look: what he
+## faces, out: where he stands once he leaves it, and where the killer stands to
+## open it. needs: a flag it needs (the hidden space only once the wardrobe's
+## loose panel is open).
+const HIDING := {
+	"Nursery wardrobe": {"at": [3.1, 1.1], "eye": 1.5, "look": [1.0, 1.1], "out": [2.45, 1.1],
+		"prompt": "Hide in the wardrobe", "safe": true},
+	"Kitchen island": {"at": [6.9, 1.95], "eye": 0.75, "look": [6.9, 4.5], "out": [6.9, 1.95],
+		"prompt": "Hide behind the island"},
+	"Master bed": {"at": [9.6, 3.1], "eye": 0.22, "look": [9.2, 4.8], "out": [9.6, 4.35],
+		"prompt": "Hide under the bed"},
+	"Linen cabinet": {"at": [0.45, 3.85], "eye": 1.5, "look": [0.55, 4.8], "out": [0.55, 4.4],
+		"prompt": "Hide in the linen cabinet"},
+	"Coat closet": {"at": [0.4, 5.9], "eye": 1.5, "look": [2.0, 5.9], "out": [1.05, 5.9],
+		"prompt": "Hide in the coat closet"},
+	"Sofa": {"at": [5.6, 8.35], "eye": 0.7, "look": [5.6, 6.0], "out": [5.6, 8.35],
+		"prompt": "Hide behind the sofa"},
+	"Hidden space behind wardrobe": {"at": [11.2, 0.4], "eye": 1.5, "look": [11.2, 2.0], "out": [11.2, 1.15],
+		"prompt": "Hide in the hidden space", "needs": "wardrobe_panel_open", "safe": true},
+	"Behind the AC units": {"at": [12.7, 2.2], "eye": 0.7, "look": [12.0, 5.0], "out": [12.7, 2.2],
+		"prompt": "Hide behind the AC units"},
+}
+
+## The killer's four totems (user, 2026-12-21; props/totem.gd): id, x, y, and
+## the height they stand on (the floor, or furniture). Master bedroom, kitchen
+## counter, TV console, by the front door.
+const TOTEMS := [
+	["totem_master", 10.1, 0.35, 0.0],
+	["totem_kitchen", 7.35, 0.4, 0.9],
+	["totem_living", 5.4, 5.05, 0.5],
+	["totem_foyer", 0.3, 8.7, 0.0],
+]
+## Totem height, on the floor and on furniture.
+const TOTEM_HEIGHT := [0.95, 0.6]
+
 ## Floor markers that do not block movement: name, x, y, kind, message.
 const MARKERS := [
-	["Hidden space behind wardrobe", 11.2, 0.4, "hide", "Hiding spot: the hidden space behind the wardrobe. (Hiding: M5)"],
-	["Behind the AC units", 12.7, 2.15, "hide", "Hiding spot: balcony, behind the AC units. (Hiding: M5)"],
+	["Hidden space behind wardrobe", 11.2, 0.4, "hide", ""],
+	["Behind the AC units", 12.7, 2.15, "hide", ""],
 	["Killer entry: front door", 1.1, 8.55, "entry", "Killer entry 1: the front door, if it is not locked. (M5)"],
 	["Killer entry: balcony", 12.6, 6.9, "entry", "Killer entry 2: the balcony window, if the front door is locked. (M5)"],
 ]

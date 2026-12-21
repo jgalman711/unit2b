@@ -25,13 +25,27 @@ extends Node
 ## searches on. If he gets close enough, he has caught the player
 ## (`Events.player_died`; main.gd does the rest).
 ##
+## He hears what the player does near enough (`Events.noise_made`, e.g. answering
+## the police, PoliceCall): he goes to look, blade raised, along his roam points,
+## looks round there, then opens the hiding spots near it, and goes on with what
+## he was doing. Roaming, he now and then opens one near where he looks.
+##
+## Hidden (HideSpot), the player is out of his sight, unless the flashlight is on
+## or he saw him get in; then he goes and pulls him out. He also finds him if he
+## walks right into his spot, or opens it with him inside.
+##
 ## For testing, the chase can be switched off (`chase` in game_config.cfg): he
 ## then searches as usual but never notices the player.
 ##
 ## That night stands still while he is in the present, so all this only happens
 ## in the past.
 
-enum State { SEARCH, ROAM, CHASE, LOOK_AROUND, RETURN, CAUGHT }
+enum State { SEARCH, ROAM, CHASE, LOOK_AROUND, RETURN, CAUGHT, INVESTIGATE, DOWN }
+
+## For begin(): he is roaming from the start (testing).
+const ROAM_FROM_START := &"_roam"
+## Found by the debug view of what he sees and hears (KillerSenses).
+const GROUP := &"hunt"
 
 ## 2A's note lies inside the front door (past_overlay.gd shows it).
 const NOTE_FLAG := "note_slipped"
@@ -81,9 +95,12 @@ var _roam_map := AStar3D.new()
 var _roam_at := -1
 var _looked_at: Array[int] = []
 var _to_front_door: Array[Vector3] = []
+## The hiding spot he saw the player get into.
+var _found: HideSpot = null
 
 
-## `from` is the Hunt marker he starts at, for testing; empty = the first.
+## `from` is the Hunt marker he starts at, for testing; empty = the first;
+## ROAM_FROM_START = roaming already.
 func begin(player: Player, killer: Killer, shell: Node3D, way: Node3D, chase_on := true, from: StringName = &"") -> void:
 	_chase_on = chase_on
 	_player = player
@@ -93,11 +110,47 @@ func begin(player: Player, killer: Killer, shell: Node3D, way: Node3D, chase_on 
 	for marker: Node3D in way.get_node("ToFrontDoor").get_children():
 		_to_front_door.append(marker.global_position)
 	_map_roam(way.get_node("Roam"))
-	_search_from(way.get_node("Hunt/%s" % from).get_index() if from != &"" else 0)
+	Events.noise_made.connect(_on_noise)
+	Events.player_hid.connect(_on_player_hid)
+	Events.player_left_hiding.connect(func(_spot: HideSpot) -> void: _found = null)
+	($PhoneSignal as PhoneSignal).begin(player)
+	($PoliceCall as PoliceCall).begin(player)
+	($PoliceArrival as PoliceArrival).begin(player, self)
+	if from == ROAM_FROM_START:
+		_roam(_nearest_roam_point())
+	else:
+		_search_from(way.get_node("Hunt/%s" % from).get_index() if from != &"" else 0)
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
 
 
 func state() -> State:
 	return _state
+
+
+func killer() -> Killer:
+	return _killer
+
+
+func player() -> Player:
+	return _player
+
+
+## The last totem is broken: he is done hunting (PoliceArrival takes him).
+func end() -> void:
+	_state = State.DOWN
+	_token += 1
+	_found = null
+	_killer.stop()
+	_killer.kneel(false)
+	_killer.raise_blade(false)
+
+
+## The player is in his sight right now (even with the chase off, for testing).
+func is_seeing() -> bool:
+	return _player != null and _killer != null and _player_seen()
 
 
 ## In the past, with time running.
@@ -106,21 +159,24 @@ func _running() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	if _player == null or _state == State.CAUGHT or not _running():
+	if _player == null or _state in [State.CAUGHT, State.DOWN] or not _running():
 		return
 	_neighbor(delta)
 	if _chase_on and _player_seen():
 		_seen_for += delta
-		_last_seen = _player.global_position
+		_last_seen = _target()
 	else:
 		_seen_for = 0.0
+	if _chase_on and _player.hiding != null and _state != State.CHASE and _bumped():
+		_caught()
+		return
 	match _state:
-		State.SEARCH, State.ROAM, State.LOOK_AROUND, State.RETURN:
+		State.SEARCH, State.ROAM, State.LOOK_AROUND, State.RETURN, State.INVESTIGATE:
 			if _seen_for >= data.notice_time:
 				_chase()
 		State.CHASE:
 			_keep_chasing(delta)
-	if _state == State.CHASE and _killer.global_position.distance_to(_player.global_position) < data.catch_distance:
+	if _state == State.CHASE and _flat(_killer.global_position, _target()) < data.catch_distance:
 		_caught()
 	elif _state == State.LOOK_AROUND:
 		_look_left -= delta
@@ -163,9 +219,61 @@ func _search_from(from: int) -> void:
 	_roam(_nearest_roam_point())
 
 
+# --- Hearing ------------------------------------------------------------------
+
+func _on_noise(at: Vector3, radius: float) -> void:
+	if _player == null or not _running() or _state in [State.CHASE, State.CAUGHT, State.DOWN]:
+		return
+	if _killer.global_position.distance_to(at) <= radius:
+		_investigate(at)
+
+
+## To the roam point nearest the noise, by his roam points, blade raised; he
+## looks round there, then goes back to what he was doing.
+func _investigate(at: Vector3) -> void:
+	var searching := _roam_at < 0
+	_state = State.INVESTIGATE
+	_token += 1
+	var token := _token
+	_killer.kneel(false)
+	_killer.raise_blade(true)
+	var start := _killer.global_position
+	var path: Array[Vector3] = []
+	var ids := _roam_map.get_id_path(_nearest_roam_point(), _roam_map.get_closest_point(at))
+	if ids.is_empty():
+		ids = PackedInt64Array([_nearest_roam_point()])
+	for i in ids:
+		path.append(_roam_map.get_point_position(i))
+	for point in path:
+		await _go(point, token, data.investigate_speed)
+		if token != _token:
+			return
+	_killer.face(at)
+	await _wait(data.investigate_time, token)
+	if token != _token:
+		return
+	for spot in _spots_near(at, path[-1], data.spots_per_noise):
+		await _open(spot, path[-1], token)
+		if token != _token:
+			return
+	_killer.raise_blade(false)
+	if not searching:
+		_roam(ids[-1])
+		return
+	# Back the way he came, to where he left his search.
+	path.reverse()
+	path.append(start)
+	for point in path:
+		await _go(point, token)
+		if token != _token:
+			return
+	_search_from(_next)
+
+
 ## Straight to `point`, opening a door in his way first. Returns once he is
-## there, or once `token` is old.
-func _go(point: Vector3, token: int) -> void:
+## there, or once `token` is old. Faster than walking he hurries, and does not
+## wait for the player in his way; nor for a hidden one.
+func _go(point: Vector3, token: int, speed := Killer.WALK_SPEED) -> void:
 	var door := _door_in_way(point)
 	if door != null:
 		_killer.face(door.centre())
@@ -173,7 +281,8 @@ func _go(point: Vector3, token: int) -> void:
 		await _wait(data.door_time, token)
 		if token != _token:
 			return
-	_killer.walk([point], _player)
+	var in_way := _player if speed <= Killer.WALK_SPEED and _player.hiding == null else null
+	_killer.walk([point], in_way, speed)
 	await _killer.arrived
 
 
@@ -315,6 +424,12 @@ func _roam(from: int) -> void:
 		if _looked_at.size() > ROAM_MEMORY:
 			_looked_at.pop_front()
 		await _act(_roam_points[target], token)
+		if token != _token:
+			return
+		if randf() < data.roam_open_chance:
+			var at := _roam_map.get_point_position(target)
+			for spot in _spots_near(at, at, 1):
+				await _open(spot, at, token)
 
 
 func _pick_place() -> int:
@@ -323,6 +438,65 @@ func _pick_place() -> int:
 		if _roam_points[i].get_meta("action", "") == "look" and i != _roam_at and i not in _looked_at:
 			places.append(i)
 	return places.pick_random()
+
+
+# --- Hiding spots -------------------------------------------------------------
+
+## The hiding spots he opens within search_radius of `at`, nearest first, that he
+## can walk straight to from `from` (no wall between), at most `most`.
+func _spots_near(at: Vector3, from: Vector3, most: int) -> Array[HideSpot]:
+	var near: Array[HideSpot] = []
+	for node in get_tree().get_nodes_in_group(&"hide_spots"):
+		var spot := node as HideSpot
+		if spot.killer_opens and spot.needs_flag == "" and _flat(spot.leave_at, at) <= data.search_radius \
+				and _clear(from, spot.leave_at):
+			near.append(spot)
+	near.sort_custom(func(a: HideSpot, b: HideSpot) -> bool: return _flat(a.leave_at, at) < _flat(b.leave_at, at))
+	return near.slice(0, most)
+
+
+## Nothing on the world layer between them, above the furniture.
+func _clear(from: Vector3, to: Vector3) -> bool:
+	var space := _killer.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 1.6, to + Vector3.UP * 1.6, Player.WORLD_LAYER)
+	return space.intersect_ray(ray).is_empty()
+
+
+## To the spot, pulls it open and looks in; with the player there, he has him.
+## Then back to `back`.
+func _open(spot: HideSpot, back: Vector3, token: int) -> void:
+	await _go(spot.leave_at, token)
+	if token != _token:
+		return
+	_killer.face(spot.hide_at)
+	Dialogue.play(data.open_lines)
+	await _wait(data.open_time, token)
+	if token != _token:
+		return
+	if _chase_on and _player.hiding == spot:
+		_caught()
+		return
+	await _go(back, token)
+
+
+## Seen getting in, he goes after him there.
+func _on_player_hid(spot: HideSpot) -> void:
+	if _player != null and _chase_on and _seen_for > 0.0:
+		_found = spot
+
+
+## Walked into him where he hides.
+func _bumped() -> bool:
+	return _flat(_killer.global_position, _player.hiding.hide_at) < data.bump_distance
+
+
+## Where he goes for the player: hidden, the spot's way out, where he pulls him from.
+func _target() -> Vector3:
+	return _player.hiding.leave_at if _player.hiding != null else _player.global_position
+
+
+func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 ## Past seconds; returns early once `token` is old.
@@ -336,6 +510,8 @@ func _wait(seconds: float, token: int) -> void:
 # --- Seeing and chasing -------------------------------------------------------
 
 func _player_seen() -> bool:
+	if _player.hiding != null:
+		return _player.hiding == _found or (_player.is_flashlight_on() and _light_seen())
 	var eyes := _killer.eyes()
 	var forward := -_killer.global_basis.z
 	var angle := data.light_sight_angle if _player.is_flashlight_on() else data.sight_angle
@@ -355,6 +531,15 @@ func _player_seen() -> bool:
 		if space.intersect_ray(ray).is_empty():
 			return true
 	return false
+
+
+## Hidden with the flashlight on: he sees its glow from the spot's way out.
+func _light_seen() -> bool:
+	var to := _player.hiding.leave_at + Vector3.UP * 0.5
+	if _flat(_killer.global_position, to) > data.sight_distance:
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(_killer.eyes(), to, Player.WORLD_LAYER)
+	return _killer.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func _chase() -> void:
@@ -419,6 +604,7 @@ func _open_doors() -> void:
 func _caught() -> void:
 	_state = State.CAUGHT
 	_token += 1
+	_found = null
 	_killer.stop()
 	_killer.face(_player.global_position)
 	Events.player_died.emit()

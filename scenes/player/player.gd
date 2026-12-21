@@ -3,13 +3,20 @@ extends CharacterBody3D
 ## First-person player: walk, sprint, crouch, mouse look, flashlight, and a
 ## raycast that finds interactables (any node with interact() and get_prompt()).
 ## Once he has the mirror a key uses it anywhere; it only shows while he does.
-## The same goes for his wife's phone.
+## The same goes for his wife's phone. On a call it is at his ear, its bottom
+## just in view on the right, and the same key answers (PoliceCall).
+## Hidden (hide_in()), he stays put and can only look round a little, use the
+## phone and the flashlight; E takes him out again. Not the mirror.
 
 const WORLD_LAYER := 1
+const GROUP := &"player"
 ## Where he holds the mirror to look into it, and where it comes up from, seen
 ## from the camera.
 const MIRROR_RAISED := Vector3(0.0, -0.01, -0.32)
 const MIRROR_LOWERED := Vector3(0.05, -0.5, -0.4)
+## Hidden, how far he can turn his head either way, in degrees.
+const HIDDEN_LOOK := 75.0
+const LEAVE_HIDING_TEXT := "Stop hiding"
 
 @export var walk_speed := 2.4
 @export var sprint_speed := 4.4
@@ -31,6 +38,10 @@ const MIRROR_LOWERED := Vector3(0.05, -0.5, -0.4)
 ## False while a scene moves him: no walking, looking round or interacting.
 var controls_enabled := true
 var crouching := false
+## On the phone to the police (her phone up in his hand, PhoneView).
+var on_call := false
+## Where he is hiding; null = not hiding.
+var hiding: HideSpot = null
 var sprinting := false
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -39,11 +50,15 @@ var _prompt := ""
 ## What he looks at while in a conversation; null when he is not in one.
 var _talk_face: Node3D = null
 var _reading := false
+## Her phone is up in his hand (a walkable HeldView): he walks, nothing else.
+var _phone_up := false
 ## Runs down after a conversation, so the click that ends it, or one more, does
 ## not start it again.
 var _interact_pause := 0.0
 
 var _normal_fov := 75.0
+## Which way he faced getting in.
+var _hidden_yaw := 0.0
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
@@ -54,6 +69,7 @@ var _normal_fov := 75.0
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_ray.add_exception(self)
 	_set_capsule_height(stand_height)
 	_head.position.y = stand_eye
@@ -62,13 +78,22 @@ func _ready() -> void:
 	Events.conversation_ended.connect(_on_conversation_ended)
 	Events.letter_opened.connect(func(_letter: LetterText) -> void: _reading = true)
 	Events.letter_closed.connect(func(_id: String) -> void: _put_down())
-	Events.held_view_opened.connect(func() -> void: _reading = true)
+	Events.held_view_opened.connect(_on_held_view_opened)
 	Events.held_view_closed.connect(_put_down)
+	Events.call_started.connect(func() -> void: _set_on_call(true))
+	Events.call_ended.connect(func() -> void: _set_on_call(false))
+	Events.player_died.connect(func() -> void: _set_on_call(false))
+	Events.player_died.connect(_stop_hiding)
 	_capture_mouse(true)
 
 
-## False while a scene, a conversation or a letter holds him.
+## False while a scene, a conversation or a letter holds him, or her phone is up.
 func can_act() -> bool:
+	return can_walk() and not _phone_up
+
+
+## Like can_act(), but true with her phone up in his hand.
+func can_walk() -> bool:
 	return controls_enabled and _talk_face == null and not _reading
 
 
@@ -110,8 +135,51 @@ func hide_mirror() -> void:
 	_mirror.hide()
 
 
+func _set_on_call(on: bool) -> void:
+	on_call = on
+
+
+## Into a hiding place: he stays there, eyes at its height, until he leaves.
+func hide_in(spot: HideSpot) -> void:
+	hiding = spot
+	crouching = false
+	velocity = Vector3.ZERO
+	_collision.disabled = true
+	global_position = spot.hide_at
+	var to := spot.look_at - spot.hide_at
+	_hidden_yaw = atan2(-to.x, -to.z)
+	rotation = Vector3(0.0, _hidden_yaw, 0.0)
+	_head.rotation.x = 0.0
+	_head.position.y = spot.eye
+	_interact_pause = 0.3
+	_prompt = LEAVE_HIDING_TEXT
+	Events.interact_prompt_changed.emit(_prompt)
+	Events.player_hid.emit(spot)
+
+
+func leave_hiding() -> void:
+	var spot := hiding
+	if spot == null:
+		return
+	_stop_hiding()
+	global_position = spot.leave_at
+	Events.player_left_hiding.emit(spot)
+
+
+## Out of it where he is, as when he is caught or put somewhere.
+func _stop_hiding() -> void:
+	if hiding == null:
+		return
+	hiding = null
+	_collision.disabled = false
+	_interact_pause = 0.3
+	_prompt = ""
+	Events.interact_prompt_changed.emit("")
+
+
 ## Puts him somewhere at once, standing still. Angles in radians.
 func place(at: Vector3, yaw: float, pitch := 0.0) -> void:
+	_stop_hiding()
 	global_position = at
 	rotation = Vector3(0.0, yaw, 0.0)
 	_head.rotation.x = pitch
@@ -122,6 +190,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and can_act() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var speed := mouse_sensitivity * Settings.mouse_sensitivity
 		rotate_y(-event.relative.x * speed)
+		if hiding != null:
+			var turned := clampf(angle_difference(_hidden_yaw, rotation.y), -deg_to_rad(HIDDEN_LOOK), deg_to_rad(HIDDEN_LOOK))
+			rotation.y = _hidden_yaw + turned
 		_head.rotation.x = clampf(_head.rotation.x - event.relative.y * speed,
 				deg_to_rad(-85.0), deg_to_rad(85.0))
 	elif event is InputEventMouseButton and event.pressed \
@@ -130,11 +201,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _talk_face != null:
 		if event.is_action_pressed("interact"):
 			Dialogue.advance()
+	elif on_call and can_walk() and event.is_action_pressed("use_phone"):
+		Events.call_answered.emit()
+	elif on_call and can_walk() and event.is_action_pressed("use_mirror") and _has_mirror() and hiding == null:
+		# Her phone is in his right hand; the mirror does not drop the call.
+		Events.mirror_used.emit()
 	elif not can_act():
 		return
+	elif hiding != null and event.is_action_pressed("interact"):
+		if _interact_pause <= 0.0:
+			leave_hiding()
 	elif event.is_action_pressed("interact") and _focused != null and _interact_pause <= 0.0:
 		_focused.interact(self)
-	elif event.is_action_pressed("use_mirror") and _has_mirror():
+	elif event.is_action_pressed("use_mirror") and _has_mirror() and hiding == null:
 		Events.mirror_used.emit()
 	elif event.is_action_pressed("use_phone") and WifePhone.is_taken(GameState.timeline):
 		Events.phone_used.emit()
@@ -151,12 +230,14 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if hiding != null:
+		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	_update_crouch(delta)
 
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") \
-			if can_act() else Vector2.ZERO
+			if can_walk() else Vector2.ZERO
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	sprinting = Input.is_action_pressed("sprint") and not crouching and input.y < 0.0
 	var speed := crouch_speed if crouching else (sprint_speed if sprinting else walk_speed)
@@ -174,7 +255,7 @@ func _has_mirror() -> bool:
 
 
 func _update_crouch(delta: float) -> void:
-	if Input.is_action_pressed("crouch") and can_act():
+	if Input.is_action_pressed("crouch") and can_walk():
 		crouching = true
 	elif crouching and _can_stand():
 		crouching = false
@@ -225,6 +306,19 @@ func _turn_to(point: Vector3, weight: float) -> void:
 	_head.rotation.x = lerpf(_head.rotation.x, atan2(to.y, Vector2(to.x, to.z).length()), weight)
 
 
+## What he is looking at and could use; null = nothing.
+func focused() -> Node:
+	return _focused
+
+
+## Held, his view turned toward `target`, as in a conversation (cutscenes).
+## null lets him go.
+func watch(target: Node3D) -> void:
+	_talk_face = target
+	if target == null:
+		_interact_pause = 0.4
+
+
 func _on_conversation_started(face: Node3D) -> void:
 	_talk_face = face
 
@@ -234,8 +328,16 @@ func _on_conversation_ended() -> void:
 	_interact_pause = 0.4
 
 
+func _on_held_view_opened(walkable: bool) -> void:
+	if walkable:
+		_phone_up = true
+	else:
+		_reading = true
+
+
 func _put_down() -> void:
 	_reading = false
+	_phone_up = false
 	_interact_pause = 0.4
 
 

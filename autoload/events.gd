@@ -9,6 +9,21 @@ signal power_cut
 signal killer_entered(route: StringName)
 signal player_died
 signal police_called
+## The emergency call went through (PoliceCall takes it from there).
+signal call_connected
+## A call is on (her phone up in his hand, PhoneView), and over again.
+signal call_started
+signal call_ended
+## The call lost its signal (sent just before call_ended).
+signal call_dropped
+## R during the call: he answers the dispatcher.
+signal call_answered
+## What R does during the call ("" = nothing now).
+signal call_prompt_changed(text: String)
+## Something the killer can hear, as far as `radius` metres, through walls.
+signal noise_made(at: Vector3, radius: float)
+## Her phone's bars where he is (PhoneSignal); -1 = not shown.
+signal signal_changed(bars: int)
 signal siren_started
 signal objective_changed
 ## The pause menu opened (true) or closed.
@@ -30,13 +45,17 @@ signal choices_hidden
 signal letter_opened(letter: LetterText)
 signal letter_closed(id: String)
 ## Something he works with up close, with the mouse (HeldView), holds the player
-## until he leaves it: the box's lock, her phone.
-signal held_view_opened
+## until he leaves it: the box's lock, her phone. `walkable`: he can still walk
+## (her phone in his hand), only not look round or use anything.
+signal held_view_opened(walkable: bool)
 signal held_view_closed
 signal code_lock_opened(box: CultBox)
 signal phone_opened(phone: WifePhone)
 ## He uses the mirror he carries: it takes him to the other timeline.
 signal mirror_used
+## He gets into a hiding place (HideSpot), and out again.
+signal player_hid(spot: HideSpot)
+signal player_left_hiding(spot: HideSpot)
 ## He takes out her phone, which he carries.
 signal phone_used
 ## A dialogue sequence played to its end (not when it was cut off).

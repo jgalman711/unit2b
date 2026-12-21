@@ -2,7 +2,24 @@
 
 [ext_resource type="Script" path="res://scenes/act2/hunt.gd" id="1_script"]
 [ext_resource type="Resource" path="res://scenes/act2/hunt_data.tres" id="2_data"]
+[ext_resource type="Script" path="res://scenes/act2/police_call.gd" id="3_call"]
+[ext_resource type="Resource" path="res://scenes/act2/police_call_data.tres" id="4_call_data"]
+[ext_resource type="Script" path="res://scenes/act2/phone_signal.gd" id="5_signal"]
+[ext_resource type="Script" path="res://scenes/act2/police_arrival.gd" id="6_arrival"]
+[ext_resource type="Resource" path="res://scenes/act2/ending_data.tres" id="7_ending"]
 
 [node name="Hunt" type="Node"]
 script = ExtResource("1_script")
 data = ExtResource("2_data")
+
+[node name="PhoneSignal" type="Node" parent="."]
+script = ExtResource("5_signal")
+data = ExtResource("4_call_data")
+
+[node name="PoliceCall" type="Node" parent="."]
+script = ExtResource("3_call")
+data = ExtResource("4_call_data")
+
+[node name="PoliceArrival" type="Node" parent="."]
+script = ExtResource("6_arrival")
+data = ExtResource("7_ending")

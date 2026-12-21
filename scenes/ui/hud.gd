@@ -19,6 +19,8 @@ var _objective_layer: CanvasLayer
 var _alpha_before_pause := 0.0
 var _prompt: Label
 var _message: Label
+## What R does on the phone to the police.
+var _call_prompt: Label
 var _message_tween: Tween
 var _subtitle_panel: PanelContainer
 var _subtitle: RichTextLabel
@@ -60,6 +62,10 @@ func _ready() -> void:
 	_message.offset_right = -240.0
 	root.add_child(_message)
 
+	_call_prompt = _make_label(22, Color(1, 1, 1, 0.9))
+	_band(_call_prompt, 0.62, 0.0)
+	root.add_child(_call_prompt)
+
 	_build_subtitle(root)
 	root.add_child(LetterView.new())
 	root.add_child(CodeLockView.new())
@@ -70,6 +76,8 @@ func _ready() -> void:
 	Events.pause_changed.connect(_on_pause_changed)
 	Events.interact_prompt_changed.connect(_on_prompt_changed)
 	Events.message_shown.connect(_on_message)
+	Events.call_prompt_changed.connect(func(text: String) -> void: _call_prompt.text = text)
+	Events.player_died.connect(func() -> void: _call_prompt.text = "")
 	Events.subtitle_changed.connect(_on_subtitle_changed)
 	Events.choices_shown.connect(func(_choices: Array[DialogueChoice]) -> void: _dot.visible = false)
 	_on_objective_changed()

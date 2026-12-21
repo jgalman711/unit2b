@@ -11,6 +11,26 @@ extends Resource
 ## Kneeling at the nursery door the second time, until its lock gives.
 @export var pick_time := 8.0
 
+@export_group("Hearing")
+## Going to look where he heard a noise.
+@export var investigate_speed := 2.2
+## Looking round there.
+@export var investigate_time := 3.0
+
+@export_group("Hiding spots")
+## Pulling a hiding spot open and looking in.
+@export var open_time := 1.5
+## After looking where he heard a noise, he opens the hiding spots this near it,
+## nearest first, at most `spots_per_noise`.
+@export var search_radius := 3.0
+@export var spots_per_noise := 2
+## At each place he looks at, roaming, the chance he opens one near it.
+@export var roam_open_chance := 0.3
+## Walking this close to where the player hides, he finds him.
+@export var bump_distance := 0.6
+## Caption as he pulls one open.
+@export var open_lines: DialogueSequence
+
 @export_group("Sight")
 ## He sees in the dark; only walls and furniture hide the player (build plan:
 ## around 90 degrees, 12 m).

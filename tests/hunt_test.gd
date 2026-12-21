@@ -54,6 +54,7 @@ func click_through(dialogue: Node) -> void:
 
 func _run() -> void:
 	var data = load("res://scenes/act2/hunt_data.tres")
+	data.roam_open_chance = 0.0  # hiding_test.gd tests the spots he opens
 	data.look_time = 0.5
 	data.knock_after = 1.5
 	data.peep_time = 1.5

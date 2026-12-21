@@ -61,8 +61,8 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
 7. **Power cut.** About 15 seconds after she has left (at least 15; 2026-12-18), the killer cuts the electricity. Act 2 begins here. **The break-in (2026-12-18):** in the dark, after a while, someone tries the front door; the handle catches on the lock he turned. Some time later the killer is on the balcony. He tries the living-room window, then breaks the glass by the latch, reaches in, opens it and steps in: the broken window the player has seen in the present. How he got onto the balcony does not matter (2026-12-18): he is just there by the AC units, and the player never sees him arrive. Then he starts hunting the player. Everything from here on is done while he hunts.
    **The hunt (2026-12-18):** he searches the rooms one by one, nearest first: the master bedroom, then the kitchen, then the locked nursery, where he kneels and picks the lock. He looks round the nursery and leaves it, then roams the unit, looking for the wife. He destroys nothing yet: he only does that once he has killed her. The player has to keep out of his way.
 8. **The nursery.** There is no key for him to find (dropped 2026-12-18). Once the killer has picked the lock and moved on, the player slips in and sees the room as it was before it was ransacked: the baby things, the cult's things and the locked box. Everywhere are traces of the rituals she did to bring their daughter back: the child's dress laid out in the circle, candles, a bowl, and her diary, one page for now (2026-12-19). The killer does not search it again, so the player is safe in here unless the killer sees him (2026-12-19).
-9. **The box and the phone.** He opens the locked box with the password he found in the present. Inside is the cult's bible, and its front cover carries the cult's occult sign: her phone's unlock pattern. He unlocks her phone and calls the police: there is nothing to dial, Emergency is in the phonebook. Besides that the phone only has her messages (2026-12-19). It only works that night: in the present no call goes through (draft).
-10. **Hide and seek.** The player keeps surviving by hiding and running until the police siren is heard. The siren makes the killer run away. This is the win: he is not caught, but the wife and husband are saved.
+9. **The box and the phone.** He opens the locked box with the password he found in the present. Inside is the cult's bible, and its front cover carries the cult's occult sign: her phone's unlock pattern. He unlocks her phone and calls the police: there is nothing to dial, Emergency is in the phonebook. **The call (2026-12-21):** with the phone in his hand (it shows "Connected"; 2026-12-22) he has to whisper answers to the dispatcher's questions, and the killer hears each one; if he waits too long, the dispatcher calls out louder. Her phone barely has signal: only one place at a time, and it moves (built 2026-12-21). The dispatcher's lines are drafts. Besides that the phone only has her messages (2026-12-19). It only works that night: in the present no call goes through (draft).
+10. **The totems (user, 2026-12-21; replaces waiting for the siren).** The killer has put up four totems around the unit. They are in the present from the very start (Act 1), where they cannot be touched: a mystery until now. The police are on their way, but they cannot find the unit: the totems make it disappear. He has to break all four that night, while the killer hunts him. Each one he breaks is gone in the present too (past changes show in the present). When the last one is gone, the killer screams in pain and collapses on the sofa, slumped exactly as she sits there in the present. At least 30 seconds later the police call one last time (user, 2026-12-22): her phone rings and connects by itself, and the dispatcher says they found the unit, he should hold on tight. A few seconds later they knock, and keep knocking until he opens the front door himself (2026-12-22); they come in, the wife with them; he looks at the sofa, and nobody is there. That ends Act 2. He never sees the killer put the totems up; that night they simply stand once his call is done. After the police's drive they call back, once (2026-12-21: short and simple): her phone rings (loud: the killer hears it) and connects by itself, and the dispatcher says the officers are at the building, but there is no unit 2B. Only then can the totems be broken. Built 2026-12-21; all lines are drafts.
 11. **Ending, the final present.** The wife appears in the present only now that she is saved. Because the killer was never caught, he comes again in the present. This time the wife kills him herself, revealing her dark side. The game ends on a wife capable of killing.
 
 ## Time travel rules
@@ -101,14 +101,14 @@ The second bedroom was meant for their child. After the child died, the wife tur
 | --- | --- | --- | --- |
 | 1 | The box | Its password is only in the present, inside the box, which stands open and empty there | In the past the box is locked; inside is the cult's bible, whose front cover shows the phone's unlock pattern |
 | 2 | Her phone | Lock pattern is the occult sign (spiral, 1-2-3-6-9-8-7-4-5) on the bible's cover. She leaves the phone behind when she goes out, but it cannot be unlocked until the box is open | Calling the police |
-| 3 | Hide and seek | Survive until the police siren | Killer flees; wife and husband are saved (the win) |
+| 3 | The totems | Seen in the present from the start, where they cannot be touched | Breaking all four that night: the police find the unit and come in; the killer is gone, the wife is with them (end of Act 2) |
 
 ## How the wife survives
 
 - **Getting her out:** he sends her down to the building's delivery lounge to fetch a package, which 2A's note says is there. She does not come back to the unit while the game is played. This alone is not enough: in the present she came back later, the killer was waiting, and she lies dead by the front door.
-- **Stopping the killer:** the player calls the police on her phone. The siren scares the killer off before he can finish.
+- **Stopping the killer:** the player calls the police on her phone, and breaks the killer's four totems, which hide the unit from them. Then the police come in; the killer is gone (2026-12-21).
 - **Telling her fails:** a direct warning does not work.
-- **She is seen alive only in the final present,** after the killer has fled.
+- **She is seen alive with the police at the end of Act 2** (2026-12-21), and in the final present.
 
 ## The killer's entry
 
@@ -124,7 +124,7 @@ Locking everything only delays him, which buys time during hide and seek.
 
 He carries a lockpick, but does not pick the front door: out in the building's corridor he could be seen. The nursery, inside the unit, he picks.
 
-He sees in the dark, so darkness does not hide the player. A hiding spot keeps the player safe unless the killer sees his flashlight on.
+He sees in the dark, so darkness does not hide the player. A hiding spot keeps the player safe unless the killer sees his flashlight on, sees him get in, or opens it: he opens the spots near a noise he heard, and sometimes one as he roams. Her phone barely has signal that night: only one place at a time, and it moves, so calling for help means going where it is, even into a hiding spot near the killer (user, 2026-12-21).
 
 ## What he can ask her
 

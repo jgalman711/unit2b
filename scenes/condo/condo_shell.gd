@@ -14,6 +14,8 @@ const EntryWindowScript := preload("res://props/entry_window.gd")
 const LatchScript := preload("res://props/window_latch.gd")
 const PropScript := preload("res://props/labelled_prop.gd")
 const PeepholeScript := preload("res://props/peephole.gd")
+const HideSpotScript := preload("res://props/hide_spot.gd")
+const TotemScript := preload("res://props/totem.gd")
 
 const LAYER_WORLD := 1
 const LAYER_INTERACT := 2
@@ -37,6 +39,7 @@ const COLOURS := {
 	"glass": Color(0.55, 0.75, 0.85, 0.25),
 	"shard": Color(0.82, 0.94, 1.0, 0.7),
 	"railing": Color(0.35, 0.35, 0.36),
+	"totem": Color(0.16, 0.1, 0.07),
 }
 
 var _materials := {}
@@ -51,6 +54,7 @@ func _ready() -> void:
 	_build_wardrobe_panel()
 	_build_furniture()
 	_build_markers()
+	_build_totems()
 	_build_lights()
 
 
@@ -157,6 +161,7 @@ func _build_door(o: Array) -> void:
 		door.set("usable_flag", "front_door_usable")
 		door.set("refuse_message", "I can't leave yet.")
 		door.set("lock_flag", Door.FRONT_LOCKED_FLAG)
+		door.set("answer_flag", PoliceArrival.AT_DOOR_FLAG)
 		# Out into the corridor, so it never swings into the player leaving.
 		door.set("open_angle_deg", -90.0)
 	var body := AnimatableBody3D.new()
@@ -380,7 +385,7 @@ func _build_furniture() -> void:
 		else:
 			var prop := _prop(f["name"], f.get("msg", ""), centre, size, kind, LAYER_WORLD | LAYER_INTERACT,
 					f.get("gone_flag", ""), _sofa_parts(size) if f.get("shape", "") == "sofa" else [],
-					load(f["script"]) if f.has("script") else PropScript)
+					load(f["script"]) if f.has("script") else _script_for(f["name"]), _hiding(f["name"]))
 			# A child of its prop, so it is hidden with it.
 			_label(f["name"], Vector3(0, h / 2.0 + 0.2, 0), 32, COLOURS[kind].lightened(0.3), prop)
 	var rc: Array = Layout.RITUAL_CIRCLE
@@ -401,8 +406,21 @@ func _build_markers() -> void:
 	for m in Layout.MARKERS:
 		var centre := Vector3(m[1], 0.025, m[2])
 		# Interact layer only, so markers never block movement.
-		var marker := _prop(m[0], m[4], centre, Vector3(0.5, 0.05, 0.5), m[3], LAYER_INTERACT)
+		var marker := _prop(m[0], m[4], centre, Vector3(0.5, 0.05, 0.5), m[3], LAYER_INTERACT,
+				"", [], _script_for(m[0]), _hiding(m[0]))
 		_label(m[0], Vector3(0, 0.5, 0), 28, COLOURS[m[3]].lightened(0.3), marker)
+
+
+## A post with a crossbar and a dark red head; placeholder.
+func _build_totems() -> void:
+	for t in Layout.TOTEMS:
+		var h: float = Layout.TOTEM_HEIGHT[0 if t[3] == 0.0 else 1]
+		var totem := _prop("Totem", "", Vector3(t[1], t[3] + h / 2.0, t[2]), Vector3.ZERO, "totem",
+				LAYER_WORLD | LAYER_INTERACT, "", [[Vector3.ZERO, Vector3(0.09, h, 0.09)],
+				[Vector3(0, h * 0.15, 0), Vector3(0.38, 0.05, 0.05)]], TotemScript, {"totem_id": t[0]})
+		totem.name = t[0]
+		_attach_box(totem, Vector3(0, h / 2.0 - 0.07, 0), Vector3(0.16, 0.14, 0.16), "ritual")
+		_label("Totem", Vector3(0, h / 2.0 + 0.2, 0), 28, COLOURS["entry"].lightened(0.3), totem)
 
 
 func _build_lights() -> void:
@@ -442,7 +460,7 @@ func _box(node_name: String, centre: Vector3, size: Vector3, colour: String, lay
 
 
 func _prop(label: String, message: String, centre: Vector3, size: Vector3, colour: String, layer: int,
-		gone_flag := "", parts := [], script: Script = PropScript) -> StaticBody3D:
+		gone_flag := "", parts := [], script: Script = PropScript, setup := {}) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = label
 	body.position = centre
@@ -452,12 +470,32 @@ func _prop(label: String, message: String, centre: Vector3, size: Vector3, colou
 	body.set("label", label)
 	body.set("message", message)
 	body.set("gone_flag", gone_flag)
+	# Before it is in the tree: its _ready may use them.
+	for key: String in setup:
+		body.set(key, setup[key])
 	add_child(body)
 	if parts.is_empty():
 		_attach_box(body, Vector3.ZERO, size, colour)
 	for part in parts:
 		_attach_box(body, part[0], part[1], colour)
 	return body
+
+
+func _script_for(prop_name: String) -> Script:
+	return HideSpotScript if Layout.HIDING.has(prop_name) else PropScript
+
+
+## What a hiding spot's script needs, from Layout.HIDING; empty = not one.
+func _hiding(prop_name: String) -> Dictionary:
+	if not Layout.HIDING.has(prop_name):
+		return {}
+	var h: Dictionary = Layout.HIDING[prop_name]
+	var on_floor := func(at: Array) -> Vector3: return Vector3(at[0], 0.0, at[1])
+	return {
+		"hide_at": on_floor.call(h["at"]), "eye": h["eye"], "look_at": on_floor.call(h["look"]),
+		"leave_at": on_floor.call(h["out"]), "hide_prompt": h["prompt"], "needs_flag": h.get("needs", ""),
+		"killer_opens": not h.get("safe", false),
+	}
 
 
 ## Seat, back (south side) and two arms as [centre offset, size], within `size`.

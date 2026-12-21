@@ -106,6 +106,15 @@ func _run() -> void:
 	press("use_phone")
 	await frames(40)
 	check(view.visible and not letter.visible and texts(view).contains("2 missed calls") and not texts(view).contains("messages"), "locked; that night only two missed calls")
+	check(view.walkable and view._shade.visible == false and player.can_walk() and not player.can_act(), "in his right hand: he can walk with it, nothing else")
+	var was: Vector3 = player.global_position
+	Input.action_press("move_forward")
+	await frames(20)
+	Input.action_release("move_forward")
+	check(view.visible and player.global_position.distance_to(was) > 0.1, "and walks with it up")
+	press("interact")
+	await frames(20)
+	check(view.visible, "E does not put it away")
 	draw_pattern(view.screen.pad, [1, 2, 3, 6])
 	check(view.screen.pad._pattern.size() == 4 and not gs.knows("cult_sign_known") and not gs.get_flag("phone_unlocked"), "he can draw before he has seen the sign; a wrong pattern is refused")
 	draw_pattern(view.screen.pad, [5, 4, 7, 8, 9, 6, 3, 2, 1])
@@ -182,6 +191,21 @@ func _run() -> void:
 	check(not view.visible and called[0] == 0 and said.back().begins_with("And tell them what"), "with nobody in the unit there is nothing to report")
 	gs.set_flag("killer_in", true)
 	await frames(30)
+	# Without good bars (3) the call does not go through (PhoneSignal).
+	var sig = main.get_node("Hunt/PhoneSignal")
+	var spot: Vector3 = load("res://scenes/act2/police_call_data.tres").signal_spots[10]
+	sig.move_to(10, 10000.0)
+	player.place(spot + Vector3(-3.0, 0, 0), 0.0)
+	press("use_phone")
+	await frames(30)
+	button(screen, "Phonebook").pressed.emit()
+	await frames(3)
+	button(screen, "Emergency").pressed.emit()
+	await frames(150)
+	check(texts(screen).contains("Weak signal") and called[0] == 0 and not player.on_call, "with 2 bars the call fails")
+	press("use_phone")
+	await frames(40)
+	player.place(spot, 0.0)
 	press("use_phone")
 	await frames(30)
 	check(button(screen, "Phonebook") != null, "it stays unlocked")
@@ -190,7 +214,7 @@ func _run() -> void:
 	button(screen, "Emergency").pressed.emit()
 	await frames(20)
 	check(texts(screen).contains("Calling...") and called[0] == 0, "Emergency rings")
-	press("interact")
+	press("use_phone")
 	await frames(150)
 	check(called[0] == 0 and player.can_act(), "putting it away hangs up")
 	press("use_phone")
@@ -199,8 +223,18 @@ func _run() -> void:
 	await frames(3)
 	button(screen, "Emergency").pressed.emit()
 	await frames(150)
-	check(called[0] == 1 and gs.get_flag("police_called"), "he calls the police")
-	check(said.back() == "Police. What is your emergency?" and player.can_act() and not view.visible, "and can move while he talks")
+	check(player.on_call and player.can_walk() and view.visible and texts(view).contains("Connected") and not gs.get_flag("police_called"), "the call goes through: Connected, up in his hand, he can walk")
+	# Answering each question (police_call_test.gd tests the call itself).
+	var call = main.get_node("Hunt/PoliceCall")
+	for i in 600:
+		if gs.get_flag("police_called"): break
+		if call._step == call.Step.WAITING: press("use_phone")
+		await frames(5)
+	check(called[0] == 1 and gs.get_flag("police_called") and said.has("Police. What is your emergency?"), "he answers, and the police are coming")
+	for i in 200:
+		if not player.on_call: break
+		await frames(5)
+	check(not player.on_call, "the call ends")
 	press("use_phone")
 	await frames(30)
 	button(screen, "Phonebook").pressed.emit()
@@ -208,7 +242,7 @@ func _run() -> void:
 	button(screen, "Emergency").pressed.emit()
 	await frames(150)
 	check(called[0] == 1 and texts(screen).contains("on their way"), "once is enough")
-	press("interact")
+	press("use_phone")
 	await frames(40)
 
 	# The present: the same phone, three days later.

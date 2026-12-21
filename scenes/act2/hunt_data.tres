@@ -5,12 +5,21 @@
 [ext_resource type="Resource" path="res://dialogue/lines/act2_knock.tres" id="3_knock"]
 [ext_resource type="Resource" path="res://dialogue/lines/act2_note.tres" id="4_note"]
 [ext_resource type="Resource" path="res://dialogue/lines/act2_neighbor_leaves.tres" id="5_leave"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_spot_opened.tres" id="6_open"]
 
 [resource]
 script = ExtResource("1_data")
 look_time = 2.5
 door_time = 0.7
 pick_time = 8.0
+investigate_speed = 2.2
+investigate_time = 3.0
+open_time = 1.5
+search_radius = 3.0
+spots_per_noise = 2
+roam_open_chance = 0.3
+bump_distance = 0.6
+open_lines = ExtResource("6_open")
 sight_angle = 90.0
 sight_distance = 12.0
 light_sight_angle = 360.0

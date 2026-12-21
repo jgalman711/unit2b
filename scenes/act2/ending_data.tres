@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EndingData" format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/ending_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_totem_breaks.tres" id="4_break"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_phone_rings.tres" id="2_ring"]
+[ext_resource type="Resource" path="res://dialogue/lines/call_unit_missing.tres" id="3_missing"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_killer_pain.tres" id="5_pain"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_killer_collapses.tres" id="6_collapse"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_police_knock.tres" id="7_knock"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_police_inside.tres" id="8_inside"]
+[ext_resource type="Resource" path="res://dialogue/lines/call_unit_found.tres" id="9_found"]
+
+[resource]
+script = ExtResource("1_data")
+drive_time = 45.0
+ring_noise = 11.0
+ring_lines = ExtResource("2_ring")
+missing_lines = ExtResource("3_missing")
+break_time = 2.0
+break_noise = 9.0
+break_noise_every = 0.7
+break_lines = ExtResource("4_break")
+fade_time = 0.6
+pain_lines = ExtResource("5_pain")
+pain_time = 3.0
+collapse_lines = ExtResource("6_collapse")
+collapse_time = 2.5
+watch_from = Vector3(4, 0, 5.7)
+arrival_after = 30.0
+found_lines = ExtResource("9_found")
+knock_after = 5.0
+knock_lines = ExtResource("7_knock")
+knock_again = 12.0
+inside_lines = ExtResource("8_inside")
+meet_at = Vector3(1.4, 0, 7.2)
+end_text = "End of Act 2"

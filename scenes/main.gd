@@ -25,6 +25,10 @@ const HUNT_PART := 5
 ## For testing: the hunt, from when he kneels at the nursery door.
 const LOCKPICK_START := 6
 const LOCKPICK_MARKER := &"NurseryDoor"
+## For testing: the hunt with her phone his and unlocked, the police not called.
+const CALL_START := 7
+## For testing: the hunt once the police have lost the unit, the totems standing.
+const TOTEMS_START := 8
 ## The checkpoint saved as each part starts, and the part it goes back to.
 const CHECKPOINTS := {2: "first_trip"}
 const POWER_CUT_FLAG := "power_cut"
@@ -85,6 +89,8 @@ var _overlays := {}
 @onready var _past_start: Marker3D = $PastStart
 @onready var _mirror_start: Marker3D = $MirrorStart
 @onready var _hunt_start: Marker3D = $HuntStart
+## Debug builds: what the killer sees and hears (F8).
+var _senses: KillerSenses
 @onready var _eyes: Eyelids = $Travel/Eyes
 @onready var _death_text: Label = $Travel/DeathText
 ## The wife and killer placeholders, off until F11 (debug) or their milestones.
@@ -101,6 +107,10 @@ func _ready() -> void:
 		if flag_name == Wife.LEFT_FLAG and value == true:
 			_start_aftermath())
 	_add_overlays()
+	if OS.is_debug_build():
+		_senses = KillerSenses.new()
+		_senses.visible = false
+		add_child(_senses)
 	if start_part < 0:
 		chase_on = _configured_chase()
 	_first_part = start_part if start_part >= 0 else _configured_part()
@@ -143,6 +153,11 @@ func _begin(part: int) -> void:
 			_set_break_in_done()
 			if part == LOCKPICK_START:
 				_set_at_nursery()
+			elif part == CALL_START:
+				_set_phone_ready()
+			elif part == TOTEMS_START:
+				_set_phone_ready()
+				_set_police_lost()
 			_enter(GameState.Timeline.PAST, _hunt_start)
 			_start_part(HUNT_PART)
 
@@ -158,7 +173,7 @@ static func _configured_part() -> int:
 		if act > 2:
 			push_warning("game_config.cfg: act %d is not built yet, starting Act 2" % act)
 		var part := int(config.get_value("start", "part", BREAK_IN_PART))
-		return part if part in [HUNT_PART, LOCKPICK_START] else BREAK_IN_PART
+		return part if part in [HUNT_PART, LOCKPICK_START, CALL_START, TOTEMS_START] else BREAK_IN_PART
 	return clampi(int(config.get_value("start", "part", 1)), 1, LAST_PART)
 
 
@@ -216,7 +231,8 @@ func _start_part(part: int) -> void:
 			add_child(_part_node)
 			var past: Node3D = _overlays[GameState.Timeline.PAST]
 			(_part_node as Hunt).begin(_player, past.get_node("Killer"), $CondoShell, past.get_node("KillerWay"), chase_on,
-					LOCKPICK_MARKER if _first_part == LOCKPICK_START else &"")
+					LOCKPICK_MARKER if _first_part == LOCKPICK_START
+					else Hunt.ROAM_FROM_START if _first_part in [CALL_START, TOTEMS_START] else &"")
 
 
 ## Once she has left the unit that night, for the rest of the game.
@@ -272,6 +288,22 @@ func _set_at_nursery() -> void:
 	GameState.set_flag("master_door_open", true)
 	var past: Node3D = _overlays[GameState.Timeline.PAST]
 	past.get_node("Killer").appear(past.get_node("KillerWay/Hunt/%s" % LOCKPICK_MARKER).global_position)
+
+
+## The nursery picked, the box open, her phone his and unlocked: he roams, and
+## the police can be called.
+func _set_phone_ready() -> void:
+	GameState.set_flag("nursery_unlocked", true)
+	GameState.set_flag("box_opened", true)
+	GameState.set_flag("phone_taken", true)
+	GameState.set_flag("phone_unlocked", true)
+
+
+## The police called, and called back to say they cannot find the unit: the
+## totems stand.
+func _set_police_lost() -> void:
+	GameState.set_flag(WifePhone.CALLED_FLAG, true)
+	GameState.set_flag(PoliceArrival.LOST_FLAG, true)
 
 
 ## Through the mirror: he looks into it, black, and he opens his eyes on the
@@ -406,9 +438,13 @@ func _show_previews(on: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not OS.is_debug_build():
 		return
-	# Graybox debug: F9 unlocks the nursery, F10 skips the intro, F11 shows the
-	# wife and killer placeholders in the present.
-	if event.is_action_pressed("debug_unlock"):
+	# Graybox debug: F8 shows what the killer sees and hears, F9 unlocks the
+	# nursery, F10 skips the intro, F11 shows the wife and killer placeholders in
+	# the present.
+	if event.is_action_pressed("debug_senses"):
+		_senses.visible = not _senses.visible
+		Events.message_shown.emit("Debug: killer senses %s" % ("on" if _senses.visible else "off"))
+	elif event.is_action_pressed("debug_unlock"):
 		GameState.set_flag("nursery_unlocked", true)
 		Events.message_shown.emit("Debug: nursery unlocked")
 	elif event.is_action_pressed("debug_skip_intro") and _intro != null:
