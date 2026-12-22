@@ -14,6 +14,11 @@ const GROUP := &"player"
 ## from the camera.
 const MIRROR_RAISED := Vector3(0.0, -0.01, -0.32)
 const MIRROR_LOWERED := Vector3(0.05, -0.5, -0.4)
+## Her phone at his ear on a call with it down (only its bottom shows, bottom
+## right; user 2026-12-23), seen from the camera, and where it comes up from.
+const PHONE_AT_EAR := Vector3(0.36, -0.06, -0.25)
+const PHONE_LOWERED := Vector3(0.45, -0.45, -0.25)
+const PHONE_RAISE_TIME := 0.4
 ## Hidden, how far he can turn his head either way, in degrees.
 const HIDDEN_LOOK := 75.0
 const LEAVE_HIDING_TEXT := "Stop hiding"
@@ -38,8 +43,12 @@ const LEAVE_HIDING_TEXT := "Stop hiding"
 ## False while a scene moves him: no walking, looking round or interacting.
 var controls_enabled := true
 var crouching := false
-## On the phone to the police (her phone up in his hand, PhoneView).
+## On the phone to the police (PhoneView; R takes her phone up or down).
 var on_call := false
+## The dispatcher waits for his answer (R answers, that night).
+var _call_waiting := false
+var _at_ear := false
+var _ear_tween: Tween
 ## Where he is hiding; null = not hiding.
 var hiding: HideSpot = null
 var sprinting := false
@@ -65,6 +74,7 @@ var _hidden_yaw := 0.0
 @onready var _ray: RayCast3D = $Head/Camera3D/InteractRay
 @onready var _flashlight: SpotLight3D = $Head/Camera3D/Flashlight
 @onready var _mirror: Node3D = $Head/Camera3D/CarriedMirror
+@onready var _ear_phone: Node3D = $Head/Camera3D/CarriedPhone
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 
 
@@ -82,6 +92,7 @@ func _ready() -> void:
 	Events.held_view_closed.connect(_put_down)
 	Events.call_started.connect(func() -> void: _set_on_call(true))
 	Events.call_ended.connect(func() -> void: _set_on_call(false))
+	Events.call_prompt_changed.connect(func(text: String) -> void: _call_waiting = text != "")
 	Events.player_died.connect(func() -> void: _set_on_call(false))
 	Events.player_died.connect(_stop_hiding)
 	_capture_mouse(true)
@@ -137,6 +148,8 @@ func hide_mirror() -> void:
 
 func _set_on_call(on: bool) -> void:
 	on_call = on
+	if not on:
+		_call_waiting = false
 
 
 ## Into a hiding place: he stays there, eyes at its height, until he leaves.
@@ -202,7 +215,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact"):
 			Dialogue.advance()
 	elif on_call and can_walk() and event.is_action_pressed("use_phone"):
-		Events.call_answered.emit()
+		# R answers when she waits for it, phone up or down; else it takes the
+		# phone up or down (user 2026-12-23).
+		if _call_waiting and GameState.timeline == GameState.Timeline.PAST:
+			Events.call_answered.emit()
+		else:
+			Events.call_phone_toggled.emit()
 	elif on_call and can_walk() and event.is_action_pressed("use_mirror") and _has_mirror() and hiding == null:
 		# Her phone is in his right hand; the mirror does not drop the call.
 		Events.mirror_used.emit()
@@ -223,6 +241,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_interact_pause = maxf(0.0, _interact_pause - delta)
+	_set_ear_phone(on_call and not _phone_up)
 	var weight := 1.0 - exp(-talk_turn_speed * delta)
 	_camera.fov = lerpf(_camera.fov, _normal_fov if _talk_face == null else talk_fov, weight)
 	if _talk_face != null:
@@ -333,6 +352,31 @@ func _on_held_view_opened(walkable: bool) -> void:
 		_phone_up = true
 	else:
 		_reading = true
+
+
+## On the call with her phone down, it is at his ear (it comes up there from
+## below); when the call ends or he looks at it, it goes.
+func _set_ear_phone(at_ear: bool) -> void:
+	if at_ear == _at_ear:
+		return
+	_at_ear = at_ear
+	if _ear_tween != null:
+		_ear_tween.kill()
+	if at_ear:
+		_ear_phone.position = PHONE_LOWERED
+		_ear_phone.show()
+		_ear_tween = create_tween()
+		_ear_tween.tween_property(_ear_phone, "position", PHONE_AT_EAR, PHONE_RAISE_TIME) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	else:
+		# Up in his hand it shows at once; down, it drops out of view.
+		if _phone_up:
+			_ear_phone.hide()
+			return
+		_ear_tween = create_tween()
+		_ear_tween.tween_property(_ear_phone, "position", PHONE_LOWERED, PHONE_RAISE_TIME) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_ear_tween.tween_callback(_ear_phone.hide)
 
 
 func _put_down() -> void:

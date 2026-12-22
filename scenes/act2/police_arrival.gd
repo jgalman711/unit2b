@@ -1,30 +1,25 @@
 class_name PoliceArrival
 extends Node
-## The end of Act 2 (user, 2026-12-21; a child of the hunt; timings and lines in
+## The end of Act 2 (user, 2026-12-23; a child of the hunt; timings and lines in
 ## ending_data.tres). Seconds are counted in the past only.
 ##
-## Once his call (PoliceCall) is done, the killer's four totems stand (Totem),
-## hiding the unit from the police. After their drive (`drive_time`) the police
-## call back, once: her phone rings (a noise the killer hears) and connects by
-## itself, the phone at his ear: the officers are at the building but cannot find
-## unit 2B (LOST_FLAG). Only from then on can the totems be broken, while he
-## hunts. With the last one gone, a cutscene: the killer screams in pain and
-## collapses on the sofa, slumped as she sits there in the present. The player is
-## free again; `arrival_after` later the police call one last time, the same way:
-## they found the unit, hold on tight. `knock_after` later they knock, and knock
-## again every `knock_again` until he opens the front door himself (AT_DOOR_FLAG;
-## user 2026-12-22); then they come in with the wife.
-## He turns to the sofa: nobody is there. Black, "End of Act 2" (ACT_DONE_FLAG).
+## Once his call (PoliceCall) is done, the police are on their way: a wait the
+## player is never shown (`drive_time`; user: unease, no countdown), with the
+## killer hunting as before. When it is over the police call one last time: her
+## phone rings, and from that moment the killer knows where he is (the final
+## chase, Hunt.final_chase()); it connects by itself: they are almost there.
+## When the killer reaches him, wherever, hidden or not, a cutscene: by the sofa,
+## the killer raises his blade to stab him, and the wife, come in quietly behind
+## him, stabs him in the neck; he drops to the floor in front of the sofa. She
+## looks at the player. Then the police come in by themselves. Black, "End of
+## Act 2" (ACT_DONE_FLAG).
 
-const Layout := preload("res://scenes/condo/condo_layout.gd")
-
-const LOST_FLAG := "police_lost_unit"
 const ACT_DONE_FLAG := "act2_done"
-## The police are knocking: the front door opens for them (Door.answer_flag).
-const AT_DOOR_FLAG := "police_at_door"
-const FRONT_OPEN_FLAG := "front_door_open"
+## Her shoulder and arm on the placeholder (wife_figure.tscn).
+const SHOULDER := Vector3(0.26, 1.361, 0.0)
+const ARM_LENGTH := 0.648
 
-enum Step { NONE, DRIVING, RINGING, TALKING, TOTEMS, COLLAPSING, WAITING, ARRIVING, AT_DOOR, DONE }
+enum Step { NONE, DRIVING, RINGING, CALLING, CHASE, ENDING, DONE }
 
 @export var data: EndingData
 
@@ -55,11 +50,8 @@ func begin(player: Player, hunt: Hunt) -> void:
 	_end_text.visible = false
 	layer.add_child(_end_text)
 	Events.police_called.connect(_on_police_called)
-	Events.flag_changed.connect(_on_flag_changed)
-	if GameState.get_flag(LOST_FLAG, false):
-		_step = Step.TOTEMS
-		_check_totems()
-	elif GameState.get_flag(WifePhone.CALLED_FLAG, false):
+	hunt.reached_player.connect(_ending)
+	if GameState.get_flag(WifePhone.CALLED_FLAG, false):
 		_on_police_called()
 
 
@@ -73,29 +65,23 @@ func _process(delta: float) -> void:
 	_timer -= delta
 	if _timer > 0.0:
 		return
+	_timer = -1.0
 	match _step:
 		Step.DRIVING:
+			# The ring gives him away.
 			_step = Step.RINGING
 			Dialogue.play(data.ring_lines)
 			Events.noise_made.emit(_player.global_position, data.ring_noise)
+			_hunt.final_chase()
 			_timer = _lines_time(data.ring_lines)
 		Step.RINGING:
-			_step = Step.TALKING
+			_step = Step.CALLING
 			Events.call_started.emit()
-			Dialogue.play(data.missing_lines)
-			_timer = _lines_time(data.missing_lines)
-		Step.TALKING:
-			_timer = -1.0
+			Dialogue.play(data.almost_lines)
+			_timer = _lines_time(data.almost_lines)
+		Step.CALLING:
+			_step = Step.CHASE
 			Events.call_ended.emit()
-			GameState.set_flag(LOST_FLAG, true)
-			_step = Step.TOTEMS
-			_check_totems()
-		Step.WAITING:
-			_timer = -1.0
-			_arrive()
-		Step.AT_DOOR:
-			Dialogue.play(data.knock_lines)
-			_timer = data.knock_again
 
 
 func _on_police_called() -> void:
@@ -112,91 +98,54 @@ func _lines_time(sequence: DialogueSequence) -> float:
 	return total
 
 
-func _on_flag_changed(flag_name: String, value: Variant) -> void:
-	if value == true and flag_name.begins_with("totem_") and flag_name.ends_with("_broken"):
-		_check_totems()
-	elif value == true and flag_name == FRONT_OPEN_FLAG and _step == Step.AT_DOOR:
-		_come_in()
-
-
-func _check_totems() -> void:
-	if _step != Step.TOTEMS:
-		return
-	var ids: Array = []
-	for t: Array in Layout.TOTEMS:
-		ids.append(t[0])
-	if Totem.all_broken(ids):
-		_collapse()
-
-
-## The last totem is gone: he screams, and collapses on the sofa.
-func _collapse() -> void:
-	_step = Step.COLLAPSING
-	_hunt.end()
-	var killer := _hunt.killer()
+## He reached the player: she kills him, and the police come in.
+func _ending() -> void:
+	if _step == Step.CALLING:
+		Dialogue.stop()
+		Events.call_ended.emit()
+	_step = Step.ENDING
+	_timer = -1.0
 	if _player.hiding != null:
 		_player.leave_hiding()
 	_player.controls_enabled = false
+	var killer := _hunt.killer()
+	var wife := _wife()
 	await _fade(1.0)
-	var sofa := _slumped().global_position
-	killer.global_position = Vector3(sofa.x, 0.0, sofa.z - 0.7)
-	_player.place(data.watch_from, 0.0)
+	_player.place(data.stand_at, 0.0)
+	killer.global_position = data.killer_at
+	killer.face(data.stand_at)
+	killer.raise_blade(true)
+	wife.global_position = data.wife_at
+	wife.rotation = Vector3.ZERO
+	wife.look_at(Vector3(data.stand_at.x, data.wife_at.y, data.stand_at.z), Vector3.UP)
+	_set_arm(wife, 0.0)
+	wife.visible = true
 	_player.watch(killer.get_node("Figure/Head"))
-	killer.face(data.watch_from)
 	await _fade(0.0)
-	Dialogue.play(data.pain_lines)
-	killer.kneel(true)
-	await _wait(data.pain_time)
+	await _wait(data.threat_time)
+	# Her arm up, the knife, and down into his neck.
+	await _swing(wife, 0.0, 160.0, data.raise_time)
+	await _swing(wife, 160.0, 95.0, 0.12)
+	Dialogue.play(data.stab_lines)
+	await _wait(0.4)
+	_set_arm(wife, 20.0)
+	await killer.fall(data.fall_time)
+	_player.watch(wife.get_node("Head"))
+	await _wait(data.stare_time)
 	await _fade(1.0)
-	killer.visible = false
-	killer.process_mode = Node.PROCESS_MODE_DISABLED
-	_slumped().visible = true
-	_player.watch(_slumped().get_node("Face"))
+	var past := killer.get_parent()
+	var arrival := past.get_node("Arrival") as Node3D
+	arrival.visible = true
+	for officer: Node3D in arrival.get_children():
+		officer.look_at(Vector3(data.stand_at.x, officer.global_position.y, data.stand_at.z), Vector3.UP)
+	_player.watch(arrival.get_child(0).get_node("Head"))
 	await _fade(0.0)
-	Dialogue.play(data.collapse_lines)
-	await _wait(data.collapse_time)
-	_player.watch(null)
-	_player.controls_enabled = true
-	_step = Step.WAITING
-	_timer = data.arrival_after
-
-
-## They call one last time: they found the unit. Then they knock, and come in
-## with her. The sofa is empty.
-func _arrive() -> void:
-	_step = Step.ARRIVING
-	Dialogue.play(data.ring_lines)
-	await _wait(_lines_time(data.ring_lines))
-	Events.call_started.emit()
-	Dialogue.play(data.found_lines)
-	await _wait(_lines_time(data.found_lines))
-	Events.call_ended.emit()
-	await _wait(data.knock_after)
-	Dialogue.play(data.knock_lines)
-	GameState.set_flag(AT_DOOR_FLAG, true)
-	_step = Step.AT_DOOR
-	_timer = data.knock_again
-
-
-## He opened the front door: they come in with her.
-func _come_in() -> void:
-	_step = Step.ARRIVING
-	_timer = -1.0
-	GameState.set_flag(AT_DOOR_FLAG, false)
-	_player.controls_enabled = false
-	await _fade(1.0)
-	var past := _hunt.killer().get_parent()
-	_slumped().visible = false
-	(past.get_node("Arrival") as Node3D).visible = true
-	_player.place(data.meet_at, 0.0)
-	_player.watch(past.get_node("Arrival/Officer/Head"))
-	await _fade(0.0)
-	# She asks where he is, and he turns to the sofa: nobody.
 	Dialogue.play(data.inside_lines)
 	var lines := data.inside_lines.lines
-	await _wait(Dialogue.line_time(lines[0]))
-	_player.watch(_slumped().get_node("Face"))
-	await _wait(Dialogue.line_time(lines[-1]) if lines.size() > 1 else 2.0)
+	for i in lines.size():
+		if lines[i].speaker != null and lines[i].speaker == data.wife_speaker:
+			_player.watch(wife.get_node("Head"))
+		await _wait(Dialogue.line_time(lines[i]))
 	await _fade(1.0)
 	GameState.set_flag(ACT_DONE_FLAG, true)
 	_step = Step.DONE
@@ -204,8 +153,37 @@ func _come_in() -> void:
 	_end_text.visible = true
 
 
-func _slumped() -> Node3D:
-	return _hunt.killer().get_parent().get_node("KillerSlumped")
+## The wife in the cutscene (past_overlay.tscn), with a knife in her right hand.
+func _wife() -> Node3D:
+	var wife := _hunt.killer().get_parent().get_node("WifeReturns") as Node3D
+	var arm := wife.get_node("ArmR") as Node3D
+	if not arm.has_node("Knife"):
+		var knife := MeshInstance3D.new()
+		knife.name = "Knife"
+		var box := BoxMesh.new()
+		box.size = Vector3(0.025, 0.24, 0.035)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.75, 0.76, 0.78)
+		material.metallic = 0.8
+		box.material = material
+		knife.mesh = box
+		knife.position = Vector3(0.0, -ARM_LENGTH / 2.0 - 0.1, -0.03)
+		arm.add_child(knife)
+	return wife
+
+
+## Her right arm, raised forward this many degrees.
+func _set_arm(wife: Node3D, degrees: float) -> void:
+	var arm := wife.get_node("ArmR") as Node3D
+	var angle := deg_to_rad(degrees)
+	arm.rotation.x = angle
+	arm.position = SHOULDER + Vector3(0.0, -cos(angle), -sin(angle)) * ARM_LENGTH / 2.0
+
+
+func _swing(wife: Node3D, from: float, to: float, time: float) -> void:
+	var tween := create_tween()
+	tween.tween_method(func(degrees: float) -> void: _set_arm(wife, degrees), from, to, time)
+	await tween.finished
 
 
 func _fade(to: float) -> void:

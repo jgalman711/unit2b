@@ -177,18 +177,6 @@ const HIDING := {
 		"prompt": "Hide behind the AC units"},
 }
 
-## The killer's four totems (user, 2026-12-21; props/totem.gd): id, x, y, and
-## the height they stand on (the floor, or furniture). Master bedroom, kitchen
-## counter, TV console, by the front door.
-const TOTEMS := [
-	["totem_master", 10.1, 0.35, 0.0],
-	["totem_kitchen", 7.35, 0.4, 0.9],
-	["totem_living", 5.4, 5.05, 0.5],
-	["totem_foyer", 0.3, 8.7, 0.0],
-]
-## Totem height, on the floor and on furniture.
-const TOTEM_HEIGHT := [0.95, 0.6]
-
 ## Floor markers that do not block movement: name, x, y, kind, message.
 const MARKERS := [
 	["Hidden space behind wardrobe", 11.2, 0.4, "hide", ""],

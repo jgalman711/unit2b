@@ -8,7 +8,6 @@ messages = ""
 missed_calls = "Unknown number · Today
 2 missed calls"
 no_service = ""
-weak_signal = "Call failed. Weak signal."
 called_text = "They are on their way."
 id = "wife_phone_past"
 is_draft = true

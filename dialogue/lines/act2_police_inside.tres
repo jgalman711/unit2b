@@ -3,19 +3,30 @@
 [ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="1_sequence"]
 [ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="2_line"]
 [ext_resource type="Resource" path="res://dialogue/speakers/police.tres" id="sp_1"]
+[ext_resource type="Resource" path="res://dialogue/speakers/wife.tres" id="sp_2"]
 
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_1")
-text = "Sir? Are you hurt? Where is he?"
+text = "Police! Nobody move!"
 
 [sub_resource type="Resource" id="line_2"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_1")
-text = "There's no one here."
+text = "Ma'am. Put the knife down."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_2")
+text = "He broke in. He was going to kill my husband."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_2")
+text = "I had no choice."
 
 [resource]
 script = ExtResource("1_sequence")
 id = "act2_police_inside"
 is_draft = true
-lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2")])
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4")])

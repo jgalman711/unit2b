@@ -14,16 +14,15 @@ signal call_connected
 ## A call is on (her phone up in his hand, PhoneView), and over again.
 signal call_started
 signal call_ended
-## The call lost its signal (sent just before call_ended).
-signal call_dropped
-## R during the call: he answers the dispatcher.
+## R during the call, while the dispatcher waits for an answer: he answers.
 signal call_answered
+## R during the call otherwise: her phone up in his hand, or down (the call
+## stays on; user 2026-12-23).
+signal call_phone_toggled
 ## What R does during the call ("" = nothing now).
 signal call_prompt_changed(text: String)
 ## Something the killer can hear, as far as `radius` metres, through walls.
 signal noise_made(at: Vector3, radius: float)
-## Her phone's bars where he is (PhoneSignal); -1 = not shown.
-signal signal_changed(bars: int)
 signal siren_started
 signal objective_changed
 ## The pause menu opened (true) or closed.

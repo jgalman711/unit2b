@@ -27,8 +27,8 @@ const LOCKPICK_START := 6
 const LOCKPICK_MARKER := &"NurseryDoor"
 ## For testing: the hunt with her phone his and unlocked, the police not called.
 const CALL_START := 7
-## For testing: the hunt once the police have lost the unit, the totems standing.
-const TOTEMS_START := 8
+## For testing: the hunt once the police are called, on their way.
+const WAIT_START := 8
 ## The checkpoint saved as each part starts, and the part it goes back to.
 const CHECKPOINTS := {2: "first_trip"}
 const POWER_CUT_FLAG := "power_cut"
@@ -155,9 +155,9 @@ func _begin(part: int) -> void:
 				_set_at_nursery()
 			elif part == CALL_START:
 				_set_phone_ready()
-			elif part == TOTEMS_START:
+			elif part == WAIT_START:
 				_set_phone_ready()
-				_set_police_lost()
+				GameState.set_flag(WifePhone.CALLED_FLAG, true)
 			_enter(GameState.Timeline.PAST, _hunt_start)
 			_start_part(HUNT_PART)
 
@@ -173,7 +173,7 @@ static func _configured_part() -> int:
 		if act > 2:
 			push_warning("game_config.cfg: act %d is not built yet, starting Act 2" % act)
 		var part := int(config.get_value("start", "part", BREAK_IN_PART))
-		return part if part in [HUNT_PART, LOCKPICK_START, CALL_START, TOTEMS_START] else BREAK_IN_PART
+		return part if part in [HUNT_PART, LOCKPICK_START, CALL_START, WAIT_START] else BREAK_IN_PART
 	return clampi(int(config.get_value("start", "part", 1)), 1, LAST_PART)
 
 
@@ -232,7 +232,7 @@ func _start_part(part: int) -> void:
 			var past: Node3D = _overlays[GameState.Timeline.PAST]
 			(_part_node as Hunt).begin(_player, past.get_node("Killer"), $CondoShell, past.get_node("KillerWay"), chase_on,
 					LOCKPICK_MARKER if _first_part == LOCKPICK_START
-					else Hunt.ROAM_FROM_START if _first_part in [CALL_START, TOTEMS_START] else &"")
+					else Hunt.ROAM_FROM_START if _first_part in [CALL_START, WAIT_START] else &"")
 
 
 ## Once she has left the unit that night, for the rest of the game.
@@ -297,13 +297,6 @@ func _set_phone_ready() -> void:
 	GameState.set_flag("box_opened", true)
 	GameState.set_flag("phone_taken", true)
 	GameState.set_flag("phone_unlocked", true)
-
-
-## The police called, and called back to say they cannot find the unit: the
-## totems stand.
-func _set_police_lost() -> void:
-	GameState.set_flag(WifePhone.CALLED_FLAG, true)
-	GameState.set_flag(PoliceArrival.LOST_FLAG, true)
 
 
 ## Through the mirror: he looks into it, black, and he opens his eyes on the

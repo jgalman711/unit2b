@@ -119,6 +119,19 @@ func _set_arm(degrees: float) -> void:
 	_arm.position = SHOULDER + Vector3(0.0, -cos(angle), -sin(angle)) * ARM_LENGTH / 2.0
 
 
+## Dead: he drops to the floor on his side (end of Act 2), no longer solid.
+func fall(time := 0.6) -> void:
+	stop()
+	kneel(false)
+	raise_blade(false)
+	$CollisionShape3D.disabled = true
+	$Label.visible = false
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_parallel()
+	tween.tween_property(_figure, "rotation:z", PI / 2.0, time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(_figure, "position:y", 0.2, time)
+	await tween.finished
+
+
 func face(point: Vector3) -> void:
 	var to := point - global_position
 	global_rotation.y = atan2(-to.x, -to.z)

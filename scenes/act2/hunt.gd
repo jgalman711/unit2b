@@ -34,13 +34,24 @@ extends Node
 ## or he saw him get in; then he goes and pulls him out. He also finds him if he
 ## walks right into his spot, or opens it with him inside.
 ##
+## When the police are almost there (PoliceArrival), the final chase
+## (`final_chase()`, user 2026-12-23): he knows where the player is and comes
+## straight for him, along his roam points where a wall is in the way, walking
+## (`final_walk_speed`) unless the player runs, then running
+## (`final_run_speed`, faster than a sprint). Hiding does not help: he goes to
+## the spot. Reaching him ends the hunt (`reached_player`; PoliceArrival plays
+## the cutscene); it is not a death, and the chase setting does not stop it.
+##
 ## For testing, the chase can be switched off (`chase` in game_config.cfg): he
 ## then searches as usual but never notices the player.
 ##
 ## That night stands still while he is in the present, so all this only happens
 ## in the past.
 
-enum State { SEARCH, ROAM, CHASE, LOOK_AROUND, RETURN, CAUGHT, INVESTIGATE, DOWN }
+## He reached the player in the final chase (state DOWN from then on).
+signal reached_player
+
+enum State { SEARCH, ROAM, CHASE, LOOK_AROUND, RETURN, CAUGHT, INVESTIGATE, DOWN, FINAL }
 
 ## For begin(): he is roaming from the start (testing).
 const ROAM_FROM_START := &"_roam"
@@ -61,6 +72,11 @@ const DOOR_REACH := 0.6
 const DOOR_IN_WAY := 0.5
 ## Roaming, he does not go back to the last few places he looked at.
 const ROAM_MEMORY := 3
+## The final chase: how often he works out his way to the player again.
+const REPLAN_TIME := 0.5
+## Heights above the floor that must be clear for him to run straight at the
+## player (low furniture and walls).
+const WAY_HEIGHTS: Array[float] = [0.4, 1.5]
 
 @export var data: HuntData
 
@@ -97,6 +113,9 @@ var _looked_at: Array[int] = []
 var _to_front_door: Array[Vector3] = []
 ## The hiding spot he saw the player get into.
 var _found: HideSpot = null
+## The final chase: the roam points still between him and the player.
+var _final_path: Array[Vector3] = []
+var _replan_in := 0.0
 
 
 ## `from` is the Hunt marker he starts at, for testing; empty = the first;
@@ -113,7 +132,6 @@ func begin(player: Player, killer: Killer, shell: Node3D, way: Node3D, chase_on 
 	Events.noise_made.connect(_on_noise)
 	Events.player_hid.connect(_on_player_hid)
 	Events.player_left_hiding.connect(func(_spot: HideSpot) -> void: _found = null)
-	($PhoneSignal as PhoneSignal).begin(player)
 	($PoliceCall as PoliceCall).begin(player)
 	($PoliceArrival as PoliceArrival).begin(player, self)
 	if from == ROAM_FROM_START:
@@ -138,7 +156,28 @@ func player() -> Player:
 	return _player
 
 
-## The last totem is broken: he is done hunting (PoliceArrival takes him).
+## The final chase: he knows where the player is, and comes for him.
+func final_chase() -> void:
+	if _state in [State.FINAL, State.DOWN]:
+		return
+	_state = State.FINAL
+	_token += 1
+	_found = null
+	_final_path.clear()
+	_replan_in = 0.0
+	_stuck_for = 0.0
+	_last_at = _killer.global_position
+	# He opens the doors as he comes, but a door swinging open onto him must
+	# not shove him into the corner behind it, where he would stay.
+	for child in _shell.get_children():
+		if child is Door and child.get_child_count() > 0 and child.get_child(0) is PhysicsBody3D:
+			_killer.add_collision_exception_with(child.get_child(0))
+	_killer.stop()
+	_killer.kneel(false)
+	_killer.raise_blade(true)
+
+
+## He is done hunting (PoliceArrival takes him).
 func end() -> void:
 	_state = State.DOWN
 	_token += 1
@@ -162,6 +201,9 @@ func _physics_process(delta: float) -> void:
 	if _player == null or _state in [State.CAUGHT, State.DOWN] or not _running():
 		return
 	_neighbor(delta)
+	if _state == State.FINAL:
+		_keep_coming(delta)
+		return
 	if _chase_on and _player_seen():
 		_seen_for += delta
 		_last_seen = _target()
@@ -222,7 +264,7 @@ func _search_from(from: int) -> void:
 # --- Hearing ------------------------------------------------------------------
 
 func _on_noise(at: Vector3, radius: float) -> void:
-	if _player == null or not _running() or _state in [State.CHASE, State.CAUGHT, State.DOWN]:
+	if _player == null or not _running() or _state in [State.CHASE, State.CAUGHT, State.DOWN, State.FINAL]:
 		return
 	if _killer.global_position.distance_to(at) <= radius:
 		_investigate(at)
@@ -599,6 +641,74 @@ func _open_doors() -> void:
 			continue
 		if door.centre().distance_to(_killer.global_position) < DOOR_REACH:
 			GameState.set_flag("%s_open" % door.door_id, true)
+
+
+# --- The final chase ---------------------------------------------------------
+
+func _keep_coming(delta: float) -> void:
+	var target := _target()
+	var at := _killer.global_position
+	var near := _flat(at, target)
+	if at.distance_to(_last_at) < 0.02:
+		_stuck_for += delta
+	else:
+		_stuck_for = 0.0
+	_last_at = at
+	# Stuck right by him (a corner of a hiding spot), he has him all the same.
+	if near < data.catch_distance or (_stuck_for > STUCK_TIME and near < 1.5):
+		_reached()
+		return
+	var speed := data.final_run_speed if _player.sprinting else data.final_walk_speed
+	if _way_clear(at, target):
+		_final_path.clear()
+		_killer.run_to(target, speed)
+	else:
+		_replan_in -= delta
+		if _final_path.is_empty() or _replan_in <= 0.0 or _stuck_for > STUCK_TIME:
+			_final_path = _way_to(target)
+			_replan_in = REPLAN_TIME
+			_stuck_for = 0.0
+		while not _final_path.is_empty() and _flat(at, _final_path[0]) < 0.3:
+			_final_path.pop_front()
+		_killer.run_to(target if _final_path.is_empty() else _final_path[0], speed)
+	_open_doors()
+
+
+## Along his roam points to the one nearest `target` he can run straight from,
+## skipping those he can already run past.
+func _way_to(target: Vector3) -> Array[Vector3]:
+	var at := _killer.global_position
+	var last := _roam_map.get_closest_point(target)
+	var best := INF
+	for i in _roam_points.size():
+		var point := _roam_map.get_point_position(i)
+		if _flat(point, target) < best and _way_clear(point, target):
+			best = _flat(point, target)
+			last = i
+	var path: Array[Vector3] = []
+	for i in _roam_map.get_id_path(_nearest_roam_point(), last):
+		path.append(_roam_map.get_point_position(i))
+	while path.size() > 1 and _way_clear(at, path[1]):
+		path.pop_front()
+	return path
+
+
+## Nothing on the world layer between them, low and high (closed doors too).
+func _way_clear(from: Vector3, to: Vector3) -> bool:
+	var space := _killer.get_world_3d().direct_space_state
+	for height in WAY_HEIGHTS:
+		var up := Vector3.UP * height
+		var ray := PhysicsRayQueryParameters3D.create(Vector3(from.x, 0.0, from.z) + up, Vector3(to.x, 0.0, to.z) + up, Player.WORLD_LAYER)
+		ray.exclude = [_killer.get_rid()]
+		if not space.intersect_ray(ray).is_empty():
+			return false
+	return true
+
+
+func _reached() -> void:
+	end()
+	_killer.face(_player.global_position)
+	reached_player.emit()
 
 
 func _caught() -> void:

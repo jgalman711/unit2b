@@ -9,28 +9,14 @@
 [ext_resource type="Resource" path="res://dialogue/lines/call_safe_answer.tres" id="7_a3"]
 [ext_resource type="Resource" path="res://dialogue/lines/call_hello.tres" id="8_hello"]
 [ext_resource type="Resource" path="res://dialogue/lines/call_closing.tres" id="9_closing"]
-[ext_resource type="Resource" path="res://dialogue/lines/call_garbled.tres" id="10_garbled"]
-[ext_resource type="Resource" path="res://dialogue/lines/call_dropped.tres" id="11_dropped"]
-[ext_resource type="Resource" path="res://dialogue/lines/call_reconnected.tres" id="12_reconnected"]
 
 [resource]
 script = ExtResource("1_data")
 questions = Array[Resource]([ExtResource("2_q1"), ExtResource("3_q2"), ExtResource("4_q3")])
 answers = Array[Resource]([ExtResource("5_a1"), ExtResource("6_a2"), ExtResource("7_a3")])
 hello_lines = ExtResource("8_hello")
-garbled_lines = ExtResource("10_garbled")
 closing_lines = ExtResource("9_closing")
-signal_spots = PackedVector3Array(12.7, 0, 2.2, 12.7, 0, 7.4, 9.6, 0, 4.35, 11.3, 0, 3.3, 11.3, 0, 7, 1.1, 0, 8.2, 1.05, 0, 5.9, 0.55, 0, 4.4, 7.9, 0, 1.95, 5.6, 0, 8.35, 9.4, 0, 7.9, 4.4, 0, 2)
-no_signal_rooms = Array[Rect2]([Rect2(0, 0, 3.4, 3.6)])
-signal_ranges = PackedFloat32Array(1, 2.5, 4.5, 7)
-spot_time_min = 20.0
-spot_time_max = 40.0
-fade_time = 1.5
-connect_bars = 3
-understood_bars = 3
 answer_hint = "[R]  Answer"
-dropped_lines = ExtResource("11_dropped")
-reconnected_lines = ExtResource("12_reconnected")
 first_question_after = 0.5
 next_question_after = 1.2
 hello_after = 8.0

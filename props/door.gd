@@ -31,10 +31,6 @@ const FRONT_LOCKED_FLAG := "front_locked"
 ## moves it. Empty = never.
 @export var present_ajar_flag := ""
 @export var ajar_angle_deg := 25.0
-## That night, while this GameState flag is true, it opens whatever its lock and
-## `usable_flag` say (the front door, for the police at the end of Act 2).
-## Empty = never.
-@export var answer_flag := ""
 ## Along the wall from the hinge, in metres.
 @export var width := 0.8
 
@@ -74,15 +70,7 @@ func _has_lock() -> bool:
 			and not GameState.get_flag(LabelledProp.SILENT_FLAG, false)
 
 
-## Someone he must let in is at the door.
-func _answering() -> bool:
-	return answer_flag != "" and GameState.timeline == GameState.Timeline.PAST \
-			and GameState.get_flag(answer_flag, false) and not is_open()
-
-
 func get_prompt() -> String:
-	if _answering():
-		return "Open the %s" % label.to_lower()
 	if _has_lock():
 		return "%s (locked)" % label if GameState.get_flag(lock_flag, false) else "Lock the %s" % label.to_lower()
 	if not is_usable():
@@ -93,9 +81,6 @@ func get_prompt() -> String:
 
 
 func interact(_player: Node) -> void:
-	if _answering():
-		GameState.set_flag(_open_flag(), true)
-		return
 	if _has_lock():
 		if GameState.get_flag(lock_flag, false):
 			Events.message_shown.emit("It's locked.")

@@ -12,7 +12,6 @@
 [ext_resource type="Texture2D" path="res://scenes/condo/occult_circle.svg" id="10_circle"]
 [ext_resource type="Resource" path="res://dialogue/letters/nursery_diary.tres" id="11_diary"]
 [ext_resource type="Resource" path="res://dialogue/letters/wife_phone_past.tres" id="12_phone_text"]
-[ext_resource type="PackedScene" path="res://scenes/npc/killer_slumped.tscn" id="13_slumped"]
 [ext_resource type="PackedScene" path="res://scenes/npc/police_figure.tscn" id="14_police"]
 [ext_resource type="PackedScene" path="res://scenes/npc/wife_figure.tscn" id="15_wife_figure"]
 
@@ -622,20 +621,17 @@ text = "Diary"
 font_size = 24
 outline_size = 8
 
-[node name="KillerSlumped" parent="." instance=ExtResource("13_slumped")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.42, 7.27)
+[node name="WifeReturns" parent="." instance=ExtResource("15_wife_figure")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, 5.85)
 visible = false
-editor_description = "Where the killer collapses once the last totem is broken (PoliceArrival): as she sits there in the present (present_overlay.tscn, AtSofa)."
+editor_description = "The wife at the end of Act 2 (PoliceArrival): back quietly, behind the killer, she stabs him in the neck. Placed and turned by the script. Placeholder."
 
 [node name="Arrival" type="Node3D" parent="."]
 visible = false
-editor_description = "The police coming in with the wife at the end of Act 2 (PoliceArrival). Placeholders."
+editor_description = "The police coming in at the end of Act 2, once she has killed him (PoliceArrival); they face the player. Placeholders."
 
 [node name="Officer" parent="Arrival" instance=ExtResource("14_police")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 6.5)
 
 [node name="Officer2" parent="Arrival" instance=ExtResource("14_police")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, 9.7)
-
-[node name="Wife" parent="Arrival" instance=ExtResource("15_wife_figure")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, 9.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0, 7.5)

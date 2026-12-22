@@ -8,7 +8,5 @@ extends LetterText
 @export_multiline var missed_calls := ""
 ## Why a call does not go through. Empty = it does.
 @export var no_service := ""
-## Emergency without full signal (that night).
-@export var weak_signal := ""
 ## Pressing Emergency again after the police have been called.
 @export var called_text := ""

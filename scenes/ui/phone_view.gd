@@ -2,21 +2,20 @@ class_name PhoneView
 extends HeldView
 ## Her phone in his hand (WifePhone): he draws its pattern, and then has the phonebook, where Emergency calls the police, and the messages.
 ## A call (`Events.call_started`) shows on it, up in his hand, "Connected" until
-## it ends, when it goes away; R answers then and does not put it away. Dropped,
-## it says "Disconnected" and stays up (user 2026-12-22).
+## it ends, when it goes away. During it R takes the phone down and up again
+## (`Events.call_phone_toggled`; the call stays on) and answers when the
+## dispatcher waits for it (the Player decides which; user 2026-12-23).
 
 ## Ringing, before it is answered or fails.
 const RING_TIME := 2.0
 const RINGING_TEXT := "Calling..."
 const CONNECTED_TEXT := "Connected"
-const DISCONNECTED_TEXT := "Disconnected"
 
 var screen := PhoneScreen.new()
 var _phone: WifePhone = null
 ## Runs down while it rings; below 0 = no call.
 var _ringing := -1.0
 var _on_call := false
-var _dropped := false
 
 
 func _init() -> void:
@@ -30,13 +29,13 @@ func _ready() -> void:
 	super()
 	Events.phone_opened.connect(_open_phone)
 	Events.call_started.connect(_on_call_started)
-	Events.call_dropped.connect(func() -> void: _dropped = true)
 	Events.call_ended.connect(_on_call_ended)
+	Events.call_phone_toggled.connect(_toggle_on_call)
+	Events.call_prompt_changed.connect(func(text: String) -> void:
+		if _on_call: _hint.text = _call_hint(text))
 	# A scene takes over.
 	Events.conversation_started.connect(func(_face: Node3D) -> void: close())
-	Events.player_died.connect(func() -> void:
-		_on_call = false
-		_dropped = false)
+	Events.player_died.connect(func() -> void: _on_call = false)
 
 
 ## His, it is up in his right hand and he walks with it (user, 2026-12-22); the
@@ -61,25 +60,19 @@ func _process(delta: float) -> void:
 	_ringing -= delta
 	if _ringing >= 0.0:
 		return
-	var signal_here := PhoneSignal.find(get_tree())
 	if _phone.content().no_service != "":
 		screen.show_call(_phone.content().no_service, _phone.content())
-	elif signal_here == null or not signal_here.can_connect():
-		screen.show_call(_phone.content().weak_signal, _phone.content())
 	else:
 		_phone.call_police()
 
 
-## From PhoneSignal during the hunt; before it, full that night, none in the present.
+## Full that night, none in the present.
 func _signal_bars() -> int:
-	var signal_here := PhoneSignal.find(get_tree())
-	if signal_here != null:
-		return signal_here.bars()
 	return 4 if GameState.timeline == GameState.Timeline.PAST else 0
 
 
 ## The key that takes it out puts it away again; in his hand, only that (a
-## toggle, user 2026-12-22).
+## toggle, user 2026-12-22). During a call the Player handles R.
 func _leaves(event: InputEvent) -> bool:
 	if _on_call:
 		return false
@@ -88,25 +81,34 @@ func _leaves(event: InputEvent) -> bool:
 
 func _on_call_started() -> void:
 	_on_call = true
-	_dropped = false
 	_ringing = -1.0
 	if not visible:
 		set_walkable(true)
 		open("")
-	_hint.text = ""
+	_hint.text = _call_hint("")
 	screen.show_call(CONNECTED_TEXT)
+
+
+## R during the call, when it is not an answer: down, or up again.
+func _toggle_on_call() -> void:
+	if not _on_call:
+		return
+	if visible:
+		close()
+		return
+	set_walkable(true)
+	open(_call_hint(""))
+	screen.show_call(CONNECTED_TEXT)
+
+
+## While she waits for an answer the HUD says what R does; else R puts it away.
+func _call_hint(prompt: String) -> String:
+	return "" if prompt != "" else _put_away_text()
 
 
 func _on_call_ended() -> void:
 	_on_call = false
-	if not _dropped:
-		close()
-		return
-	_dropped = false
-	if not visible:
-		return
-	screen.show_call(DISCONNECTED_TEXT, _phone.content() if _phone != null else null)
-	_hint.text = _put_away_text()
+	close()
 
 
 func _put_away_text() -> String:

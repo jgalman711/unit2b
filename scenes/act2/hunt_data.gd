@@ -50,6 +50,10 @@ extends Resource
 @export var catch_distance := 0.8
 ## Where he last saw the player, he looks round this long before going back.
 @export var look_around_time := 3.0
+## The final chase (user 2026-12-23): walking a little faster than the player
+## walks (2.4), and if the player runs, faster than his sprint (4.4).
+@export var final_walk_speed := 2.6
+@export var final_run_speed := 5.0
 
 @export_group("The neighbor")
 ## Picking the lock the first time, until 2A knocks at the front door.

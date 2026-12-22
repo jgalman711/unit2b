@@ -26,14 +26,6 @@ Original drawing: [Condo floor plan artifact](https://claude.ai/artifact/Y3iSfeR
 
 The killer sees through the dark. A hiding spot fails if he spots the player's flashlight on, saw him get in, walks into him, or opens it: he opens the spots near a noise he heard, and now and then one as he roams (built 2026-12-21).
 
-## The killer's totems (2026-12-21)
-
-Four, standing in the present from the start, and that night once the police are called: master bedroom by the wardrobe wall (10.1, 0.35), on the kitchen counter (7.35, 0.4), on the TV console (5.4, 5.05), by the front door (0.3, 8.7).
-
-## Signal spots (draft, 2026-12-21)
-
-Her phone has signal near one of these at a time, picked at random, on open floor: balcony behind the AC units (12.7, 2.2), balcony south (12.7, 7.4), foot of the master bed (9.6, 4.35), master bedroom by the nightstand (11.3, 3.3), living room east (11.3, 7.0), foyer (1.1, 8.2), in front of the coat closet (1.05, 5.9), in front of the linen cabinet (0.55, 4.4), kitchen by the fridge (7.9, 1.95), behind the sofa (5.6, 8.35), dining (9.4, 7.9), bathroom (4.4, 2.0). Four bars within 0.8 m, three within 1.6, two within 2.6, one within 4. None in the nursery.
-
 ## Rooms
 
 | Room | Size (m) | Role |

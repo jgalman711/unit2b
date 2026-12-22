@@ -2,15 +2,20 @@
 
 [ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="1_sequence"]
 [ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="2_line"]
-[ext_resource type="Resource" path="res://dialogue/speakers/sound.tres" id="sp_1"]
+[ext_resource type="Resource" path="res://dialogue/speakers/police.tres" id="sp_1"]
 
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_1")
-text = "[Beep. Beep. Beep.]"
+text = "Sir? It's dispatch. The officers are almost there."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_1")
+text = "Just hold on a little longer."
 
 [resource]
 script = ExtResource("1_sequence")
-id = "call_dropped"
+id = "call_almost_there"
 is_draft = true
-lines = Array[ExtResource("2_line")]([SubResource("line_1")])
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2")])
