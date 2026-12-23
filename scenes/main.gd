@@ -4,7 +4,9 @@ extends Node3D
 ## present, 2 the first trip to the past, 3 finding out why, from his return on.
 ## Act 2 starts with the power cut once she is gone: 4 the killer breaks in, 5
 ## he hunts. Once she has left, the present is a different one: Aftermath runs
-## beside the parts from then on. Where to start is set in res://game_config.cfg.
+## beside the parts from then on. Act 3 (9) starts a few seconds after the end of
+## Act 2, with its own present and past (act3.gd). Where to start is set in
+## res://game_config.cfg.
 ##
 ## Also does the travelling: the mirror swaps the timelines whenever he uses it,
 ## and he arrives where he last was on the other side. Both overlays stay
@@ -29,6 +31,8 @@ const LOCKPICK_MARKER := &"NurseryDoor"
 const CALL_START := 7
 ## For testing: the hunt once the police are called, on their way.
 const WAIT_START := 8
+## Act 3: back in the present after that night, she alive (act3.gd).
+const ACT3_PART := 9
 ## The checkpoint saved as each part starts, and the part it goes back to.
 const CHECKPOINTS := {2: "first_trip"}
 const POWER_CUT_FLAG := "power_cut"
@@ -40,6 +44,9 @@ const NurserySearchScene := preload("res://scenes/act1/nursery_search.tscn")
 const BreakInScene := preload("res://scenes/act2/break_in.tscn")
 const HuntScene := preload("res://scenes/act2/hunt.tscn")
 const AftermathScene := preload("res://scenes/act2/aftermath.tscn")
+const Act3Scene := preload("res://scenes/act3/act3.tscn")
+const Act3PresentOverlay := preload("res://scenes/act3/act3_present.tscn")
+const Act3PastOverlay := preload("res://scenes/act3/act3_past.tscn")
 const PastOverlay := preload("res://scenes/condo/past_overlay.tscn")
 const PresentOverlay := preload("res://scenes/condo/present_overlay.tscn")
 const PowerOnEnvironment := preload("res://scenes/condo/env_power_on.tres")
@@ -59,6 +66,9 @@ const PowerOffEnvironment := preload("res://scenes/condo/env_power_off.tres")
 @export var mirror_look_time := 0.7
 @export var travel_fade_time := 0.8
 @export var eyes_open_time := 1.3
+@export_group("Act 3")
+## In seconds: how long "End of Act 2" stays before Act 3's light.
+@export var act2_end_hold := 3.0
 @export_group("Moonlight")
 ## Moonlight with the power out; fainter beside the lamps.
 @export var moon_energy_dark := 1.8
@@ -105,7 +115,9 @@ func _ready() -> void:
 	Events.player_died.connect(_die)
 	Events.flag_changed.connect(func(flag_name: String, value: Variant) -> void:
 		if flag_name == Wife.LEFT_FLAG and value == true:
-			_start_aftermath())
+			_start_aftermath()
+		elif flag_name == PoliceArrival.ACT_DONE_FLAG and value == true:
+			_after_act2())
 	_add_overlays()
 	if OS.is_debug_build():
 		_senses = KillerSenses.new()
@@ -146,6 +158,8 @@ func _begin(part: int) -> void:
 			_set_act1_done()
 			_enter(GameState.Timeline.PAST, _mirror_start)
 			_start_part(BREAK_IN_PART)
+		ACT3_PART:
+			_start_act3()
 		_:
 			_set_homecoming_done()
 			_set_first_trip_done()
@@ -169,9 +183,9 @@ static func _configured_part() -> int:
 	var act := int(config.get_value("start", "act", 0))
 	if act <= 0:
 		return 0
-	if act >= 2:
-		if act > 2:
-			push_warning("game_config.cfg: act %d is not built yet, starting Act 2" % act)
+	if act >= 3:
+		return ACT3_PART
+	if act == 2:
 		var part := int(config.get_value("start", "part", BREAK_IN_PART))
 		return part if part in [HUNT_PART, LOCKPICK_START, CALL_START, WAIT_START] else BREAK_IN_PART
 	return clampi(int(config.get_value("start", "part", 1)), 1, LAST_PART)
@@ -242,6 +256,54 @@ func _start_aftermath() -> void:
 	_aftermath = AftermathScene.instantiate()
 	add_child(_aftermath)
 	_aftermath.begin(_player)
+
+
+## "End of Act 2" for a while, then Act 3.
+func _after_act2() -> void:
+	if not play_story:
+		return
+	await get_tree().create_timer(act2_end_hold, false).timeout
+	_start_act3()
+
+
+## Act 3 has its own present and past: everything of the first two acts goes.
+## That day she has locked the front door; the nursery stays unlocked; he still
+## has the mirror in the present, but that day she has hidden it (act3_past).
+func _start_act3() -> void:
+	for old: Node in [_part_node, _aftermath, _intro] + _overlays.values():
+		if old != null and is_instance_valid(old):
+			remove_child(old)
+			old.queue_free()
+	_part_node = null
+	_aftermath = null
+	_intro = null
+	Dialogue.stop()
+	Objectives.clear()
+	_player.watch(null)
+	for mirror in $CondoShell.find_children("*", "AncientMirror", true, false):
+		mirror.queue_free()  # behind the wardrobe; not where it is now
+	GameState.clear_flags()
+	GameState.player_positions.clear()
+	_flashlights.clear()
+	GameState.set_timeline(GameState.Timeline.PAST)
+	for flag: String in [Act3.ACT_FLAG, "nursery_unlocked", Door.FRONT_LOCKED_FLAG, "master_door_open"]:
+		GameState.set_flag(flag, true)
+	GameState.set_timeline(GameState.Timeline.PRESENT)
+	GameState.set_flag(AncientMirror.TAKEN_FLAG, true)
+	_overlays = {
+		GameState.Timeline.PAST: Act3PastOverlay.instantiate(),
+		GameState.Timeline.PRESENT: Act3PresentOverlay.instantiate(),
+	}
+	for timeline: int in _overlays:
+		add_child(_overlays[timeline])
+		_set_active(_overlays[timeline], false)
+	_enter(GameState.Timeline.PRESENT, _present_start)
+	_part = ACT3_PART
+	if not play_story:
+		return
+	_part_node = Act3Scene.instantiate()
+	add_child(_part_node)
+	(_part_node as Act3).begin(_player, _overlays[GameState.Timeline.PRESENT], _overlays[GameState.Timeline.PAST])
 
 
 ## What his homecoming leaves behind, for starting after it.
@@ -319,6 +381,8 @@ func _travel() -> void:
 		_enter(GameState.Timeline.PRESENT, _mirror_start)
 	_player.hide_mirror()
 	_player.controls_enabled = false
+	if _part_node is Act3:
+		(_part_node as Act3).on_arrived(GameState.timeline)
 	# The first two parts end when he uses the mirror, the trip only once he has changed
 	# something that night.
 	var part_over: bool = _part < LAST_PART and not (_part_node is FirstTrip and not GameState.get_flag(Door.FRONT_LOCKED_FLAG, false))
@@ -411,9 +475,10 @@ func _set_active(node: Node3D, active: bool) -> void:
 	node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 
 
-## On that night, until the killer cuts it.
+## On that night until the killer cuts it; on again in Act 3, in both.
 func _update_power() -> void:
-	_set_power(GameState.timeline == GameState.Timeline.PAST and not GameState.get_flag(POWER_CUT_FLAG, false))
+	_set_power(GameState.get_flag(Act3.ACT_FLAG, false)
+			or (GameState.timeline == GameState.Timeline.PAST and not GameState.get_flag(POWER_CUT_FLAG, false)))
 
 
 ## The unit's own lights; the building's corridor stays on.

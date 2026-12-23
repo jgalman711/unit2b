@@ -21,7 +21,6 @@ const PHONE_LOWERED := Vector3(0.45, -0.45, -0.25)
 const PHONE_RAISE_TIME := 0.4
 ## Hidden, how far he can turn his head either way, in degrees.
 const HIDDEN_LOOK := 75.0
-const LEAVE_HIDING_TEXT := "Stop hiding"
 
 @export var walk_speed := 2.4
 @export var sprint_speed := 4.4
@@ -165,7 +164,7 @@ func hide_in(spot: HideSpot) -> void:
 	_head.rotation.x = 0.0
 	_head.position.y = spot.eye
 	_interact_pause = 0.3
-	_prompt = LEAVE_HIDING_TEXT
+	_prompt = spot.leave_text
 	Events.interact_prompt_changed.emit(_prompt)
 	Events.player_hid.emit(spot)
 

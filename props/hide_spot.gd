@@ -17,6 +17,8 @@ extends LabelledProp
 @export var look_at := Vector3.ZERO
 @export var leave_at := Vector3.ZERO
 @export var hide_prompt := "Hide"
+## What E does while he is in it.
+@export var leave_text := "Stop hiding"
 ## Cannot be used while this GameState flag is false. Empty = always.
 @export var needs_flag := ""
 @export var killer_opens := true

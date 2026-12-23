@@ -11,6 +11,9 @@ const DOOR_TIME := 0.6
 const LEFT_FLAG := "wife_left"
 const FRONT_DOOR_FLAG := "front_door_open"
 
+## Reached the last marker given to walk().
+signal arrived
+
 ## What he can ask her. Used instead of `dialogues`.
 @export var topics: DialogueTopics
 ## Played one per interaction, in order.
@@ -28,6 +31,8 @@ var _player: Node3D = null
 ## The markers she still has to pass, and how long she waits first.
 var _way: Array[Node] = []
 var _wait := 0.0
+## Walking out of the unit (leaving_lines), rather than somewhere in it.
+var _leaving := false
 
 ## Where the player looks while they talk.
 @onready var _face: Marker3D = $Face
@@ -61,9 +66,11 @@ func _physics_process(delta: float) -> void:
 	if passed.name == "Door":
 		GameState.set_flag(FRONT_DOOR_FLAG, true)
 		_wait = DOOR_TIME
-	elif _way.is_empty():
+	elif _way.is_empty() and _leaving:
 		GameState.set_flag(FRONT_DOOR_FLAG, false)
 		GameState.set_flag(LEFT_FLAG, true)
+	elif _way.is_empty():
+		arrived.emit()
 
 
 func get_prompt() -> String:
@@ -87,6 +94,26 @@ func interact(player: Node) -> void:
 		_next = 0
 
 
+## Walks past `markers` in order, straight through anything, then `arrived`.
+func walk(markers: Array[Node]) -> void:
+	_leaving = false
+	_way = markers.duplicate()
+	_wait = 0.0
+
+
+func is_walking() -> bool:
+	return not _way.is_empty()
+
+
+## Turns to face `target` (or the way of a point when it is a Vector3).
+func face(target: Variant) -> void:
+	var at: Vector3 = target if target is Vector3 else (target as Node3D).global_position
+	var to := at - global_position
+	if Vector2(to.x, to.z).length() < 0.01:
+		return
+	global_rotation.y = atan2(-to.x, -to.z)
+
+
 ## Has one particular conversation with her, for a story beat.
 func converse(sequence: DialogueSequence, player: Node3D) -> void:
 	_turn_to(player)
@@ -95,6 +122,7 @@ func converse(sequence: DialogueSequence, player: Node3D) -> void:
 
 func _on_dialogue_finished(id: String) -> void:
 	if leaving_lines != null and id == leaving_lines.id and not GameState.get_flag(LEFT_FLAG, false):
+		_leaving = true
 		_way = way_out.get_children()
 		_wait = TURN_TIME
 

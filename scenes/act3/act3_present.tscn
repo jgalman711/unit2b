@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="1_wife"]
+[ext_resource type="Script" path="res://props/hidden_key.gd" id="2_key"]
+[ext_resource type="Script" path="res://props/hide_spot.gd" id="3_seat"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_tv"]
+albedo_color = Color(0.06, 0.06, 0.07, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_tv"]
+material = SubResource("Mat_tv")
+size = Vector3(1.3, 0.75, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pillow"]
+albedo_color = Color(0.85, 0.85, 0.82, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_pillow"]
+material = SubResource("Mat_pillow")
+size = Vector3(0.4, 0.12, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_pillow"]
+size = Vector3(0.4, 0.12, 1.1)
+
+[node name="Act3Present" type="Node3D"]
+editor_description = "Act 3's present (act3.gd): she is alive, in the kitchen, watching him."
+
+[node name="Wife" parent="." instance=ExtResource("1_wife")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 3.8)
+
+[node name="Seat" type="StaticBody3D" parent="."]
+editor_description = "Where he sits on the sofa (Act 3). Not a hiding place: nothing points at it; E stands him up."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 7.3)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("3_seat")
+hide_at = Vector3(5, 0, 7.3)
+eye = 1.15
+look_at = Vector3(5, 0, 5)
+leave_at = Vector3(5, 0, 6.4)
+hide_prompt = ""
+leave_text = "Stand up"
+needs_flag = "never"
+killer_opens = false
+
+[node name="TV" type="MeshInstance3D" parent="."]
+editor_description = "Placeholder TV on the console."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.9, 5.05)
+mesh = SubResource("Mesh_tv")
+
+[node name="Pillow" type="StaticBody3D" parent="."]
+editor_description = "The front door key is under it once she has hidden it there the day after (HiddenKey)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.85, 0.61, 3.13)
+collision_layer = 2
+script = ExtResource("2_key")
+
+[node name="Mesh" type="MeshInstance3D" parent="Pillow"]
+mesh = SubResource("Mesh_pillow")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pillow"]
+shape = SubResource("Shape_pillow")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Act3Data" format=3]
+
+[ext_resource type="Script" path="res://scenes/act3/act3_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/topics/wife_day_after.tres" id="2_topics"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_divorce.tres" id="3_divorce"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_wife_after.tres" id="4_after"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_wife_present.tres" id="5_present"]
+
+[resource]
+script = ExtResource("1_data")
+topics = ExtResource("2_topics")
+divorce_lines = ExtResource("3_divorce")
+after_lines = ExtResource("4_after")
+present_lines = ExtResource("5_present")

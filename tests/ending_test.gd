@@ -103,5 +103,12 @@ func _run() -> void:
 	check(arrival._end_text.visible and arrival._end_text.text == "End of Act 2", "over black")
 	check(wife.visible and absf(killer.get_node("Figure").rotation.z - PI / 2.0) < 0.01, "she stands by his body")
 
+	# Then Act 3: the present, in light, she alive.
+	check(await until(func(): return main._part == main.ACT3_PART, 900), "a few seconds later, Act 3")
+	await frames(5)
+	check(main.has_node("Act3") and main._overlays[gs.Timeline.PRESENT].name == "Act3Present" and gs.timeline == gs.Timeline.PRESENT, "back in the present, Act 3's")
+	check(not main.has_node("Hunt") and not main.has_node("PastOverlay"), "nothing of that night is left")
+	check(player.controls_enabled and player.hiding != null and player.hiding.leave_text == "Stand up", "he sits on the sofa")
+
 	print("\n%d failure(s)" % fails)
 	quit(1 if fails else 0)
