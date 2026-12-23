@@ -92,6 +92,7 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Linen cabinet | 0.1 | 3.65 | 0.9 | 0.4 |
 | Coat closet | 0.1 | 5.0 | 0.6 | 1.8 |
 | TV console* | 4.2 | 4.9 | 2.4 | 0.3 |
+| TV (on the console, every act) | 4.75 | 5.02 | 1.3 | 0.06 |
 | Sofa (back on its south side) | 4.4 | 6.9 | 2.4 | 0.8 |
 | Dining table* | 8.6 | 6.0 | 1.6 | 1.0 |
 | Water dispenser | 8.0 | 4.9 | 0.38 | 0.38 |

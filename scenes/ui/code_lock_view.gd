@@ -1,7 +1,8 @@
 class_name CodeLockView
 extends HeldView
-## The box's lock: four wheels with a number each. Turn them with the mouse, or
-## type the numbers. It opens by itself once they are right.
+## A four-number lock (the box's, the front door's keypad): four wheels with a
+## number each. Turn them with the mouse, or type the numbers. It opens by itself
+## once they are right: the lock's fits(code), then its open().
 
 const WHEELS := 4
 const WHEEL_SIZE := Vector2(110, 130)
@@ -11,7 +12,7 @@ const NUMBER_COLOUR := Color(0.9, 0.87, 0.78)
 ## The right numbers stay in view this long before the lid opens.
 const OPEN_DELAY := 0.5
 
-var _box: CultBox = null
+var _lock: Node = null
 var _digits: Array[int] = []
 var _numbers: Array[Label] = []
 ## The wheel the next typed number goes to.
@@ -49,7 +50,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
-	Events.code_lock_opened.connect(_open_box)
+	Events.code_lock_opened.connect(_open_lock)
 
 
 func _process(delta: float) -> void:
@@ -59,7 +60,7 @@ func _process(delta: float) -> void:
 	_opening -= delta
 	if _opening < 0.0:
 		close()
-		_box.open()
+		_lock.open()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -82,12 +83,12 @@ func set_digit(wheel: int, digit: int) -> void:
 	var code := ""
 	for each in _digits:
 		code += str(each)
-	if _box.fits(code):
+	if _lock.fits(code):
 		_opening = OPEN_DELAY
 
 
-func _open_box(box: CultBox) -> void:
-	_box = box
+func _open_lock(lock: Node) -> void:
+	_lock = lock
 	_digits = [0, 0, 0, 0]
 	_typing = 0
 	_opening = -1.0

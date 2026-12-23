@@ -50,7 +50,9 @@ signal letter_closed(id: String)
 ## (her phone in his hand), only not look round or use anything.
 signal held_view_opened(walkable: bool)
 signal held_view_closed
-signal code_lock_opened(box: CultBox)
+## A four-number lock to work: anything with fits(code) and open() (CultBox,
+## DoorKeypad).
+signal code_lock_opened(lock: Node)
 signal phone_opened(phone: WifePhone)
 ## He uses the mirror he carries: it takes him to the other timeline.
 signal mirror_used

@@ -74,6 +74,8 @@ func _physics_process(delta: float) -> void:
 
 
 func get_prompt() -> String:
+	if topics == null and dialogues.is_empty():
+		return ""  # nothing more to say to her
 	return "" if Dialogue.in_conversation() or not _way.is_empty() else "Talk"
 
 
@@ -92,6 +94,14 @@ func interact(player: Node) -> void:
 		_next += 1
 	elif not repeat_last:
 		_next = 0
+
+
+## Her conversations from now on, from the first, the last one repeated.
+func set_dialogues(list: Array[DialogueSequence]) -> void:
+	topics = null
+	dialogues = list
+	repeat_last = true
+	_next = 0
 
 
 ## Walks past `markers` in order, straight through anything, then `arrived`.

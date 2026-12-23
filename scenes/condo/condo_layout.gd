@@ -139,6 +139,8 @@ const FURNITURE := [
 	{"name": "Coat closet", "rect": [0.1, 5.0, 0.6, 1.8], "h": 2.2, "kind": "hide"},
 	# Living and dining
 	{"name": "TV console", "rect": [4.2, 4.9, 2.4, 0.3], "h": 0.5, "kind": "structure"},
+	{"name": "TV", "rect": [4.75, 5.02, 1.3, 0.06], "h": 0.75, "kind": "structure",
+		"scene": "res://props/tv.tscn"},
 	{"name": "Sofa", "rect": [4.4, 6.9, 2.4, 0.8], "h": 0.85, "kind": "hide", "shape": "sofa"},
 	{"name": "Dining table", "rect": [8.6, 6.0, 1.6, 1.0], "h": 0.75, "kind": "structure"},
 	{"name": "Water dispenser", "rect": [8.0, 4.9, 0.38, 0.38], "h": 1.1, "kind": "interact",

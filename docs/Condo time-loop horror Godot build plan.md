@@ -188,7 +188,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 8. Take her phone from the bedroom nightstand (possible as soon as she has left) and unlock it with the occult sign. R takes it out anywhere.
 9. Call the police.
 10. Survive until the police come; when they are almost there the killer comes for him, and the wife kills the killer (end of Act 2; user 2026-12-23).
-11. Act 3, the conclusion (designed 2026-12-23, not built): back in the present she is alive and never lets him out of her sight; the front door is locked, its key gone. Built 2026-12-23 (`scenes/act3/`, `tests/act3_test.gd`): he wakes on the sofa in light, she in the kitchen watching him; the mirror takes him beside her on the sofa, the TV on, the day after the incident. He talks with her until there is nothing left and tells her he wants a divorce, sees her hide the key in the master bedroom and keep checking it, and finds the mirror she hid in the nursery to come back. He takes the key in the present and opens the front door: a cutscene, he is hit on the head, the end. No chase, no puzzles beyond the key.
+11. Act 3, the conclusion (designed 2026-12-23, not built): back in the present she is alive and never lets him out of her sight; the front door is locked (in the present by a code lock, user 2026-12-24). Built 2026-12-23 (`scenes/act3/`, `tests/act3_test.gd`): he wakes on the sofa in light, she in the kitchen watching him; the mirror takes him beside her on the sofa, the TV on, the day after the incident. He talks with her, learns who she is and lets slip that he wants to get away from her (no divorce, user 2026-12-24), checks the pot for her while she locks herself in the master bedroom texting the locksmith; then she blocks the front door and peeks in at him from the doorways, her phone left on the bedroom nightstand; he unlocks it with the pattern he knows and reads the code of the front door's new keypad in her messages, and finds the mirror on the nursery crib to come back. He enters the code in the present and opens the front door: a cutscene, he is hit on the head, the end. No chase, no puzzles beyond the code (the key under the pillow was dropped, user 2026-12-24).
 
 **Puzzle implementation:**
 
@@ -201,7 +201,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 
 Store the answers in one `puzzle_data.tres` resource so they can change without touching code. The box password and the rest of the box's contents are still open in the lore; a placeholder is fine for the graybox.
 
-**Ending:** Act 2 ends with the wife killing the killer (above). Act 3 (lore bible step 11): the present, the wife watching him, one trip to the day after, the key, and the front door, where she always wins (user 2026-12-23).
+**Ending:** Act 2 ends with the wife killing the killer (above). Act 3 (lore bible step 11): the present, the wife watching him, one trip to the day after, the code in her messages, and the front door, where she always wins (user 2026-12-23).
 
 **HUD** (`ui/hud.tscn`, a `CanvasLayer`):
 

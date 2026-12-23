@@ -14,12 +14,18 @@ const SWING_TIME := 0.45
 ## He locked the front door that night. The killer then comes in by the balcony.
 const FRONT_LOCKED_FLAG := "front_locked"
 
+## He tried it and it would not open: it is locked.
+signal tried_locked
+
 @export var door_id := ""
 @export var label := "Door"
 ## Rotation around the hinge when fully open, in degrees.
 @export var open_angle_deg := 90.0
 ## Locked while this GameState flag is false. Empty = never locked.
 @export var unlock_flag := ""
+## Locked in the past while this GameState flag is true (and only there: the
+## present is not touched). Empty = never.
+@export var past_locked_flag := ""
 ## Shows refuse_message instead of opening while this GameState flag is false.
 ## Empty = always usable.
 @export var usable_flag := ""
@@ -27,6 +33,10 @@ const FRONT_LOCKED_FLAG := "front_locked"
 ## In the past, after the intro, he can lock the door instead of opening it; this
 ## GameState flag is then true. Empty = no lock.
 @export var lock_flag := ""
+## With lock_flag set in the past: he does not find it locked there. The prompt
+## is a plain "Open", and trying it shows nothing but tried_locked (a story script
+## has him say why he stays instead; Act 3, user 2026-12-24).
+@export var past_lock_unseen := false
 ## In the present, while this GameState flag is true: unlocked, and ajar until he
 ## moves it. Empty = never.
 @export var present_ajar_flag := ""
@@ -52,6 +62,9 @@ func is_open() -> bool:
 
 
 func is_locked() -> bool:
+	if past_locked_flag != "" and GameState.timeline == GameState.Timeline.PAST \
+			and GameState.get_flag(past_locked_flag, false):
+		return true
 	return unlock_flag != "" and not GameState.get_flag(unlock_flag, false) and not _open_in_present()
 
 
@@ -72,7 +85,9 @@ func _has_lock() -> bool:
 
 func get_prompt() -> String:
 	if _has_lock():
-		return "%s (locked)" % label if GameState.get_flag(lock_flag, false) else "Lock the %s" % label.to_lower()
+		if GameState.get_flag(lock_flag, false):
+			return "Open " + label.to_lower() if past_lock_unseen else "%s (locked)" % label
+		return "Lock the %s" % label.to_lower()
 	if not is_usable():
 		return label
 	if is_locked():
@@ -83,7 +98,9 @@ func get_prompt() -> String:
 func interact(_player: Node) -> void:
 	if _has_lock():
 		if GameState.get_flag(lock_flag, false):
-			Events.message_shown.emit("It's locked.")
+			if not past_lock_unseen:
+				Events.message_shown.emit("It's locked.")
+			tried_locked.emit()
 		else:
 			GameState.set_flag(_open_flag(), false)
 			GameState.set_flag(lock_flag, true)
@@ -93,6 +110,7 @@ func interact(_player: Node) -> void:
 		return
 	if is_locked():
 		Events.message_shown.emit("It's locked.")
+		tried_locked.emit()
 		return
 	if _open_in_present():
 		GameState.set_flag(_moved_flag(), not is_open())

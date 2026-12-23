@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PhoneText" format=3]
+
+[ext_resource type="Script" path="res://dialogue/phone_text.gd" id="1_phone"]
+
+[resource]
+script = ExtResource("1_phone")
+messages = "Locksmith · Just now
+Booked for this afternoon. The keypad will only open with 0917.
+
+Me · 5 min ago
+I need a keypad lock on my front door. Today. Set the code to 0917."
+missed_calls = ""
+no_service = ""
+called_text = ""
+id = "wife_phone_day_after"
+is_draft = true
+text = "1 message"

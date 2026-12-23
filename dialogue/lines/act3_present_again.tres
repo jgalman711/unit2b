@@ -8,15 +8,15 @@
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_wife")
-text = "Me? I'm fine."
+text = "What is it, love?"
 
 [sub_resource type="Resource" id="line_2"]
 script = ExtResource("2_line")
-speaker = ExtResource("sp_wife")
-text = "We're both still here. That's what matters."
+speaker = ExtResource("sp_husband")
+text = "...Nothing."
 
 [resource]
 script = ExtResource("1_sequence")
-id = "act3_wife_okay"
+id = "act3_present_again"
 is_draft = true
 lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2")])

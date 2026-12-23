@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="1_sequence"]
+[ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://dialogue/speakers/wife.tres" id="sp_wife"]
+[ext_resource type="Resource" path="res://dialogue/speakers/husband.tres" id="sp_husband"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "You've been quiet all morning."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "I couldn't sleep."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Neither could I. The police stayed so long."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "You were so calm with them."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Someone had to be."
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "...I went into the nursery last night."
+
+[sub_resource type="Resource" id="line_7"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "The candles. The symbol on the wall. Her dress."
+
+[sub_resource type="Resource" id="line_8"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "..."
+
+[sub_resource type="Resource" id="line_9"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "After we lost her, you went back to work. I had no one."
+
+[sub_resource type="Resource" id="line_10"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "They listened. They said she could come back to us."
+
+[sub_resource type="Resource" id="line_11"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "That man last night. He was one of them?"
+
+[sub_resource type="Resource" id="line_12"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "He came because I wanted out."
+
+[sub_resource type="Resource" id="line_13"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "He wasn't the first to try to take what's mine."
+
+[sub_resource type="Resource" id="line_14"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "...The first?"
+
+[sub_resource type="Resource" id="line_15"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "It doesn't matter now. We're safe. Just us, like it should be."
+
+[sub_resource type="Resource" id="line_16"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "I think I need some time. Somewhere else, for a while."
+
+[sub_resource type="Resource" id="line_17"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "Somewhere else?"
+
+[sub_resource type="Resource" id="line_18"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_husband")
+text = "Just to think."
+
+[sub_resource type="Resource" id="line_19"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp_wife")
+text = "..."
+
+[resource]
+script = ExtResource("1_sequence")
+id = "act3_day_after"
+is_draft = true
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7"), SubResource("line_8"), SubResource("line_9"), SubResource("line_10"), SubResource("line_11"), SubResource("line_12"), SubResource("line_13"), SubResource("line_14"), SubResource("line_15"), SubResource("line_16"), SubResource("line_17"), SubResource("line_18"), SubResource("line_19")])

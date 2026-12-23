@@ -294,7 +294,8 @@ func _travel_to_act3() -> void:
 
 ## Act 3 has its own present and past: everything of the first two acts goes.
 ## That day she has locked the front door; the nursery stays unlocked; he still
-## has the mirror in the present, but that day she has hidden it (act3_past).
+## wakes without the mirror: she hid it in the nursery crib that day, and in the
+## present it is still there (act3_present, act3_past).
 func _start_act3() -> void:
 	for old: Node in [_part_node, _aftermath, _intro] + _overlays.values():
 		if old != null and is_instance_valid(old) and not old.is_queued_for_deletion():
@@ -317,7 +318,6 @@ func _start_act3() -> void:
 	for flag: String in [Act3.ACT_FLAG, "nursery_unlocked", Door.FRONT_LOCKED_FLAG, "master_door_open", "front_door_usable"]:
 		GameState.set_flag(flag, true)
 	GameState.set_timeline(GameState.Timeline.PRESENT)
-	GameState.set_flag(AncientMirror.TAKEN_FLAG, true)
 	_overlays = {
 		GameState.Timeline.PAST: Act3PastOverlay.instantiate(),
 		GameState.Timeline.PRESENT: Act3PresentOverlay.instantiate(),

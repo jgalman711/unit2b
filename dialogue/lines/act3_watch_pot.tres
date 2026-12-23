@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://dialogue/dialogue_sequence.gd" id="1_sequence"]
+[ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://dialogue/speakers/husband.tres" id="sp"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("2_line")
+speaker = ExtResource("sp")
+text = "She asked me to watch the pot."
+
+[resource]
+script = ExtResource("1_sequence")
+id = "act3_watch_pot"
+is_draft = true
+lines = Array[ExtResource("2_line")]([SubResource("line_1")])

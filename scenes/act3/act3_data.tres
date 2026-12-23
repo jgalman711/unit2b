@@ -1,16 +1,26 @@
 [gd_resource type="Resource" script_class="Act3Data" format=3]
 
 [ext_resource type="Script" path="res://scenes/act3/act3_data.gd" id="1_data"]
-[ext_resource type="Resource" path="res://dialogue/topics/wife_day_after.tres" id="2_topics"]
-[ext_resource type="Resource" path="res://dialogue/lines/act3_divorce.tres" id="3_divorce"]
-[ext_resource type="Resource" path="res://dialogue/lines/act3_wife_after.tres" id="4_after"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_day_after.tres" id="3_day_after"]
 [ext_resource type="Resource" path="res://dialogue/lines/act3_wife_present.tres" id="5_present"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_present_again.tres" id="5_again"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_present_door.tres" id="5_hint"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_that_day.tres" id="5_thought"]
 [ext_resource type="Resource" path="res://dialogue/lines/act3_hit.tres" id="6_hit"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_leave_first.tres" id="7_leave"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_check_pot.tres" id="7_pot"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_watch_pot.tres" id="7_watch"]
 
 [resource]
 script = ExtResource("1_data")
-topics = ExtResource("2_topics")
-divorce_lines = ExtResource("3_divorce")
-after_lines = ExtResource("4_after")
+day_after_lines = ExtResource("3_day_after")
 present_lines = ExtResource("5_present")
+present_again_lines = ExtResource("5_again")
+mirror_hint_lines = ExtResource("5_hint")
+that_day_lines = ExtResource("5_thought")
+find_mirror_text = "Find the mirror"
+leave_first_lines = ExtResource("7_leave")
+pot_lines = ExtResource("7_pot")
+watch_pot_lines = ExtResource("7_watch")
+door_code = "0917"
 hit_lines = ExtResource("6_hit")

@@ -8,30 +8,15 @@
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_husband")
-text = "I can't do this any more. I want a divorce."
+text = "There's a code on the front door. What is it?"
 
 [sub_resource type="Resource" id="line_2"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_wife")
-text = "..."
-
-[sub_resource type="Resource" id="line_3"]
-script = ExtResource("2_line")
-speaker = ExtResource("sp_wife")
-text = "No."
-
-[sub_resource type="Resource" id="line_4"]
-script = ExtResource("2_line")
-speaker = ExtResource("sp_wife")
-text = "You're tired. You don't mean it."
-
-[sub_resource type="Resource" id="line_5"]
-script = ExtResource("2_line")
-speaker = ExtResource("sp_wife")
-text = "Wait here."
+text = "Not after what you said to me that day."
 
 [resource]
 script = ExtResource("1_sequence")
-id = "act3_divorce"
+id = "act3_present_door"
 is_draft = true
-lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2")])
