@@ -271,6 +271,7 @@ func _start_aftermath() -> void:
 ## in Act 3's present.
 func _travel_to_act3() -> void:
 	_travelling = true
+	Events.key_hint_changed.emit("")
 	Dialogue.stop()
 	_player.raise_mirror(mirror_raise_time)
 	await get_tree().create_timer(mirror_raise_time + mirror_look_time, false).timeout

@@ -42,6 +42,8 @@ func _run() -> void:
 	var gs = root.get_node("GameState")
 	var events = root.get_node("Events")
 	var said := []
+	var hint := [""]
+	events.key_hint_changed.connect(func(text): hint[0] = text)
 	events.subtitle_changed.connect(func(line): if line != null: said.append(line.text))
 	var main = load("res://scenes/main.tscn").instantiate()
 	main.start_part = 8  # the police called, on their way
@@ -109,6 +111,7 @@ func _run() -> void:
 		await frames(10)
 	check(said.has("...Go back? What do you mean?"), "he does not understand")
 	check(gs.get_flag("act2_done") and player.mirror_only and not player.controls_enabled, "nothing is left to him but the mirror")
+	check(hint[0] == "[Q]  Go back", "it tells him to use Q to go back")
 	check(wife.visible and absf(killer.get_node("Figure").rotation.z - PI / 2.0) < 0.01, "she stands by his body")
 	var stood: Vector3 = player.global_position
 	Input.action_press("move_forward")
@@ -126,6 +129,7 @@ func _run() -> void:
 		Input.parse_input_event(event)
 	await frames(30)
 	check(main._travelling, "he looks into the mirror")
+	check(hint[0] == "", "the hint goes")
 	check(await until(func(): return main._part == main.ACT3_PART, 900), "white light: Act 3")
 	await frames(5)
 	check(main.has_node("Act3") and main._overlays[gs.Timeline.PRESENT].name == "Act3Present" and gs.timeline == gs.Timeline.PRESENT, "back in the present, Act 3's")

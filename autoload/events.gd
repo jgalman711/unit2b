@@ -21,6 +21,8 @@ signal call_answered
 signal call_phone_toggled
 ## What R does during the call ("" = nothing now).
 signal call_prompt_changed(text: String)
+## A key the player has to press now, shown where the call's prompt is ("" = none).
+signal key_hint_changed(text: String)
 ## Something the killer can hear, as far as `radius` metres, through walls.
 signal noise_made(at: Vector3, radius: float)
 signal siren_started

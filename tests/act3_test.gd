@@ -62,7 +62,7 @@ func _run() -> void:
 	var lights = main.get_tree().get_nodes_in_group("house_lights")
 	check(lights.size() > 0 and lights.all(func(l): return l.visible), "the power is on")
 	var wife = present.get_node("Wife")
-	check(wife.visible and wife.global_position.distance_to(Vector3(7.2, 0, 3.8)) < 0.1, "she is in the kitchen")
+	check(wife.visible and wife.global_position.distance_to(Vector3(6.55, 0, 1.15)) < 0.1, "she is behind the kitchen counter")
 	check(player._has_mirror(), "he has the mirror")
 	check(present.get_node("Pillow").get_prompt() == "", "the pillow is only a pillow")
 	await frames(40)

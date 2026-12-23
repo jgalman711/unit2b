@@ -26,3 +26,4 @@ stare_time = 3.0
 inside_lines = ExtResource("5_inside")
 wife_speaker = ExtResource("6_wife")
 go_back_lines = ExtResource("go_back")
+go_back_hint = "[Q]  Go back"

@@ -148,6 +148,7 @@ func _ending() -> void:
 		pass
 	_player.watch(head)
 	_player.mirror_only = true
+	Events.key_hint_changed.emit(data.go_back_hint)
 	GameState.set_flag(ACT_DONE_FLAG, true)
 	_step = Step.DONE
 

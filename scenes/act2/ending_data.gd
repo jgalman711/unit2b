@@ -38,3 +38,5 @@ extends Resource
 ## Then she tells him to go back (a conversation); after it only the mirror is
 ## left to him.
 @export var go_back_lines: DialogueSequence
+## Shown once it is over, until he uses the mirror (user 2026-12-23).
+@export var go_back_hint := "[Q]  Go back"

@@ -94,6 +94,7 @@ func _ready() -> void:
 	Events.interact_prompt_changed.connect(_on_prompt_changed)
 	Events.message_shown.connect(_on_message)
 	Events.call_prompt_changed.connect(func(text: String) -> void: _call_prompt.text = text)
+	Events.key_hint_changed.connect(func(text: String) -> void: _call_prompt.text = text)
 	Events.player_died.connect(func() -> void: _call_prompt.text = "")
 	Events.subtitle_changed.connect(_on_subtitle_changed)
 	Events.choices_shown.connect(func(_choices: Array[DialogueChoice]) -> void: _dot.visible = false)

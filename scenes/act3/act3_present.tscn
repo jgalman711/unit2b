@@ -25,18 +25,19 @@ size = Vector3(0.4, 0.12, 1.1)
 editor_description = "Act 3's present (act3.gd): she is alive, in the kitchen, watching him."
 
 [node name="Wife" parent="." instance=ExtResource("1_wife")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 3.8)
+editor_description = "Behind the kitchen counter, where she stands at the start of Act 1 (user, 2026-12-23); seen from his place on the sofa through the kitchen opening."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.55, 0, 1.15)
 
 [node name="Seat" type="StaticBody3D" parent="."]
-editor_description = "Where he sits on the sofa (Act 3). Not a hiding place: nothing points at it; E stands him up."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 7.3)
+editor_description = "Where he wakes on the sofa in Act 3: its right side, so he sees her in the kitchen (user, 2026-12-23). Not a hiding place: nothing points at it; E stands him up."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.5, 7.3)
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("3_seat")
-hide_at = Vector3(5, 0, 7.3)
+hide_at = Vector3(6.5, 0, 7.3)
 eye = 1.15
-look_at = Vector3(5, 0, 5)
-leave_at = Vector3(5, 0, 6.4)
+look_at = Vector3(6.55, 0, 1.15)
+leave_at = Vector3(6.5, 0, 6.4)
 hide_prompt = ""
 leave_text = "Stand up"
 needs_flag = "never"
