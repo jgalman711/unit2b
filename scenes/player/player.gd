@@ -44,6 +44,8 @@ var controls_enabled := true
 var crouching := false
 ## On the phone to the police (PhoneView; R takes her phone up or down).
 var on_call := false
+## Nothing but the mirror (Q) is left to him: the end of Act 2.
+var mirror_only := false
 ## The dispatcher waits for his answer (R answers, that night).
 var _call_waiting := false
 var _at_ear := false
@@ -210,6 +212,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		_capture_mouse(true)
+	elif mirror_only:
+		if event.is_action_pressed("use_mirror") and _has_mirror():
+			Events.mirror_used.emit()
 	elif _talk_face != null:
 		if event.is_action_pressed("interact"):
 			Dialogue.advance()

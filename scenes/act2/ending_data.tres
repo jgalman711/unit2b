@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://dialogue/lines/act2_wife_stabs.tres" id="4_stab"]
 [ext_resource type="Resource" path="res://dialogue/lines/act2_police_inside.tres" id="5_inside"]
 [ext_resource type="Resource" path="res://dialogue/speakers/wife.tres" id="6_wife"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_go_back.tres" id="go_back"]
 
 [resource]
 script = ExtResource("1_data")
@@ -24,4 +25,4 @@ fall_time = 0.6
 stare_time = 3.0
 inside_lines = ExtResource("5_inside")
 wife_speaker = ExtResource("6_wife")
-end_text = "End of Act 2"
+go_back_lines = ExtResource("go_back")

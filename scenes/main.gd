@@ -12,10 +12,9 @@ extends Node3D
 ## and he arrives where he last was on the other side. Both overlays stay
 ## loaded; the one he is not in is hidden and paused.
 ##
-## And dying: caught, the screen goes black and the game goes back to the
-## checkpoint, saved as the first trip starts (the only one for now). Knowledge
-## is kept. Without one (started later, for testing), it starts again where it
-## started.
+## And dying: caught, the screen goes black and the game goes back to the last
+## checkpoint (CHECKPOINTS, RESUME). Knowledge is kept. Without one saved this
+## session (started later, for testing), it starts again where it started.
 
 const CONFIG_PATH := "res://game_config.cfg"
 ## Act 1's last part; the ones before it end when he uses the mirror.
@@ -33,8 +32,14 @@ const CALL_START := 7
 const WAIT_START := 8
 ## Act 3: back in the present after that night, she alive (act3.gd).
 const ACT3_PART := 9
-## The checkpoint saved as each part starts, and the part it goes back to.
-const CHECKPOINTS := {2: "first_trip"}
+## The checkpoint saved as each part starts (user, 2026-12-23).
+const CHECKPOINTS := {1: "homecoming", 2: "first_trip", BREAK_IN_PART: "power_cut"}
+## Saved once the police are on their way, as soon as he is not being chased.
+const POLICE_CHECKPOINT := "police_called"
+const ACT3_CHECKPOINT := "act3"
+## The part each checkpoint goes back to.
+const RESUME := {"homecoming": 1, "first_trip": 2, "power_cut": BREAK_IN_PART,
+		POLICE_CHECKPOINT: HUNT_PART, ACT3_CHECKPOINT: ACT3_PART}
 const POWER_CUT_FLAG := "power_cut"
 
 const IntroScene := preload("res://scenes/intro/intro.tscn")
@@ -67,8 +72,8 @@ const PowerOffEnvironment := preload("res://scenes/condo/env_power_off.tres")
 @export var travel_fade_time := 0.8
 @export var eyes_open_time := 1.3
 @export_group("Act 3")
-## In seconds: how long "End of Act 2" stays before Act 3's light.
-@export var act2_end_hold := 3.0
+## In seconds: the light filling the screen as he goes back at the end of Act 2.
+@export var act3_light_time := 0.9
 @export_group("Moonlight")
 ## Moonlight with the power out; fainter beside the lamps.
 @export var moon_energy_dark := 1.8
@@ -87,6 +92,10 @@ var _aftermath: Aftermath = null
 var _first_part := 0
 var _travelling := false
 var _dying := false
+## A checkpoint waiting for the killer to stop chasing him; "" = none.
+var _pending_checkpoint := ""
+## Where the next hunt starts from, set when going back to a checkpoint in it.
+var _hunt_from: StringName = &""
 ## Whether his flashlight was on when he left each timeline.
 var _flashlights := {}
 ## What is only in one of the timelines.
@@ -113,11 +122,10 @@ func _ready() -> void:
 	Events.power_cut.connect(_cut_power)
 	Events.killer_entered.connect(_on_killer_entered)
 	Events.player_died.connect(_die)
+	Events.police_called.connect(func() -> void: _pending_checkpoint = POLICE_CHECKPOINT)
 	Events.flag_changed.connect(func(flag_name: String, value: Variant) -> void:
 		if flag_name == Wife.LEFT_FLAG and value == true:
-			_start_aftermath()
-		elif flag_name == PoliceArrival.ACT_DONE_FLAG and value == true:
-			_after_act2())
+			_start_aftermath())
 	_add_overlays()
 	if OS.is_debug_build():
 		_senses = KillerSenses.new()
@@ -220,7 +228,7 @@ func _start_part(part: int) -> void:
 	if not play_story:
 		return
 	if CHECKPOINTS.has(part):
-		GameState.save_checkpoint(CHECKPOINTS[part])
+		_save(CHECKPOINTS[part])
 	var body_face: Node3D = _overlays[GameState.Timeline.PRESENT].body_face()
 	match part:
 		1:
@@ -244,9 +252,10 @@ func _start_part(part: int) -> void:
 			_part_node = HuntScene.instantiate()
 			add_child(_part_node)
 			var past: Node3D = _overlays[GameState.Timeline.PAST]
-			(_part_node as Hunt).begin(_player, past.get_node("Killer"), $CondoShell, past.get_node("KillerWay"), chase_on,
-					LOCKPICK_MARKER if _first_part == LOCKPICK_START
-					else Hunt.ROAM_FROM_START if _first_part in [CALL_START, WAIT_START] else &"")
+			var from: StringName = _hunt_from if _hunt_from != &"" \
+					else LOCKPICK_MARKER if _first_part == LOCKPICK_START \
+					else Hunt.ROAM_FROM_START if _first_part in [CALL_START, WAIT_START] else &""
+			(_part_node as Hunt).begin(_player, past.get_node("Killer"), $CondoShell, past.get_node("KillerWay"), chase_on, from)
 
 
 ## Once she has left the unit that night, for the rest of the game.
@@ -258,12 +267,28 @@ func _start_aftermath() -> void:
 	_aftermath.begin(_player)
 
 
-## "End of Act 2" for a while, then Act 3.
-func _after_act2() -> void:
-	if not play_story:
-		return
-	await get_tree().create_timer(act2_end_hold, false).timeout
+## The end of Act 2: he looks into the mirror, white light fills it, and he is
+## in Act 3's present.
+func _travel_to_act3() -> void:
+	_travelling = true
+	Dialogue.stop()
+	_player.raise_mirror(mirror_raise_time)
+	await get_tree().create_timer(mirror_raise_time + mirror_look_time, false).timeout
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var light := ColorRect.new()
+	light.color = Color(1.0, 0.98, 0.92, 0.0)
+	light.set_anchors_preset(Control.PRESET_FULL_RECT)
+	light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(light)
+	await create_tween().tween_property(light, "color:a", 1.0, act3_light_time).finished
+	_player.hide_mirror()
+	_player.mirror_only = false
 	_start_act3()
+	await get_tree().process_frame
+	layer.queue_free()  # Act 3's own light is up now, and fades
+	_travelling = false
 
 
 ## Act 3 has its own present and past: everything of the first two acts goes.
@@ -271,8 +296,9 @@ func _after_act2() -> void:
 ## has the mirror in the present, but that day she has hidden it (act3_past).
 func _start_act3() -> void:
 	for old: Node in [_part_node, _aftermath, _intro] + _overlays.values():
-		if old != null and is_instance_valid(old):
-			remove_child(old)
+		if old != null and is_instance_valid(old) and not old.is_queued_for_deletion():
+			if old.get_parent() == self:
+				remove_child(old)
 			old.queue_free()
 	_part_node = null
 	_aftermath = null
@@ -280,6 +306,7 @@ func _start_act3() -> void:
 	Dialogue.stop()
 	Objectives.clear()
 	_player.watch(null)
+	_player.mirror_only = false
 	for mirror in $CondoShell.find_children("*", "AncientMirror", true, false):
 		mirror.queue_free()  # behind the wardrobe; not where it is now
 	GameState.clear_flags()
@@ -301,6 +328,7 @@ func _start_act3() -> void:
 	_part = ACT3_PART
 	if not play_story:
 		return
+	_save(ACT3_CHECKPOINT)
 	_part_node = Act3Scene.instantiate()
 	add_child(_part_node)
 	(_part_node as Act3).begin(_player, _overlays[GameState.Timeline.PRESENT], _overlays[GameState.Timeline.PAST], $CondoShell)
@@ -365,6 +393,9 @@ func _set_phone_ready() -> void:
 ## other side with empty hands.
 func _travel() -> void:
 	if _travelling or (_part_node is Homecoming and not (_part_node as Homecoming).may_travel()):
+		return
+	if _part_node is Hunt and GameState.get_flag(PoliceArrival.ACT_DONE_FLAG, false):
+		_travel_to_act3()
 		return
 	_travelling = true
 	_player.controls_enabled = false
@@ -433,18 +464,61 @@ func _restart() -> void:
 			old.queue_free()
 	_part_node = null
 	_aftermath = null
+	_overlays = {}
+	_pending_checkpoint = ""
 	_flashlights.clear()
-	_add_overlays()
-	var part: Variant = CHECKPOINTS.find_key(GameState.checkpoint_id)
+	var part: Variant = RESUME.get(GameState.checkpoint_id)
 	if part != null and GameState.load_checkpoint():
-		if GameState.get_flag(Wife.LEFT_FLAG, false):
-			_start_aftermath()
-		_enter(GameState.timeline, _past_start)
-		_start_part(part)
+		_resume(part)
 		return
+	_add_overlays()
 	GameState.clear_flags()
 	GameState.player_positions.clear()
 	_begin(_first_part)
+
+
+## From a checkpoint just loaded: the part it goes back to, as it was then.
+func _resume(part: int) -> void:
+	if part == ACT3_PART:
+		_start_act3()
+		return
+	_add_overlays()
+	if GameState.get_flag(Wife.LEFT_FLAG, false):
+		_start_aftermath()
+	_hunt_from = &""
+	if GameState.checkpoint_id == POLICE_CHECKPOINT:
+		# The wait starts again in full, the killer roaming from where he came in.
+		var past: Node3D = _overlays[GameState.Timeline.PAST]
+		past.get_node("Killer").appear(past.get_node("KillerWay/%s_inside/Stop" % EntryWindow.LIVING).global_position)
+		_hunt_from = Hunt.ROAM_FROM_START
+	_enter(GameState.timeline, _past_start)
+	_start_part(part)
+
+
+## A checkpoint, with where he stands now (out of a hiding place, where he would
+## step out of it).
+func _save(id: String) -> void:
+	var at: Vector3 = _player.global_position if _player.hiding == null else _player.hiding.leave_at
+	GameState.store_player_position(GameState.timeline, at, _player.rotation.y)
+	GameState.save_checkpoint(id)
+
+
+## The police checkpoint waits until the killer is not after him (and is
+## dropped once the final chase has begun).
+func _process(_delta: float) -> void:
+	if _pending_checkpoint == "" or _dying or _travelling:
+		return
+	var hunt := _part_node as Hunt
+	if hunt == null:
+		_pending_checkpoint = ""
+		return
+	var state := hunt.state()
+	if state == Hunt.State.FINAL or state == Hunt.State.DOWN:
+		_pending_checkpoint = ""
+	elif state not in [Hunt.State.CHASE, Hunt.State.LOOK_AROUND, Hunt.State.CAUGHT]:
+		var id := _pending_checkpoint
+		_pending_checkpoint = ""
+		_save(id)
 
 
 func _cut_power() -> void:

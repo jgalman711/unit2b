@@ -99,12 +99,34 @@ func _run() -> void:
 	check(killer.get_node("CollisionShape3D").disabled, "no longer in the way")
 	check(await until(func(): return police.visible, 600), "the police come in by themselves")
 	check(await until(func(): return said.has("I had no choice."), 900), "she speaks to them")
-	check(await until(func(): return gs.get_flag("act2_done"), 900), "end of Act 2")
-	check(arrival._end_text.visible and arrival._end_text.text == "End of Act 2", "over black")
-	check(wife.visible and absf(killer.get_node("Figure").rotation.z - PI / 2.0) < 0.01, "she stands by his body")
 
-	# Then Act 3: the present, in light, she alive.
-	check(await until(func(): return main._part == main.ACT3_PART, 900), "a few seconds later, Act 3")
+	# She tells him to go back; he does not understand. Only the mirror is left.
+	check(await until(func(): return said.has("You can go back now."), 900), "she tells him to go back")
+	var dialogue = root.get_node("Dialogue")
+	for i in 20:
+		if gs.get_flag("act2_done"): break
+		dialogue.advance()
+		await frames(10)
+	check(said.has("...Go back? What do you mean?"), "he does not understand")
+	check(gs.get_flag("act2_done") and player.mirror_only and not player.controls_enabled, "nothing is left to him but the mirror")
+	check(wife.visible and absf(killer.get_node("Figure").rotation.z - PI / 2.0) < 0.01, "she stands by his body")
+	var stood: Vector3 = player.global_position
+	Input.action_press("move_forward")
+	await frames(30)
+	Input.action_release("move_forward")
+	check(player.global_position.distance_to(stood) < 0.01, "he cannot walk")
+	await frames(120)
+	check(main._part == main.HUNT_PART, "it waits for him")
+
+	# Q: white light, and Act 3: the present, she alive.
+	for down in [true, false]:
+		var event := InputEventAction.new()
+		event.action = "use_mirror"
+		event.pressed = down
+		Input.parse_input_event(event)
+	await frames(30)
+	check(main._travelling, "he looks into the mirror")
+	check(await until(func(): return main._part == main.ACT3_PART, 900), "white light: Act 3")
 	await frames(5)
 	check(main.has_node("Act3") and main._overlays[gs.Timeline.PRESENT].name == "Act3Present" and gs.timeline == gs.Timeline.PRESENT, "back in the present, Act 3's")
 	check(not main.has_node("Hunt") and not main.has_node("PastOverlay"), "nothing of that night is left")

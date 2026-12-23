@@ -55,7 +55,9 @@ func _run() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
 	main.start_part = 2
 	root.add_child(main)
-	check(main._configured_part() == (0 if config.get_value("start", "act") == 0 else config.get_value("start", "part")), "and the game reads it")
+	var act: int = config.get_value("start", "act")
+	var expected: int = 0 if act == 0 else main.ACT3_PART if act >= 3 else config.get_value("start", "part")
+	check(main._configured_part() == expected, "and the game reads it")
 	var player: CharacterBody3D = main.get_node("Player")
 	var shell = main.get_node("CondoShell")
 	await frames(20)

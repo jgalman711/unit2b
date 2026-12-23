@@ -4,6 +4,9 @@ extends CanvasLayer
 ## and what he works with up close.
 
 const MESSAGE_TIME := 3.0
+## How long "Saving..." stays at a checkpoint, before it fades.
+const SAVING_TIME := 1.5
+const SAVING_TEXT := "Saving..."
 const FADE_TIME := 2.5
 ## An objective goes away after this long, and shows again while paused.
 const OBJECTIVE_TIME := 7.0
@@ -26,6 +29,9 @@ var _subtitle_panel: PanelContainer
 var _subtitle: RichTextLabel
 var _subtitle_hint: Label
 var _dot: ColorRect
+## "Saving..." while a checkpoint is saved.
+var _saving: Label
+var _saving_tween: Tween
 
 
 func _ready() -> void:
@@ -61,6 +67,17 @@ func _ready() -> void:
 	_message.offset_left = 240.0
 	_message.offset_right = -240.0
 	root.add_child(_message)
+
+	# A checkpoint: "Saving..." in the lower right for a moment.
+	_saving = _make_label(18, Color(0.95, 0.92, 0.85, 0.8))
+	_saving.text = SAVING_TEXT
+	_saving.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_saving.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_saving.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_saving.position -= Vector2(24, 24)
+	_saving.modulate.a = 0.0
+	root.add_child(_saving)
+	Events.checkpoint_reached.connect(func(_id: String) -> void: _show_saving())
 
 	_call_prompt = _make_label(22, Color(1, 1, 1, 0.9))
 	_band(_call_prompt, 0.62, 0.0)
@@ -124,6 +141,15 @@ func _build_subtitle(root: Control) -> void:
 	_subtitle_hint.text = "[E / Click]  Next"
 	_subtitle_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	column.add_child(_subtitle_hint)
+
+
+func _show_saving() -> void:
+	if _saving_tween != null:
+		_saving_tween.kill()
+	_saving.modulate.a = 1.0
+	_saving_tween = create_tween()
+	_saving_tween.tween_interval(SAVING_TIME)
+	_saving_tween.tween_property(_saving, "modulate:a", 0.0, 0.5)
 
 
 func _make_label(font_size: int, colour: Color) -> Label:

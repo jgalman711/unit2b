@@ -35,5 +35,6 @@ extends Resource
 ## The police and her; while she speaks, the player looks at her.
 @export var inside_lines: DialogueSequence
 @export var wife_speaker: DialogueSpeaker
-## Over black at the end.
-@export var end_text := "End of Act 2"
+## Then she tells him to go back (a conversation); after it only the mirror is
+## left to him.
+@export var go_back_lines: DialogueSequence

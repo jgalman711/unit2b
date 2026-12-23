@@ -11,8 +11,10 @@ extends Node
 ## When the killer reaches him, wherever, hidden or not, a cutscene: by the sofa,
 ## the killer raises his blade to stab him, and the wife, come in quietly behind
 ## him, stabs him in the neck; he drops to the floor in front of the sofa. She
-## looks at the player. Then the police come in by themselves. Black, "End of
-## Act 2" (ACT_DONE_FLAG).
+## looks at the player. Then the police come in by themselves. She tells him to
+## go back now, it is all right; he does not understand. Nothing is left to him
+## but the mirror (Player.mirror_only, ACT_DONE_FLAG): with it, white light, and
+## Act 3 (main.gd). That is the end of Act 2 (user, 2026-12-23).
 
 const ACT_DONE_FLAG := "act2_done"
 ## Her shoulder and arm on the placeholder (wife_figure.tscn).
@@ -28,7 +30,6 @@ var _hunt: Hunt
 var _step := Step.NONE
 var _timer := -1.0
 var _black: ColorRect
-var _end_text: Label
 
 
 func begin(player: Player, hunt: Hunt) -> void:
@@ -42,13 +43,6 @@ func begin(player: Player, hunt: Hunt) -> void:
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_black)
-	_end_text = Label.new()
-	_end_text.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_end_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_end_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_end_text.add_theme_font_size_override("font_size", 40)
-	_end_text.visible = false
-	layer.add_child(_end_text)
 	Events.police_called.connect(_on_police_called)
 	hunt.reached_player.connect(_ending)
 	if GameState.get_flag(WifePhone.CALLED_FLAG, false):
@@ -146,11 +140,16 @@ func _ending() -> void:
 		if lines[i].speaker != null and lines[i].speaker == data.wife_speaker:
 			_player.watch(wife.get_node("Head"))
 		await _wait(Dialogue.line_time(lines[i]))
-	await _fade(1.0)
+	# She tells him to go back (user, 2026-12-23); he does not understand.
+	var head := wife.get_node("Head") as Node3D
+	_player.watch(head)
+	Dialogue.converse(data.go_back_lines, head)
+	while await Events.dialogue_finished != data.go_back_lines.id:
+		pass
+	_player.watch(head)
+	_player.mirror_only = true
 	GameState.set_flag(ACT_DONE_FLAG, true)
 	_step = Step.DONE
-	_end_text.text = data.end_text
-	_end_text.visible = true
 
 
 ## The wife in the cutscene (past_overlay.tscn), with a knife in her right hand.
