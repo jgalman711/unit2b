@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://dialogue/lines/act3_divorce.tres" id="3_divorce"]
 [ext_resource type="Resource" path="res://dialogue/lines/act3_wife_after.tres" id="4_after"]
 [ext_resource type="Resource" path="res://dialogue/lines/act3_wife_present.tres" id="5_present"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_hit.tres" id="6_hit"]
 
 [resource]
 script = ExtResource("1_data")
@@ -12,3 +13,4 @@ topics = ExtResource("2_topics")
 divorce_lines = ExtResource("3_divorce")
 after_lines = ExtResource("4_after")
 present_lines = ExtResource("5_present")
+hit_lines = ExtResource("6_hit")

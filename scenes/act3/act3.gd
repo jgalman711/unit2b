@@ -8,7 +8,8 @@ extends Node
 ## she goes to the master bedroom and hides the front door key under the pillow
 ## (HiddenKey), then keeps going back to check it. To come back he has to find
 ## the mirror there: she hid it in the nursery. In the present he can take the
-## key from under the pillow. (The front door and the end come next.)
+## key from under the pillow, and with it the front door opens: the corridor,
+## then a blow from behind (she is there), black, and the end.
 ##
 ## The present and the past here are their own overlays
 ## (act3_present.tscn, act3_past.tscn), which main.gd swaps in.
@@ -19,6 +20,9 @@ const ACT_FLAG := "act3"
 const DIVORCE_FLAG := "divorce_told"
 ## He has asked her everything: the divorce can be said.
 const TALKED_OUT := "act3_talked_out"
+## The game is over.
+const END_FLAG := "game_ended"
+const FRONT_DOOR := "front_door"
 
 enum Step { SITTING, TO_BED, AT_BED, BACK }
 
@@ -32,12 +36,24 @@ var _step := Step.SITTING
 ## Past seconds until her next move; below 0 = nothing timed.
 var _timer := -1.0
 var _light: ColorRect
+var _ended := false
+var _black: ColorRect
+var _end_label: Label
 
 
-func begin(player: Player, present: Node3D, past: Node3D) -> void:
+func begin(player: Player, present: Node3D, past: Node3D, shell: Node3D) -> void:
 	_player = player
 	_present = present
 	_past = past
+	# The front door: locked in the present until he has the key (that day
+	# its own lock holds it, Door.lock_flag).
+	for door in shell.get_children():
+		if door is Door and door.door_id == FRONT_DOOR:
+			door.unlock_flag = HiddenKey.TAKEN_FLAG
+	Events.flag_changed.connect(func(flag_name: String, value: Variant) -> void:
+		if flag_name == FRONT_DOOR + "_open" and value == true and GameState.timeline == GameState.Timeline.PRESENT:
+			_end())
+	_build_end_screen()
 	var wife := _past_wife()
 	wife.topics = data.topics
 	wife.arrived.connect(_on_arrived_at)
@@ -62,8 +78,14 @@ func step() -> Step:
 	return _step
 
 
+func has_ended() -> bool:
+	return _ended
+
+
 func _process(delta: float) -> void:
 	if get_tree().paused:
+		return
+	if _ended:
 		return
 	if GameState.timeline == GameState.Timeline.PRESENT:
 		_watch(_present_wife(), delta)
@@ -166,6 +188,49 @@ func _past_wife() -> Wife:
 
 func _present_wife() -> Wife:
 	return _present.get_node("Wife")
+
+
+## He opens the front door with the key: the corridor, and she is behind him.
+## A blow to the back of his head; black; the end.
+func _end() -> void:
+	if _ended:
+		return
+	_ended = true
+	_player.controls_enabled = false
+	_player.leave_hiding()
+	Dialogue.stop()
+	var wife := _present_wife()
+	var back: Vector3 = _player.global_basis.z
+	back.y = 0.0
+	wife.global_position = _player.global_position + back.normalized() * data.behind
+	wife.face(_player)
+	await get_tree().create_timer(data.door_hold, false).timeout
+	_black.visible = true
+	Dialogue.play(data.hit_lines)
+	GameState.set_flag(END_FLAG, true)
+	await get_tree().create_timer(data.black_hold, false).timeout
+	_end_label.text = data.end_text
+	_end_label.visible = true
+
+
+## Black under the HUD (its caption shows over it), and the end text.
+func _build_end_screen() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 0
+	add_child(layer)
+	_black = ColorRect.new()
+	_black.color = Color.BLACK
+	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_black.visible = false
+	layer.add_child(_black)
+	_end_label = Label.new()
+	_end_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_end_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_end_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_end_label.add_theme_font_size_override("font_size", 40)
+	_end_label.visible = false
+	_black.add_child(_end_label)
 
 
 ## The present opens on light, the first time after that night.

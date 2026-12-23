@@ -80,6 +80,9 @@ func _ready() -> void:
 	Events.player_died.connect(func() -> void: _call_prompt.text = "")
 	Events.subtitle_changed.connect(_on_subtitle_changed)
 	Events.choices_shown.connect(func(_choices: Array[DialogueChoice]) -> void: _dot.visible = false)
+	Events.flag_changed.connect(func(flag_name: String, value: Variant) -> void:
+		if flag_name == Act3.END_FLAG and value == true:
+			_dot.visible = false)
 	_on_objective_changed()
 
 
@@ -190,7 +193,7 @@ func _on_message(text: String) -> void:
 func _on_subtitle_changed(line: DialogueLine) -> void:
 	_subtitle_panel.visible = line != null
 	_subtitle_hint.visible = Dialogue.in_conversation()
-	_dot.visible = not Dialogue.in_conversation()
+	_dot.visible = not Dialogue.in_conversation() and not GameState.get_flag(Act3.END_FLAG, false)
 	if line == null:
 		return
 	_subtitle.clear()

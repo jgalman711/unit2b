@@ -27,3 +27,15 @@ extends Resource
 @export var check_every := 25.0
 ## How far the pillow lifts while she is at it.
 @export var pillow_lift := 0.12
+
+@export_group("The end")
+## In seconds: the front door open, the corridor before him, before the blow.
+@export var door_hold := 1.2
+## The blow from behind: the screen cuts to black with it.
+@export var hit_lines: DialogueSequence
+## In seconds: black before the end text.
+@export var black_hold := 2.5
+## Draft (user, 2026-12-23: the end is the blow; what shows after it is open).
+@export var end_text := "The End"
+## How far behind him she stands when it comes, in metres.
+@export var behind := 0.7

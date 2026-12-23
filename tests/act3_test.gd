@@ -5,7 +5,8 @@ extends SceneTree
 ## Once he has asked her everything he can tell her he wants a divorce: she goes
 ## to the master bed and hides the front door key under the pillow, and comes
 ## back to check it now and then. He finds the mirror she hid in the nursery to
-## come back, and takes the key from under the pillow in the present.
+## come back, and takes the key from under the pillow in the present. With it he
+## opens the front door: she is behind him, a blow, black, the end.
 ## Run from the repo root: godot --headless -s tests/act3_test.gd
 
 var fails := 0
@@ -119,6 +120,12 @@ func _run() -> void:
 	check(await until(func(): return gs.timeline == gs.Timeline.PRESENT, 600), "back to the present")
 	await frames(120)
 
+	# The front door: locked without the key.
+	var door = null
+	for d in main.get_node("CondoShell").get_children():
+		if d.get("door_id") == "front_door": door = d
+	check(door.get_prompt() == "Front door (locked)", "the front door is locked")
+
 	# The key under the pillow.
 	var pillow = present.get_node("Pillow")
 	check(pillow.get_prompt() == "Look under the pillow", "the pillow: he knows now")
@@ -128,6 +135,21 @@ func _run() -> void:
 	await frames(5)
 	check(gs.get_flag("front_key_taken") and shown.has("The front door key."), "he takes the front door key")
 	check(pillow.get_prompt() == "", "it is gone from there")
+
+	# The front door, and the end.
+	check(door.get_prompt() == "Open front door", "with the key the front door opens")
+	player.place(Vector3(1.1, 0, 8.0), 0.0)
+	player.rotation.y = PI  # facing the door, south
+	await frames(5)
+	var said := []
+	events.subtitle_changed.connect(func(line): if line != null: said.append(line.text))
+	door.interact(player)
+	await frames(5)
+	check(door.is_open() and not player.controls_enabled, "he opens it: no more control")
+	check(wife.global_position.distance_to(player.global_position) < 1.0 and _yaw_error(wife, player.global_position) < 0.1, "she is right behind him")
+	check(await until(func(): return said.has("[Something hits the back of his head.]"), 300), "a blow to the back of his head")
+	check(act._black.visible and gs.get_flag(act.END_FLAG), "black")
+	check(await until(func(): return act._end_label.visible, 600) and act._end_label.text == "The End", "the end")
 
 	print("\n%d failure(s)" % fails)
 	quit(1 if fails else 0)

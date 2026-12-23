@@ -286,7 +286,7 @@ func _start_act3() -> void:
 	GameState.player_positions.clear()
 	_flashlights.clear()
 	GameState.set_timeline(GameState.Timeline.PAST)
-	for flag: String in [Act3.ACT_FLAG, "nursery_unlocked", Door.FRONT_LOCKED_FLAG, "master_door_open"]:
+	for flag: String in [Act3.ACT_FLAG, "nursery_unlocked", Door.FRONT_LOCKED_FLAG, "master_door_open", "front_door_usable"]:
 		GameState.set_flag(flag, true)
 	GameState.set_timeline(GameState.Timeline.PRESENT)
 	GameState.set_flag(AncientMirror.TAKEN_FLAG, true)
@@ -303,7 +303,7 @@ func _start_act3() -> void:
 		return
 	_part_node = Act3Scene.instantiate()
 	add_child(_part_node)
-	(_part_node as Act3).begin(_player, _overlays[GameState.Timeline.PRESENT], _overlays[GameState.Timeline.PAST])
+	(_part_node as Act3).begin(_player, _overlays[GameState.Timeline.PRESENT], _overlays[GameState.Timeline.PAST], $CondoShell)
 
 
 ## What his homecoming leaves behind, for starting after it.

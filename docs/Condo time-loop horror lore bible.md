@@ -69,7 +69,7 @@ Full layout with room sizes, chase loops and hiding spots: [Condo floor plan](ht
     - **The past: the day after the incident** (not the night itself; a trip may arrive at a different moment). She has hidden the mirror there, since it is an occult item, and he does not know where: to come back he has to find it again (where: not decided). He arrives sitting on the sofa beside her while she watches TV (user, 2026-12-23). She hid the mirror in the nursery (in the crib, for now), so he has to go back there. There he learns who she is (the cult, the killing, her idea of a happy family).
     - **The divorce (user, 2026-12-23).** Not filed, only planned (a divorce takes time). In the past he talks to her until there is nothing left to say, and then tells her he wants a divorce. That is what turned her: the player learns that he caused the present he came from.
     - **The front door key.** After he tells her, she hides the key under the pillow of the master bed (user, 2026-12-23; not there to find before she has hidden it) and keeps going back to check it, so he can see where it is (and catch it again if he missed it the first time). He cannot take it in the past; he takes it in the present.
-    - **The end: she always wins.** With the key he opens the front door, and she catches him: a cutscene, he is hit on the head (user, 2026-12-23). The end.
+    - **The end: she always wins.** With the key he opens the front door, and she catches him: a cutscene, he is hit on the head (user, 2026-12-23). The end. (Built: he sees the corridor, she is behind him, the blow cuts to black, then "The End"; what shows after the blow is a draft.)
 
 ## Time travel rules
 
