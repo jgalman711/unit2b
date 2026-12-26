@@ -153,7 +153,7 @@ func _run() -> void:
 	said.clear()
 	her.interact(player)
 	await frames(2)
-	check(said.size() > 0 and said[0] == "You've been quiet all morning.", "he talks to her")
+	check(said.size() > 0 and said[0] == "You've been quiet all day.", "he talks to her")
 	check(not gs.get_flag(act.LEAVING_FLAG), "not told yet")
 	await talk_through.call()
 	check(said.has("He came because I wanted out.") and said.has("I think I need some time. Somewhere else, for a while."), "he learns who she is, and lets slip he wants to leave")
@@ -169,6 +169,8 @@ func _run() -> void:
 	check(said.has("She asked me to watch the pot.") and not shown.has("It's locked."), "the front door: he has to watch the pot")
 	var master = main.get_node("CondoShell").get_children().filter(func(d): return d.get("door_id") == "master_door")[0]
 	check(await until(func(): return gs.get_flag(act.MASTER_LOCKED), 1200), "into the master bedroom, and she locks herself in")
+	var bedroom_light = get_nodes_in_group("light_switches").filter(func(s): return s.what == "bedroom light")[0]
+	check(bedroom_light.is_on(), "she has turned the bedroom light on")
 	await frames(30)
 	check(not master.is_open() and master.get_prompt() == "Bedroom door (locked)", "the bedroom door shut and locked")
 	check(gs.get_flag("master_slider_locked") and not gs.get_flag("master_slider_open"), "its balcony window too")

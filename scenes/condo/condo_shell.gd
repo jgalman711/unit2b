@@ -39,7 +39,12 @@ const COLOURS := {
 	"glass": Color(0.55, 0.75, 0.85, 0.25),
 	"shard": Color(0.82, 0.94, 1.0, 0.7),
 	"railing": Color(0.35, 0.35, 0.36),
+	"fire_door": Color(0.45, 0.47, 0.46),
+	"steel": Color(0.58, 0.59, 0.61),
+	"sign_box": Color(0.08, 0.08, 0.08),
 }
+## The corridor's lights: whiter than the unit's.
+const CORRIDOR_LIGHT_COLOUR := Color(0.92, 0.95, 1.0)
 
 ## Megascans surfaces (assets/materials/, mapped in world space, 2 m a repeat)
 ## worn instead of a graybox colour (M7, user 2026-12-26). Floors by room.
@@ -57,6 +62,8 @@ const FLOOR_SURFACES := {
 	"Foyer": "res://assets/materials/clean_wood_planks.tres",
 	"Living and dining": "res://assets/materials/clean_wood_planks.tres",
 	"Corridor": "res://assets/materials/dusty_concrete_floor.tres",
+	"Building corridor": "res://assets/materials/dusty_concrete_floor.tres",
+	"Lift lobby": "res://assets/materials/dusty_concrete_floor.tres",
 }
 ## The doors' slabs wear Megascans' Panelled Door on both faces (its knob on
 ## the latch side from each).
@@ -73,6 +80,7 @@ func _ready() -> void:
 	_build_balcony()
 	_build_openings()
 	_build_wardrobe_panel()
+	_build_corridor_doors()
 	_build_furniture()
 	_build_markers()
 	_build_lights()
@@ -136,11 +144,25 @@ func _build_ceiling() -> void:
 			Vector3(12.15, 0.1, 9.15), "ceiling", LAYER_WORLD)
 	# Hidden in the editor so the layout can be seen from above.
 	ceiling.visible = not Engine.is_editor_hint()
-	var c: Array = Layout.CORRIDOR
-	# Starts past the main ceiling's edge.
-	var corridor := _box("Corridor ceiling", Vector3(c[0] + c[2] / 2.0, Layout.WALL_HEIGHT + 0.05, c[1] + c[3] / 2.0 + 0.075),
-			Vector3(c[2] + 0.15, 0.1, c[3]), "ceiling", LAYER_WORLD)
-	corridor.visible = ceiling.visible
+	# The corridor's: each over its room and the walls round it, none overlapping
+	# another (the short piece starts past the unit's ceiling and the building
+	# corridor's, the lift lobby at the building corridor's).
+	var t := Layout.WALL_THICKNESS / 2.0
+	for r in Layout.ROOMS:
+		if not r[0] in Layout.CORRIDOR_ROOMS:
+			continue
+		var x0: float = r[1] - t
+		var x1: float = r[1] + r[3] + t
+		var z0: float = r[2] - t
+		var z1: float = r[2] + r[4] + t
+		if r[0] == "Corridor":
+			x0 = r[1] + t
+			z0 = r[2] + t
+		elif r[0] == "Lift lobby":
+			x1 = r[1] + r[3] - t
+		var piece := _box(r[0] + " ceiling", Vector3((x0 + x1) / 2.0, Layout.WALL_HEIGHT + 0.05, (z0 + z1) / 2.0),
+				Vector3(x1 - x0, 0.1, z1 - z0), "ceiling", LAYER_WORLD)
+		piece.visible = ceiling.visible
 
 
 func _build_balcony() -> void:
@@ -200,6 +222,7 @@ func _build_door(o: Array) -> void:
 		body.add_child(face)
 	if o[5] == "front":
 		_build_peephole(body, width)
+		_plate(Layout.OUR_NUMBER, Vector3(width / 2.0, 1.68, size.z / 2.0 + 0.004), body)
 	# Added last: the door script's _ready expects its children to exist.
 	add_child(door)
 
@@ -445,7 +468,11 @@ func _build_lights() -> void:
 		var light := _ceiling_light(l)
 		light.add_to_group("house_lights")
 		lights.append(light)
-	_ceiling_light(Layout.CORRIDOR_LIGHT)
+	for at: Array in Layout.CORRIDOR_LIGHTS:
+		var light := _ceiling_light(at)
+		light.name = "Corridor light"
+		light.light_color = CORRIDOR_LIGHT_COLOUR
+		light.shadow_enabled = at[2]
 	var yaws := {"s": 0.0, "e": 90.0, "n": 180.0, "w": -90.0}
 	for w in Layout.LIGHT_SWITCHES:
 		var switch: Node3D = LightSwitchScene.instantiate()
@@ -457,6 +484,71 @@ func _build_lights() -> void:
 			for i: int in w[4]:
 				switch.get("lights").append(lights[i])
 		add_child(switch)
+
+
+## The corridor's doors that are not ours: slabs on the wall that never open,
+## each with its number; the fire exits with a lit EXIT over them, the lifts
+## with the floor's number (Layout.CORRIDOR_DOORS).
+func _build_corridor_doors() -> void:
+	var yaws := {"s": 0.0, "e": 90.0, "n": 180.0, "w": -90.0}
+	var t := Layout.WALL_THICKNESS / 2.0
+	for d in Layout.CORRIDOR_DOORS:
+		var door := StaticBody3D.new()
+		door.name = d[0] if d[4] == "unit" else "%s %d" % [d[0], get_child_count()]
+		door.collision_layer = LAYER_WORLD
+		door.collision_mask = 0
+		door.rotation.y = deg_to_rad(yaws[d[3]])
+		# Local +z is the corridor side of the wall.
+		door.position = Vector3(d[1], 0.0, d[2]) + door.basis.z * t
+		add_child(door)
+		match d[4]:
+			"unit":
+				_attach_box(door, Vector3(0.0, 1.05, 0.025), Vector3(0.9, 2.1, 0.05), "door")
+				var face := MeshInstance3D.new()
+				var quad := QuadMesh.new()
+				quad.size = Vector2(0.9, 2.1)
+				quad.material = load(DOOR_FACE)
+				face.mesh = quad
+				face.position = Vector3(0.0, 1.05, 0.051)
+				door.add_child(face)
+				_plate(d[0], Vector3(0.0, 1.68, 0.055), door)
+			"exit":
+				_attach_box(door, Vector3(0.0, 1.05, 0.03), Vector3(1.0, 2.1, 0.06), "fire_door")
+				_attach_box(door, Vector3(0.0, 1.0, 0.075), Vector3(0.8, 0.05, 0.05), "steel")
+				var sign := _sign("EXIT", Vector3(0.0, 2.35, 0.02), door, Color(0.2, 1.0, 0.45), 56)
+				_attach_box(door, Vector3(0.0, 2.35, 0.0), Vector3(0.42, 0.18, 0.03), "sign_box")
+				sign.position.z = 0.017
+			"lift":
+				_attach_box(door, Vector3(0.0, 1.05, 0.02), Vector3(1.1, 2.1, 0.04), "steel")
+				_attach_box(door, Vector3(0.0, 1.05, 0.041), Vector3(0.015, 2.1, 0.002), "sign_box")
+				_attach_box(door, Vector3(0.0, 2.35, 0.0), Vector3(0.3, 0.16, 0.03), "sign_box")
+				_sign(Layout.FLOOR_NUMBER, Vector3(0.0, 2.35, 0.017), door, Color(1.0, 0.45, 0.1), 48)
+	# The lobby wall between the lifts: the call button and the floor's number.
+	var lobby: Array = Layout.CORRIDOR_DOORS.filter(func(d: Array) -> bool: return d[4] == "lift")
+	if lobby.size() >= 2:
+		var x: float = lobby[0][1] + t
+		var z: float = (lobby[0][2] + lobby[1][2]) / 2.0
+		_box("Lift call button", Vector3(x + 0.01, 1.1, z), Vector3(0.02, 0.18, 0.09), "steel", LAYER_WORLD)
+		var number := _sign(Layout.FLOOR_NUMBER, Vector3(x + 0.01, 1.75, z), self, Color(0.22, 0.22, 0.24), 160)
+		number.rotation.y = PI / 2.0
+		number.shaded = true
+
+
+## A door's number plate, flat on its face.
+func _plate(text: String, at: Vector3, parent: Node3D) -> void:
+	var plate := _sign(text, at, parent, Color(0.78, 0.66, 0.4), 36)
+	plate.shaded = true
+
+
+## Flat text facing +z of its parent (not turning to the camera); lit unless
+## made shaded.
+func _sign(text: String, at: Vector3, parent: Node3D, colour: Color, font_size: int) -> Label3D:
+	var label := _label(text, at, font_size, colour, parent)
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	label.outline_size = 0
+	label.pixel_size = 0.0025
+	label.double_sided = false
+	return label
 
 
 func _ceiling_light(at: Array) -> OmniLight3D:

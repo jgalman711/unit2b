@@ -57,6 +57,8 @@ func _build_tower() -> void:
 		_box(into, "divider", Vector3(out, L.floor_y(2) - L.SLAB, z - L.DIVIDER_HALF), Vector3(edge, top, z + L.DIVIDER_HALF))
 	for z in [z0, z1]:
 		_box(_far, "facade", Vector3(L.TOWER_BACK, bottom, z - 0.3 if z == z0 else z), Vector3(out, top, z if z == z0 else z + 0.3))
+	# Its back: windows like the city's towers, never seen from close.
+	_box(_far, "city", Vector3(L.TOWER_BACK - 0.3, bottom, z0 - 0.3), Vector3(L.TOWER_BACK, top, z1 + 0.3))
 	# Our floor's dividers are solid.
 	for z in [0.0, L.UNIT_WIDTH]:
 		_solid("Divider north" if z == 0.0 else "Divider south", Vector3(out, -L.SLAB, z - L.DIVIDER_HALF), Vector3(edge, L.STOREY, z + L.DIVIDER_HALF))

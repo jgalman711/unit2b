@@ -40,6 +40,8 @@ const PHONE_LEFT_FLAG := "act3_phone_left"
 ## That day, she is shut in the master bedroom (Door.past_locked_flag, and its
 ## balcony window's latch).
 const MASTER_LOCKED := "act3_master_locked"
+## The switch she turns on as she shuts herself in the bedroom.
+const BEDROOM_LIGHT := "bedroom light"
 const MASTER_DOOR := "master_door"
 const MASTER_WINDOW := "master_slider"
 ## The rooms she peeks into, as condo_layout.gd names them.
@@ -268,6 +270,9 @@ func _lock_in() -> void:
 	GameState.set_flag(MASTER_DOOR + "_open", false)
 	GameState.set_flag(MASTER_WINDOW + "_open", false)
 	GameState.set_flag(MASTER_WINDOW + "_locked", true)
+	var light := LightSwitch.named(get_tree(), BEDROOM_LIGHT)
+	if light != null:
+		light.set_on(GameState.Timeline.PAST, true)
 	var wife := _past_wife()
 	wife.global_position = _past.get_node("InBedroom").global_position
 	wife.face(_past.get_node("Phone"))

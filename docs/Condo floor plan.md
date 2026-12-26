@@ -59,6 +59,8 @@ Below, east of the tower (x along the street's width; the street runs along z, Â
 | The tower in front of the balcony (18 floors: taller than our floor, it hides the ground behind it) | 52 to 76 | -40 to 13 |
 | The tower across the street (30 floors) | 52 to 74 | 16 to 46 |
 
+Inside, the 13th floor's corridor (not in the drawing): the short piece outside our front door opens west onto the building corridor behind the units. Doors (none open): 1303 across from ours on the short piece; on the corridor's east side 1300 (z -13.5), 1301 (z -4.5), 1304 (z 22.5); on its west side 1305 to 1309; the lift lobby across from our short piece; a fire exit at each end.
+
 Streetlights every 24 m on both sidewalks (those within 75 m of us really light the road). Four cars drive past, one per lane. Round all that, a city of seeded random towers, three quarters of them east (our view), 95 to 430 m away, their windows (and lit shopfronts along the ground floor) drawn by `scenes/outside/city_windows.gdshader`, red blinking lights on those over 60 m (`beacon.gdshader`), one billboard.
 
 ## Layout for the blockout
@@ -79,6 +81,8 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Living and dining | 2.8 | 4.8 | 9.2 | 4.2 |
 | Balcony | 12 | 0.4 | 1.4 | 8.2 |
 | Corridor outside the front door (not in the drawing; the intro ends there) | -1 | 9 | 4 | 1.8 |
+| Building corridor (13th floor; fire exits at both ends) | -2.8 | -17 | 1.8 | 43.5 |
+| Lift lobby (two lifts on its west wall) | -5.8 | 8 | 3 | 4 |
 
 **Openings:**
 

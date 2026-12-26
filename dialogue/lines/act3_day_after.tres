@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("2_line")
 speaker = ExtResource("sp_wife")
-text = "You've been quiet all morning."
+text = "You've been quiet all day."
 
 [sub_resource type="Resource" id="line_2"]
 script = ExtResource("2_line")

@@ -49,6 +49,7 @@ const NurserySearchScene := preload("res://scenes/act1/nursery_search.tscn")
 const BreakInScene := preload("res://scenes/act2/break_in.tscn")
 const HuntScene := preload("res://scenes/act2/hunt.tscn")
 const AftermathScene := preload("res://scenes/act2/aftermath.tscn")
+const CondoLayout := preload("res://scenes/condo/condo_layout.gd")
 const Act3Scene := preload("res://scenes/act3/act3.tscn")
 const Act3PresentOverlay := preload("res://scenes/act3/act3_present.tscn")
 const Act3PastOverlay := preload("res://scenes/act3/act3_past.tscn")
@@ -74,6 +75,9 @@ const PowerOffEnvironment := preload("res://scenes/condo/env_power_off.tres")
 @export_group("Act 3")
 ## In seconds: the light filling the screen as he goes back at the end of Act 2.
 @export var act3_light_time := 0.9
+## How many of the unit's lights on light it as fully as all of them (its
+## ambient light and the moon); fewer, it is darker, none as dark as the power out.
+@export var lights_for_full := 3
 @export_group("Moonlight")
 ## Moonlight with the power out; fainter beside the lamps.
 @export var moon_energy_dark := 1.8
@@ -144,6 +148,7 @@ func _ready() -> void:
 
 
 func _add_overlays() -> void:
+	_set_lights("night", "night")
 	for timeline: int in [GameState.Timeline.PAST, GameState.Timeline.PRESENT]:
 		var scene := PastOverlay if timeline == GameState.Timeline.PAST else PresentOverlay
 		_overlays[timeline] = scene.instantiate()
@@ -331,6 +336,7 @@ func _start_act3() -> void:
 	for timeline: int in _overlays:
 		add_child(_overlays[timeline])
 		_set_active(_overlays[timeline], false)
+	_set_lights("act3_past", "act3_present")
 	_enter(GameState.Timeline.PRESENT, _present_start)
 	_part = ACT3_PART
 	if not play_story:
@@ -535,6 +541,13 @@ func _cut_power() -> void:
 		_start_part(BREAK_IN_PART)
 
 
+## How the unit's switches start in each timeline (condo_layout.gd LIGHTS_ON).
+func _set_lights(past: String, present: String) -> void:
+	for switch: LightSwitch in get_tree().get_nodes_in_group(LightSwitch.GROUP):
+		switch.set_on(GameState.Timeline.PAST, switch.what in CondoLayout.LIGHTS_ON[past])
+		switch.set_on(GameState.Timeline.PRESENT, switch.what in CondoLayout.LIGHTS_ON[present])
+
+
 ## Switches the unit to a timeline. He stands where he last was in it, or at
 ## `first` if he has not been there yet.
 func _enter(timeline: GameState.Timeline, first: Marker3D) -> void:
@@ -572,7 +585,7 @@ func _set_power(on: bool) -> void:
 	for light: Light3D in lights:
 		light.visible = on and LightSwitch.lit(light)
 		lit += 1 if light.visible else 0
-	var share := float(lit) / maxf(lights.size(), 1.0)
+	var share := clampf(float(lit) / maxf(lights_for_full, 1.0), 0.0, 1.0)
 	_moon.light_energy = lerpf(moon_energy_dark, moon_energy_lit, share)
 	_lit_environment.ambient_light_energy = lerpf(PowerOffEnvironment.ambient_light_energy,
 			PowerOnEnvironment.ambient_light_energy, share)

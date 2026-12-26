@@ -30,9 +30,16 @@ const WALLS := [
 	[10.4, 0.0, 10.4, 1.6],   # built-in wardrobe, west side
 	[10.4, 1.6, 12.0, 1.6],   # built-in wardrobe, south side
 	[-1.0, 9.0, -0.15, 9.0],  # corridor outside the front door, north side
-	[-1.0, 9.0, -1.0, 10.8],  # corridor, west end
 	[3.0, 9.0, 3.0, 10.8],    # corridor, east end
-	[-1.0, 10.8, 3.0, 10.8],  # corridor, south side
+	[-1.0, 10.8, 3.0, 10.8],  # corridor, south side (1303's door)
+	[-1.0, -17.0, -1.0, 9.0], # building corridor, east side, north of ours
+	[-1.0, 10.8, -1.0, 26.5], # building corridor, east side, south of ours
+	[-2.8, -17.0, -2.8, 26.5], # building corridor, west side (lift lobby)
+	[-2.8, -17.0, -1.0, -17.0], # building corridor, north end (fire exit)
+	[-2.8, 26.5, -1.0, 26.5], # building corridor, south end (fire exit)
+	[-5.8, 8.0, -2.8, 8.0],   # lift lobby, north side
+	[-5.8, 12.0, -2.8, 12.0], # lift lobby, south side
+	[-5.8, 8.0, -5.8, 12.0],  # lift lobby, west side (the lifts)
 ]
 
 ## id, x1, y1, x2, y2, type, label, unlock flag ("" = never locked).
@@ -47,6 +54,7 @@ const OPENINGS := [
 	["wardrobe_door", 10.8, 1.6, 11.6, 1.6, "door", "Wardrobe door", ""],
 	["foyer_living", 2.8, 6.0, 2.8, 8.4, "open", "", ""],
 	["front_door", 0.6, 9.0, 1.6, 9.0, "front", "Front door", ""],
+	["lift_lobby", -2.8, 8.3, -2.8, 11.7, "open", "", ""],
 	["master_slider", 12.0, 1.0, 12.0, 3.6, "slider", "Balcony window", ""],
 	["living_slider", 12.0, 5.6, 12.0, 8.2, "slider", "Balcony window", ""],
 ]
@@ -73,12 +81,43 @@ const ROOMS := [
 	["Foyer", 0.0, 4.8, 2.8, 4.2],
 	["Living and dining", 2.8, 4.8, 9.2, 4.2],
 	["Corridor", -1.0, 9.0, 4.0, 1.8],
+	["Building corridor", -2.8, -17.0, 1.8, 43.5],
+	["Lift lobby", -5.8, 8.0, 3.0, 4.0],
 ]
 
-## The short piece of building corridor outside the front door: x, y, width,
-## depth, and its light, which is the building's and not in house_lights.
+## The 13th floor's corridor (placeholders, user 2026-12-27): the short piece
+## outside our front door (CORRIDOR: x, y, width, depth) opens west onto the
+## building corridor, which runs north-south behind the units, a fire exit at
+## each end and the lift lobby across from ours. He hardly walks it: it is seen
+## through the peephole, as he leaves in the intro and at the end. Its rooms
+## (ROOMS) get a ceiling; its lights are the building's, not in house_lights:
+## x, y, shadows.
 const CORRIDOR := [-1.0, 9.0, 4.0, 1.8]
-const CORRIDOR_LIGHT := [1.0, 9.9]
+const CORRIDOR_ROOMS := ["Corridor", "Building corridor", "Lift lobby"]
+const CORRIDOR_LIGHTS := [[1.0, 9.9, true], [-1.9, 9.9, true], [-4.3, 10.0, true], [-1.9, 3.5, false],
+		[-1.9, -3.5, false], [-1.9, -10.5, false], [-1.9, 17.0, false], [-1.9, 23.5, false]]
+## Our door's number, on its corridor side.
+const OUR_NUMBER := "1302"
+## The doors on the corridor (not ours): number or what, x, y of the door's
+## middle, which way it faces (n, s, e, w), what it is: "unit", "exit" or "lift".
+## Nothing opens: dummy slabs on the wall. Across from ours, 1303.
+const CORRIDOR_DOORS := [
+	["1303", 1.1, 10.8, "n", "unit"],
+	["1301", -1.0, -4.5, "w", "unit"],
+	["1300", -1.0, -13.5, "w", "unit"],
+	["1304", -1.0, 22.5, "w", "unit"],
+	["1305", -2.8, -13.5, "e", "unit"],
+	["1306", -2.8, -4.5, "e", "unit"],
+	["1307", -2.8, 3.5, "e", "unit"],
+	["1308", -2.8, 16.5, "e", "unit"],
+	["1309", -2.8, 22.5, "e", "unit"],
+	["Fire exit", -1.9, -17.0, "s", "exit"],
+	["Fire exit", -1.9, 26.5, "n", "exit"],
+	["Lift", -5.8, 9.0, "e", "lift"],
+	["Lift", -5.8, 11.0, "e", "lift"],
+]
+## The floor's number, shown over the lifts and on the lobby wall.
+const FLOOR_NUMBER := "13"
 
 ## Room name labels painted on the floor: name, x, y.
 const ROOM_LABELS := [
@@ -228,6 +267,19 @@ const LIGHT_SWITCHES := [
 	["living room light", 2.881, 5.82, "e", [7]],
 	["dining light", 2.881, 5.68, "e", [8]],
 ]
+## Which switches are on to begin with, by scene (user, 2026-12-27): on only
+## where someone is or has just been, the rest dark. That night (intro, Act 1,
+## the past before the power cut; the present has no power then): the kitchen
+## (she is there), the living room, the bedroom (he packed there). Act 3's
+## present: the kitchen, where she stands, and the floor lamp by the sofa he
+## wakes on. Act 3's past, the evening of the day after: the kitchen (her pot)
+## and the floor lamp by the TV; the bedroom's comes on when she shuts herself
+## in there (act3.gd). By `what` (LIGHT_SWITCHES; the floor lamp is "lamp").
+const LIGHTS_ON := {
+	"night": ["kitchen light", "living room light", "bedroom light"],
+	"act3_present": ["kitchen light", "lamp"],
+	"act3_past": ["kitchen light", "lamp"],
+}
 ## Light switches' middle, above the floor.
 const SWITCH_HEIGHT := 1.2
 

@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_phone")
 messages = "Locksmith · Just now
-Booked for this afternoon. The keypad will only open with 0917.
+Booked for tomorrow, 8 AM. The keypad will only open with 0917.
 
 Me · 5 min ago
-I need a keypad lock on my front door. Today. Set the code to 0917."
+I need a keypad lock on my front door. First thing tomorrow. Set the code to 0917."
 missed_calls = ""
 no_service = ""
 called_text = ""

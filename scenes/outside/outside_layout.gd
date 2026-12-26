@@ -30,8 +30,9 @@ const SLIDER_HEIGHT := 2.2
 const BALCONY_DEPTH := 1.4
 const RAILING_HEIGHT := 1.1
 const DIVIDER_HALF := 0.375
-## How far the tower goes back west from the face (its side walls).
-const TOWER_BACK := -2.0
+## How far the tower goes back west from the face: units on both sides of the
+## building corridor (condo_layout.gd's CORRIDOR_*), so a back wall at -16.
+const TOWER_BACK := -16.0
 
 ## What a neighbour's slider shows: lit warm, lit by a TV, or dark (chances).
 const WINDOW_LIT := 0.4

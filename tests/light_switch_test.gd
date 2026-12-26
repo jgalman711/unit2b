@@ -24,6 +24,9 @@ func aim(from: Vector3, at: Vector3) -> void:
 	player.place(from, atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
 	await frames(5)
 
+func env_lit(main) -> float:
+	return main.get_node("WorldEnvironment").environment.ambient_light_energy
+
 func _run() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
 	main.start_part = 1
@@ -39,7 +42,22 @@ func _run() -> void:
 	var switches := get_nodes_in_group("light_switches")
 	check(lights.size() == 10 and lights.all(func(l): return l.has_meta("light_switch")), "every light in the unit has a switch (%d lights)" % lights.size())
 	check(switches.size() == 10, "nine on the walls and the floor lamp")
-	check(lights.all(func(l): return l.visible), "all on to begin with")
+	var lit_ones = switches.filter(func(s): return s.lights.any(func(l): return l.visible)).map(func(s): return s.what)
+	lit_ones.sort()
+	check(lit_ones == ["bedroom light", "kitchen light", "living room light"], "that night, only the kitchen, living room and bedroom are lit to begin with (%s)" % [lit_ones])
+	main._set_lights("act3_past", "act3_present")
+	for t in [gs.Timeline.PAST, gs.Timeline.PRESENT]:
+		gs.set_timeline(t)
+		main._set_power(true)
+		var on = switches.filter(func(s): return s.is_on()).map(func(s): return s.what)
+		on.sort()
+		check(on == ["kitchen light", "lamp"], "in Act 3, the kitchen and the floor lamp (%s)" % [on])
+	check(env_lit(main) > 0.07, "two lights on: not as dark as the power out")
+	gs.set_timeline(gs.Timeline.PAST)
+	for switch in switches:
+		for t in [gs.Timeline.PAST, gs.Timeline.PRESENT]:
+			switch.set_on(t, true)
+	main._set_power(true)
 
 	for switch in switches:
 		var at: Vector3 = switch.global_position

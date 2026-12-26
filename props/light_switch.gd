@@ -2,7 +2,8 @@ class_name LightSwitch
 extends StaticBody3D
 ## A light switch (user, 2026-12-27): using it turns its lights off or on. Each
 ## timeline keeps its own (the past that night and the present are days apart);
-## all start on. With the power out it still clicks, and nothing lights.
+## main.gd sets how they start, by scene (condo_layout.gd LIGHTS_ON), and again
+## on dying. With the power out it still clicks, and nothing lights.
 ##
 ## main.gd lights a house light only while the power is on and its switch is on
 ## (`lit()`), and listens to `toggled`. The wall switches are built from
@@ -43,6 +44,22 @@ func is_on() -> bool:
 static func lit(light: Light3D) -> bool:
 	var switch: LightSwitch = light.get_meta("light_switch", null)
 	return switch == null or switch.is_on()
+
+
+## Sets it in a timeline, without a sound or a word (how a scene starts, or
+## someone else using it).
+func set_on(timeline: int, on: bool) -> void:
+	_on[timeline] = on
+	_show()
+	toggled.emit()
+
+
+## The switch with this `what`, or null.
+static func named(tree: SceneTree, switch_what: String) -> LightSwitch:
+	for switch: LightSwitch in tree.get_nodes_in_group(GROUP):
+		if switch.what == switch_what:
+			return switch
+	return null
 
 
 func get_prompt() -> String:
