@@ -214,6 +214,23 @@ const LIGHTS := [
 	[2.7, 4.2], [1.4, 6.9], [5.5, 6.9], [9.5, 6.9],
 ]
 
+## Wall light switches (user, 2026-12-27), on the room's side of the wall by its
+## way in: what it lights (for the prompt), x, y, the way its front faces (n, s,
+## e, w), and its lights (indexes into LIGHTS). The floor lamp is its own switch.
+const LIGHT_SWITCHES := [
+	["nursery light", 3.2, 3.519, "n", [0]],
+	["bathroom light", 4.8, 3.519, "n", [1]],
+	["kitchen light", 6.2, 4.719, "n", [2]],
+	["bedroom light", 9.8, 4.719, "n", [3]],
+	["wardrobe light", 11.75, 1.681, "s", [4]],
+	["hallway light", 2.2, 4.719, "n", [5]],
+	["foyer light", 2.25, 8.919, "n", [6]],
+	["living room light", 2.881, 5.82, "e", [7]],
+	["dining light", 2.881, 5.68, "e", [8]],
+]
+## Light switches' middle, above the floor.
+const SWITCH_HEIGHT := 1.2
+
 
 static func opening_top(type: String) -> float:
 	return OPENING_TOPS.get(type, 2.1)

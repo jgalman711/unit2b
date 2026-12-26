@@ -107,6 +107,8 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | AC condenser 2 | 12.2 | 1.3 | 1.0 | 0.6 |
 | Metal shelf (draft) | 12.9 | 4.6 | 0.4 | 1.0 |
 
+**Light switches** (2026-12-27), 1.2 m up on the room's side of the wall, one per ceiling light (`LIGHT_SWITCHES`): nursery (3.2, 3.52), bathroom (4.8, 3.52), kitchen (6.2, 4.72), master bedroom (9.8, 4.72), wardrobe, from the bedroom (11.75, 1.68), hallway (2.2, 4.72), foyer, by the front door (2.25, 8.92), living room and dining, side by side by the foyer opening (2.88, 5.82 and 5.68). The floor lamp is its own switch.
+
 **Points** (x, y):
 
 | Point | x | y |

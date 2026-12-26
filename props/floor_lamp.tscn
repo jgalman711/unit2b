@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://props/light_switch.gd" id="1_switch"]
+
 [sub_resource type="StandardMaterial3D" id="Mat_metal"]
 albedo_color = Color(0.06, 0.06, 0.065, 1)
 metallic = 0.5
@@ -37,8 +39,12 @@ height = 1.6
 radius = 0.17
 
 [node name="FloorLamp" type="StaticBody3D"]
-editor_description = "A floor lamp in the living room's south-east corner, by the balcony window (M7, 2026-12-27; modelled here). Its light is one of the unit's (house_lights): off with the power."
+editor_description = "A floor lamp in the living room, in the corner between the sofa and the armchair (M7, 2026-12-27; modelled here). Its light is one of the unit's (house_lights): off with the power. It is its own switch (LightSwitch): used, it turns off or on."
+collision_layer = 3
 collision_mask = 0
+script = ExtResource("1_switch")
+what = "lamp"
+light_paths = Array[NodePath]([NodePath("Light")])
 
 [node name="Base" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)

@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/light_switch.gd" id="1_switch"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_plate"]
+albedo_color = Color(0.9, 0.89, 0.86, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="Mesh_plate"]
+material = SubResource("Mat_plate")
+size = Vector3(0.08, 0.12, 0.01)
+
+[sub_resource type="BoxMesh" id="Mesh_rocker"]
+material = SubResource("Mat_plate")
+size = Vector3(0.034, 0.06, 0.012)
+
+[sub_resource type="BoxShape3D" id="Shape_aim"]
+size = Vector3(0.14, 0.18, 0.06)
+
+[node name="LightSwitch" type="StaticBody3D"]
+editor_description = "A wall light switch (user, 2026-12-27): a plain white plate, its front toward +z, its rocker tilted to show the state. Built by condo_shell.gd from LIGHT_SWITCHES. Only on the interact layer: it stops the aim, not the player."
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_switch")
+rocker_path = NodePath("Rocker")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_plate")
+
+[node name="Rocker" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
+mesh = SubResource("Mesh_rocker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+shape = SubResource("Shape_aim")

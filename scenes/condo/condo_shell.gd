@@ -15,6 +15,7 @@ const LatchScript := preload("res://props/window_latch.gd")
 const PropScript := preload("res://props/labelled_prop.gd")
 const PeepholeScript := preload("res://props/peephole.gd")
 const HideSpotScript := preload("res://props/hide_spot.gd")
+const LightSwitchScene := preload("res://props/light_switch.tscn")
 
 const LAYER_WORLD := 1
 const LAYER_INTERACT := 2
@@ -439,9 +440,23 @@ func _build_markers() -> void:
 
 
 func _build_lights() -> void:
+	var lights: Array[Light3D] = []
 	for l in Layout.LIGHTS:
-		_ceiling_light(l).add_to_group("house_lights")
+		var light := _ceiling_light(l)
+		light.add_to_group("house_lights")
+		lights.append(light)
 	_ceiling_light(Layout.CORRIDOR_LIGHT)
+	var yaws := {"s": 0.0, "e": 90.0, "n": 180.0, "w": -90.0}
+	for w in Layout.LIGHT_SWITCHES:
+		var switch: Node3D = LightSwitchScene.instantiate()
+		switch.name = "Switch " + w[0]
+		switch.position = Vector3(w[1], Layout.SWITCH_HEIGHT, w[2])
+		switch.rotation.y = deg_to_rad(yaws[w[3]])
+		switch.set("what", w[0])
+		if not Engine.is_editor_hint():  # its script does not run in the editor
+			for i: int in w[4]:
+				switch.get("lights").append(lights[i])
+		add_child(switch)
 
 
 func _ceiling_light(at: Array) -> OmniLight3D:

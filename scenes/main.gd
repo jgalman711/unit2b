@@ -100,6 +100,10 @@ var _hunt_from: StringName = &""
 var _flashlights := {}
 ## What is only in one of the timelines.
 var _overlays := {}
+## Whether the unit has power (its lights then follow their switches).
+var _power := false
+## The lit environment, its ambient light set by how many lights are on.
+var _lit_environment: Environment = PowerOnEnvironment.duplicate()
 
 @onready var _player: Player = $Player
 @onready var _world: WorldEnvironment = $WorldEnvironment
@@ -127,6 +131,8 @@ func _ready() -> void:
 		if flag_name == Wife.LEFT_FLAG and value == true:
 			_start_aftermath())
 	_add_overlays()
+	for switch: LightSwitch in get_tree().get_nodes_in_group(LightSwitch.GROUP):
+		switch.toggled.connect(func() -> void: _set_power(_power))
 	if OS.is_debug_build():
 		_senses = KillerSenses.new()
 		_senses.visible = false
@@ -556,12 +562,21 @@ func _update_power() -> void:
 			or (GameState.timeline == GameState.Timeline.PAST and not GameState.get_flag(POWER_CUT_FLAG, false)))
 
 
-## The unit's own lights; the building's corridor stays on.
+## The unit's own lights, each also by its switch (LightSwitch); the building's
+## corridor stays on. The room's ambient light and the moon follow how many are
+## on: all switched off is as dark as the power out.
 func _set_power(on: bool) -> void:
-	for light: Light3D in get_tree().get_nodes_in_group("house_lights"):
-		light.visible = on
-	_moon.light_energy = moon_energy_lit if on else moon_energy_dark
-	_world.environment = PowerOnEnvironment if on else PowerOffEnvironment
+	_power = on
+	var lights := get_tree().get_nodes_in_group("house_lights")
+	var lit := 0
+	for light: Light3D in lights:
+		light.visible = on and LightSwitch.lit(light)
+		lit += 1 if light.visible else 0
+	var share := float(lit) / maxf(lights.size(), 1.0)
+	_moon.light_energy = lerpf(moon_energy_dark, moon_energy_lit, share)
+	_lit_environment.ambient_light_energy = lerpf(PowerOffEnvironment.ambient_light_energy,
+			PowerOnEnvironment.ambient_light_energy, share)
+	_world.environment = _lit_environment if lit > 0 else PowerOffEnvironment
 
 
 func _show_previews(on: bool) -> void:
