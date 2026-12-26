@@ -82,7 +82,7 @@ func _run() -> void:
 	await frames(10)
 
 	check(gs.timeline == gs.Timeline.PAST and gs.get_flag("killer_in") and gs.get_flag("living_slider_broken"), "the past, the killer in through the broken window")
-	check(killer.visible and killer.global_position.distance_to(Vector3(10.8, 0, 6.4)) < 0.2, "standing in the living room")
+	check(killer.visible and killer.global_position.distance_to(Vector3(10.95, 0, 5.75)) < 0.2, "standing in the living room")
 	check(player.global_position.distance_to(Vector3(4.4, 0, 2.6)) < 0.1 and not shell.get_node("bathroom_door").is_open(), "the player is in the bathroom, its door shut")
 	check(nursery.is_locked(), "the nursery is locked")
 	check(main.get_node("PastOverlay/CultShelf").is_visible_in_tree() and not main.get_node("PresentOverlay").visible, "in the past the nursery is as she kept it")
@@ -244,7 +244,7 @@ func _run() -> void:
 	killer = main.get_node("PastOverlay/Killer")
 	hunt = main.get_node("Hunt")
 	check(player.can_act() and gs.timeline == gs.Timeline.PAST, "he is back")
-	check(killer.global_position.distance_to(Vector3(10.8, 0, 6.4)) < 3.0 and hunt.state() == hunt.State.SEARCH, "and so is the killer, searching again from the living room")
+	check(killer.global_position.distance_to(Vector3(10.95, 0, 5.75)) < 3.0 and hunt.state() == hunt.State.SEARCH, "and so is the killer, searching again from the living room")
 	check(not gs.get_flag("nursery_unlocked") and not gs.get_flag("note_slipped"), "that night starts again")
 	check(gs.knows("box_password_known"), "but he still knows the password")
 	check(main.get_node_or_null("Aftermath") != null, "and the present is still the one where she left")

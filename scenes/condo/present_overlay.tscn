@@ -149,10 +149,10 @@ script = ExtResource("4_overlay")
 [node name="AtSofa" type="Node3D" parent="."]
 
 [node name="WifeBody" parent="AtSofa" instance=ExtResource("1_body")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.42, 7.27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.42, 8.47)
 
 [node name="OccultCircle" type="MeshInstance3D" parent="AtSofa"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.006, 7.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.02, 8.5)
 cast_shadow = 0
 mesh = SubResource("Mesh_circle")
 editor_description = "On the floor under the sofa she sits on. Placeholder drawing: the lore bible has not settled the symbol, only that it is not the phone's spiral."

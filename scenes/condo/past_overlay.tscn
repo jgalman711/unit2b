@@ -185,7 +185,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0, 6.25)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0, 6.25)
 
 [node name="Stop" type="Marker3D" parent="KillerWay/living_slider_inside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 0, 6.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.95, 0, 5.75)
 
 [node name="master_slider_outside" type="Marker3D" parent="KillerWay"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.55, 0, 3.2)
@@ -368,28 +368,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0, 5.5)
 metadata/links = PackedStringArray("DiningEast")
 
 [node name="DiningEast" type="Marker3D" parent="KillerWay/Roam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0, 7.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0, 7.3)
 metadata/links = PackedStringArray("DiningSouth")
 metadata/action = "look"
 metadata/face = Vector3(12.5, 0, 7.0)
 
 [node name="DiningSouth" type="Marker3D" parent="KillerWay/Roam"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0, 7.9)
-metadata/links = PackedStringArray("BehindSofaEast")
-
-[node name="BehindSofaEast" type="Marker3D" parent="KillerWay/Roam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0, 8.3)
-metadata/links = PackedStringArray("BehindSofaWest", "SofaEast")
 metadata/action = "look"
-metadata/face = Vector3(5.0, 0, 8.2)
-
-[node name="BehindSofaWest" type="Marker3D" parent="KillerWay/Roam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, 8.3)
-metadata/links = PackedStringArray("LivingWest")
+metadata/face = Vector3(7.7, 0, 8.3)
 
 [node name="SofaEast" type="Marker3D" parent="KillerWay/Roam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0, 7.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0, 7.3)
 metadata/links = PackedStringArray("LivingEast")
+metadata/action = "look"
+metadata/face = Vector3(7.0, 0, 8.6)
 
 [node name="LivingEast" type="Marker3D" parent="KillerWay/Roam"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 6.1)
@@ -399,7 +392,7 @@ metadata/links = PackedStringArray("SofaFront")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 6.1)
 metadata/links = PackedStringArray("LivingNorthWest")
 metadata/action = "look"
-metadata/face = Vector3(5.6, 0, 7.3)
+metadata/face = Vector3(5.6, 0, 8.5)
 
 [node name="LivingNorthWest" type="Marker3D" parent="KillerWay/Roam"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 6.2)

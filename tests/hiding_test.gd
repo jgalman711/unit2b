@@ -111,20 +111,20 @@ func _run() -> void:
 	player.set_flashlight(false)
 
 	# Noise near a spot he is not in: he opens it, finds nothing, roams on.
-	var sofa = spot("Sofa")
+	var closet_spot = spot("Coat closet")
 	var wardrobe = spot("Nursery wardrobe")
 	hunt._seen_for = 0.0  # he did not see him get in
 	player.hide_in(wardrobe)
 	var before: int = said.size()
-	events.noise_made.emit(sofa.hide_at, 100.0)
-	check(hunt.state() == hunt.State.INVESTIGATE, "he hears a noise by the sofa")
+	events.noise_made.emit(closet_spot.hide_at, 100.0)
+	check(hunt.state() == hunt.State.INVESTIGATE, "he hears a noise by the coat closet")
 	check(await until(func(): return said.slice(before).has("[Something is yanked open.]"), 3000), "he pulls a hiding spot open there")
 	check(await until(func(): return hunt.state() == hunt.State.ROAM, 3000) and died[0] == 0, "nobody there: he roams on")
 	check(hunt._spots_near(wardrobe.hide_at, wardrobe.leave_at, 5).filter(func(s): return s == wardrobe).is_empty(), "he leaves the nursery's alone")
 
 	# Noise by where he hides: found.
-	player.hide_in(sofa)
-	events.noise_made.emit(sofa.hide_at, 100.0)
+	player.hide_in(closet_spot)
+	events.noise_made.emit(closet_spot.hide_at, 100.0)
 	check(await until(func(): return died[0] == 1, 3000), "near a noise, he opens the spot he is in: caught")
 	hunt = await restarted()
 	killer = main.get_node("PastOverlay/Killer")

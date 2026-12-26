@@ -87,12 +87,12 @@ func _run() -> void:
 	player.rotation.y = 0.0
 	await frames(5)
 	check(player.can_act(), "nor with his back to the room")
-	await walk_to(3.8, 6.3)
-	player.rotation.y = atan2(-1.7, -1.0)
+	await walk_to(3.8, 7.5)
+	player.rotation.y = atan2(-1.8, -0.97)
 	await frames(10)
 	check(player.can_act() and player.global_position.distance_to(body.global_position) < 2.2, "seeing her from across the room is not enough")
-	await walk_to(5.2, 6.2)
-	player.rotation.y = atan2(-0.28, -1.05)
+	await walk_to(4.4, 7.7)
+	player.rotation.y = atan2(-1.2, -0.77)
 	await frames(5)
 	check(not player.can_act() and dialogue.in_conversation(), "closer, he finds her")
 	var noticed := player.global_position.distance_to(body.global_position)
@@ -139,7 +139,7 @@ func _run() -> void:
 	wardrobe_panel.interact(player)
 	await frames(60)
 	var letter = body.get_node("Phone")
-	for spot in [Vector3(5.6, 0, 6.3), Vector3(4.9, 0, 6.3), Vector3(6.3, 0, 6.4)]:
+	for spot in [Vector3(5.6, 0, 7.75), Vector3(4.5, 0, 7.6), Vector3(6.6, 0, 7.6)]:
 		await aim(spot, letter.global_position)
 		check(player._prompt == "Look at her phone", "he can reach her phone from %s" % spot)
 	player._focused.interact(player)

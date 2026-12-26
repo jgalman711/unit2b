@@ -2,7 +2,7 @@
 
 **Rule (Jermaine, 2026-12-16):** only Quixel Megascans and BB Arts' Old Furniture Pack. Nothing from other makers, even if Tadhana uses it. What neither covers is a simple modelled piece wearing Megascans surfaces (build plan, "Graybox and Megascans art plan").
 
-Nothing is imported yet: art starts at M7. When an asset is brought in, copy it into this repo (never link into Tadhana) and log it at the bottom.
+Art started at M7 (2026-12-26): only what an allowed asset covers is swapped; the rest stays graybox. When an asset is brought in, copy it into this repo (never link into Tadhana) and log it at the bottom. Take Tadhana's cleaned-up mesh and maps (`assets/models_modern/`, `assets/textures_modern/`), never its `material.tres` (its own shader): materials here are Godot's own, in `assets/materials/`. Copy each map's `.import` settings too (Fab's converted scans need `normal_map_invert_y`), then take the `.import` files Godot rewrites back into the repo.
 
 ## Already downloaded, in the Tadhana project
 
@@ -55,4 +55,33 @@ Nothing allowed covers these yet: bed, crib, wardrobes, kitchen counters and fri
 
 ## Log of assets used
 
-None yet.
+2026-12-26 (M7, the first pass: what we have):
+
+| Asset | In this repo | Used for |
+| --- | --- | --- |
+| Painted Wall Plaster (Megascans) | `assets/textures/painted_wall_plaster/` | Every wall (`SURFACES` in `condo_shell.gd`) |
+| Wall Plaster (Megascans) | `assets/textures/wall_plaster/` | Ceilings |
+| Clean Wood Planks (Megascans) | `assets/textures/clean_wood_planks/` | Floors: nursery, master bedroom, hallway, foyer, living and dining |
+| White Ceramic Tiles (Megascans) | `assets/textures/white_ceramic_tiles/` | Floors: bathroom, kitchen |
+| Concrete Pavement (Megascans) | `assets/textures/concrete_pavement/` | The balcony floor |
+| Dusty Concrete Floor (Megascans) | `assets/textures/dusty_concrete_floor/` | The building corridor outside the front door |
+| Panelled Door (Megascans decal) | `assets/models/panelled_door/` | Both faces of every door slab, the front door's too |
+| Flower Pot, Lady Fern var_i (Megascans) | `assets/models/flower_pot/`, `assets/models/lady_fern/` | Her plant (`props/plant.tscn`): fresh, or dry (the fern tinted brown and slumped) |
+| Old Metal Pot (Megascans) | `assets/models/old_metal_pot/` | The pot she cooks in Act 3 (`act3_past.tscn`). Its scan is a black cast-iron pot with a pentagram cast on its side. |
+
+2026-12-27 (the living room reorganised; the user found the pack's table too old for a condo): modelled here, no new download.
+
+| Piece | Scene | Made of |
+| --- | --- | --- |
+| Dining table, 0.8 × 0.75 × 1.2 m | `props/dining_table.tscn` | A Clean Wood Planks top on four black square legs (replaces the Old Furniture Pack table, removed) |
+| Four dining chairs | `props/dining_chair.tscn` | Clean Wood Planks seat and backrest on a black frame; turned by `"yaw"` in `condo_layout.gd` |
+| Rug, 2.6 × 1.7 m | `props/rug.tscn` | Plain charcoal (the pack's carpets are old Persian ones) |
+| Floor lamp | `props/floor_lamp.tscn` | Black pole, lit shade; its light is one of the unit's (`house_lights`) |
+| Sofa, armchair | `props/sofa.tscn`, `props/armchair.tscn` | Plain grey fabric (`assets/materials/sofa_fabric.tres`, a colour: no allowed fabric scan), cushions, short black legs |
+| Coffee table, 1.1 × 0.42 × 0.5 m | `props/coffee_table.tscn` | Clean Wood Planks top and shelf on black legs |
+
+The layout moved with them: the TV and its console 0.2 m west (clear of the kitchen opening), the water dispenser into the kitchen's south-east corner, the dining table east of the armchair with its long side north-south. Then (user, same day) the sofa against the south wall (1.2 m south: her body, the circle, the Act 3 seats and her way to the bedroom moved with it; no hiding behind it any more), an armchair at its east end facing west, the floor lamp in the corner between them (a reading nook), a coffee table on the rug. The killer's ways round them are checked in `tests/m1_test.gd`.
+
+Surfaces are mapped in world space (2 m a repeat), so no box needs UVs.
+
+Not swapped, though something allowed exists: the nightstand (the Wooden Table With Drawer is 0.83 × 0.82 × 0.58 m against its 0.45 × 0.6 × 0.4, and it has two working drawers), the sofa (the pack's couch is L-shaped and broken), the dresser and TV console (the pack's old wooden shelves), the cult's box (the Wooden Crate has no lid). Not used: the Wooden Chair, the pack's tables, chairs and carpets (too old for a condo).

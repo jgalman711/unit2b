@@ -36,14 +36,14 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.55, 0, 1.15)
 
 [node name="Seat" type="StaticBody3D" parent="."]
 editor_description = "Where he wakes on the sofa in Act 3: its right side, so he sees her in the kitchen (user, 2026-12-23). Not a hiding place: nothing points at it; E stands him up."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.5, 7.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.5, 8.5)
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("3_seat")
-hide_at = Vector3(6.5, 0, 7.3)
+hide_at = Vector3(6.5, 0, 8.5)
 eye = 1.15
 look_at = Vector3(6.55, 0, 1.15)
-leave_at = Vector3(6.5, 0, 6.4)
+leave_at = Vector3(6.5, 0, 7.75)
 hide_prompt = ""
 leave_text = "Stand up"
 needs_flag = "never"

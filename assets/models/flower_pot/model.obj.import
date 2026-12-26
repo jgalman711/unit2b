@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dkif1ktx8brkl"
+path="res://.godot/imported/model.obj-3c3a569d2c81cef0b7fa0ec20a51789c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/model.obj-3c3a569d2c81cef0b7fa0ec20a51789c.mesh"]
+
+source_file="res://assets/models/flower_pot/model.obj"
+dest_files=["res://.godot/imported/model.obj-3c3a569d2c81cef0b7fa0ec20a51789c.mesh", "res://.godot/imported/model.obj-3c3a569d2c81cef0b7fa0ec20a51789c.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

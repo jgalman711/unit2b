@@ -40,6 +40,28 @@ const COLOURS := {
 	"railing": Color(0.35, 0.35, 0.36),
 }
 
+## Megascans surfaces (assets/materials/, mapped in world space, 2 m a repeat)
+## worn instead of a graybox colour (M7, user 2026-12-26). Floors by room.
+const SURFACES := {
+	"wall": "res://assets/materials/painted_wall_plaster.tres",
+	"ceiling": "res://assets/materials/wall_plaster.tres",
+	"balcony": "res://assets/materials/concrete_pavement.tres",
+}
+const FLOOR_SURFACES := {
+	"Nursery": "res://assets/materials/clean_wood_planks.tres",
+	"Bathroom": "res://assets/materials/white_ceramic_tiles.tres",
+	"Kitchen": "res://assets/materials/white_ceramic_tiles.tres",
+	"Master bedroom": "res://assets/materials/clean_wood_planks.tres",
+	"Hallway": "res://assets/materials/clean_wood_planks.tres",
+	"Foyer": "res://assets/materials/clean_wood_planks.tres",
+	"Living and dining": "res://assets/materials/clean_wood_planks.tres",
+	"Corridor": "res://assets/materials/dusty_concrete_floor.tres",
+}
+## The doors' slabs wear Megascans' Panelled Door on both faces (its knob on
+## the latch side from each).
+const DOOR_FACE := "res://assets/materials/panelled_door.tres"
+const DOOR_BACK := "res://assets/materials/panelled_door_back.tres"
+
 var _materials := {}
 
 
@@ -60,7 +82,7 @@ func _ready() -> void:
 func _build_floors() -> void:
 	for i in Layout.ROOMS.size():
 		var r: Array = Layout.ROOMS[i]
-		var colour := "floor_a" if i % 2 == 0 else "floor_b"
+		var colour: String = FLOOR_SURFACES.get(r[0], "floor_a" if i % 2 == 0 else "floor_b")
 		_box("Floor " + r[0], _rect_centre(r[1], r[2], r[3], r[4], -0.1, 0.1),
 				Vector3(r[3], 0.1, r[4]), colour, LAYER_WORLD)
 	for l in Layout.ROOM_LABELS:
@@ -165,8 +187,16 @@ func _build_door(o: Array) -> void:
 	body.collision_mask = 0
 	door.add_child(body)
 	var size := Vector3(width - 0.02, height, 0.05)
-	_attach_box(body, Vector3(width / 2.0, height / 2.0, 0.0), size,
-			"entry" if o[5] == "front" else "door")
+	_attach_box(body, Vector3(width / 2.0, height / 2.0, 0.0), size, "door")
+	for back in [false, true]:
+		var face := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(size.x, size.y)
+		quad.material = load(DOOR_BACK if back else DOOR_FACE)
+		face.mesh = quad
+		face.position = Vector3(width / 2.0, height / 2.0, (-1.0 if back else 1.0) * (size.z / 2.0 + 0.001))
+		face.rotation.y = PI if back else 0.0
+		body.add_child(face)
 	if o[5] == "front":
 		_build_peephole(body, width)
 	# Added last: the door script's _ready expects its children to exist.
@@ -368,6 +398,7 @@ func _build_furniture() -> void:
 			var piece: Node3D = load(f["scene"]).instantiate()
 			piece.name = f["name"]
 			piece.position = _rect_centre(r[0], r[1], r[2], r[3], 0.0, 0.0)
+			piece.rotation.y = deg_to_rad(f.get("yaw", 0.0))
 			add_child(piece)
 			continue
 		var base: float = f.get("base", 0.0)
@@ -380,7 +411,7 @@ func _build_furniture() -> void:
 			_label(f["name"], centre + Vector3(0, h / 2.0 + 0.15, 0), 24, Color(1, 1, 1, 0.6))
 		else:
 			var prop := _prop(f["name"], f.get("msg", ""), centre, size, kind, LAYER_WORLD | LAYER_INTERACT,
-					f.get("gone_flag", ""), _sofa_parts(size) if f.get("shape", "") == "sofa" else [],
+					f.get("gone_flag", ""), [],
 					load(f["script"]) if f.has("script") else _script_for(f["name"]), _hiding(f["name"]))
 			# A child of its prop, so it is hidden with it.
 			_label(f["name"], Vector3(0, h / 2.0 + 0.2, 0), 32, COLOURS[kind].lightened(0.3), prop)
@@ -482,31 +513,13 @@ func _hiding(prop_name: String) -> Dictionary:
 	}
 
 
-## Seat, back (south side) and two arms as [centre offset, size], within `size`.
-func _sofa_parts(size: Vector3) -> Array:
-	var seat_h: float = Layout.SOFA[0]
-	var back_d: float = Layout.SOFA[1]
-	var arm_w: float = Layout.SOFA[2]
-	var arm_h: float = Layout.SOFA[3]
-	var floor_y := -size.y / 2.0
-	var front_d := size.z - back_d
-	var front_z := -back_d / 2.0
-	var arm_x := (size.x - arm_w) / 2.0
-	return [
-		[Vector3(0, floor_y + seat_h / 2.0, front_z), Vector3(size.x - arm_w * 2.0, seat_h, front_d)],
-		[Vector3(0, 0, (size.z - back_d) / 2.0), Vector3(size.x, size.y, back_d)],
-		[Vector3(-arm_x, floor_y + arm_h / 2.0, front_z), Vector3(arm_w, arm_h, front_d)],
-		[Vector3(arm_x, floor_y + arm_h / 2.0, front_z), Vector3(arm_w, arm_h, front_d)],
-	]
-
-
 func _attach_box(parent: Node3D, offset: Vector3, size: Vector3, colour: String) -> void:
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
 	box.material = _material(colour)
 	mesh.mesh = box
-	if COLOURS[colour].a < 1.0:
+	if COLOURS.get(colour, Color.WHITE).a < 1.0:
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # moonlight comes through glass
 	mesh.position = offset
 	parent.add_child(mesh)
@@ -531,8 +544,13 @@ func _label(text: String, pos: Vector3, font_size: int, colour: Color, parent: N
 	return label
 
 
-func _material(key: String) -> StandardMaterial3D:
+## A graybox colour by its key, a surface by its key in SURFACES, or a material
+## file by its path.
+func _material(key: String) -> BaseMaterial3D:
 	if _materials.has(key):
+		return _materials[key]
+	if key.begins_with("res://") or SURFACES.has(key):
+		_materials[key] = load(SURFACES.get(key, key))
 		return _materials[key]
 	var mat := StandardMaterial3D.new()
 	var colour: Color = COLOURS[key]

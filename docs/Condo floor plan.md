@@ -21,8 +21,9 @@ Original drawing: [Condo floor plan artifact](https://claude.ai/artifact/Y3iSfeR
 4. **Behind the kitchen island.** Crouch and circle; no door between you and him.
 5. **Hidden space behind the wardrobe.** Tight and dark. Only once its panel is open; the killer does not know of it.
 6. **Under the master bed.** Good view of his feet at the door.
-7. **Behind the living room sofa.** Quick to reach from the main loop.
-8. **Balcony, behind the AC units.** Exposed if he steps outside.
+7. **Balcony, behind the AC units.** Exposed if he steps outside.
+
+Behind the living room sofa was one until 2026-12-27, when the sofa was pushed against the wall (user): the living room has no hiding spot now.
 
 The killer sees through the dark. A hiding spot fails if he spots the player's flashlight on, saw him get in, walks into him, or opens it: he opens the spots near a noise he heard, and now and then one as he roams (built 2026-12-21).
 
@@ -36,7 +37,7 @@ The killer sees through the dark. A hiding spot fails if he spots the player's f
 | Master bedroom | 3.6 × 4.8 | Built-in wardrobe with a hidden space behind it, where the mirror hangs. |
 | Hallway | 5.4 × 1.2 | Links foyer, nursery, bathroom and kitchen. Linen cabinet. |
 | Foyer | 2.8 × 4.2 | Front door (peephole; the killer will not pick its lock), coat closet, intercom. Her body lies here in the present once she has left the unit in the past. |
-| Living and dining | 9.2 × 4.2 | Where her body is found in the present. Water dispenser and plant. Sliding door to the balcony. |
+| Living and dining | 9.2 × 4.2 | Where her body is found in the present. Plant, a dining table for four; the sofa, an armchair and a floor lamp in an L. Sliding door to the balcony. |
 | Balcony | 1.4 × 8.2 | AC condensers, laundry rack, metal shelf. Possible second entry. |
 
 ## Layout for the blockout
@@ -91,11 +92,16 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Master bed (queen size) | 8.6 | 2.38 | 2.0 | 1.5 |
 | Linen cabinet | 0.1 | 3.65 | 0.9 | 0.4 |
 | Coat closet | 0.1 | 5.0 | 0.6 | 1.8 |
-| TV console* | 4.2 | 4.9 | 2.4 | 0.3 |
-| TV (on the console, every act) | 4.75 | 5.02 | 1.3 | 0.06 |
-| Sofa (back on its south side) | 4.4 | 6.9 | 2.4 | 0.8 |
-| Dining table* | 8.6 | 6.0 | 1.6 | 1.0 |
-| Water dispenser | 8.0 | 4.9 | 0.38 | 0.38 |
+| TV console* | 4.2 | 4.9 | 2.0 | 0.3 |
+| TV (on the console, every act) | 4.55 | 5.02 | 1.3 | 0.06 |
+| Rug (under the coffee table and the sofa's front, no collision) | 4.25 | 6.45 | 2.9 | 1.9 |
+| Sofa (against the south wall, back on its south side) | 4.4 | 8.1 | 2.4 | 0.8 |
+| Floor lamp (in the corner between the sofa and the armchair) | 6.86 | 8.38 | 0.35 | 0.35 |
+| Armchair (at the sofa's east end, facing west: an L, the reading nook) | 7.25 | 7.35 | 0.8 | 0.8 |
+| Coffee table | 5.05 | 6.9 | 1.1 | 0.5 |
+| Dining table* (for four, long side north-south) | 9.25 | 6.0 | 0.8 | 1.2 |
+| Dining chairs, two each side (west facing east, east facing west) | 8.81 / 10.05 | 6.08, 6.68 | 0.44 | 0.44 |
+| Water dispenser (in the kitchen's south-east corner) | 7.94 | 4.32 | 0.38 | 0.38 |
 | Plant (draft) | 3.1 | 8.4 | 0.5 | 0.5 |
 | AC condenser 1 | 12.2 | 0.6 | 1.0 | 0.6 |
 | AC condenser 2 | 12.2 | 1.3 | 1.0 | 0.6 |
@@ -113,8 +119,8 @@ Coordinates in meters, taken from the original drawing. Origin is the nursery's 
 | Her phone, charging on the nightstand (2026-12-19) | 11.58 | 4.5 |
 | Ritual circle centre (radius 0.75) | 1.7 | 1.3 |
 | Calendar (kitchen wall, draft) | 6.9 | 0.95 |
-| Her body (present), sitting on the sofa | 5.6 | 7.27 |
-| Occult circle (present), on the floor under the sofa (radius 1.55) | 5.6 | 7.3 |
+| Her body (present), sitting on the sofa | 5.6 | 8.47 |
+| Occult circle (present), on the floor under the sofa (radius 1.55) | 5.6 | 8.5 |
 
 Hiding spot markers, in the order of the list above: (3.1, 1.1), (0.55, 3.85), (0.4, 5.9), (6.9, 2.7), (11.2, 0.8), (9.6, 3.1), (5.6, 8.3), (12.7, 2.15).
 

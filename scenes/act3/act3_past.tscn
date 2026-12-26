@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://dialogue/letters/wife_phone_day_after.tres" id="6_phone_text"]
 [ext_resource type="Resource" path="res://dialogue/lines/act3_phone_police.tres" id="7_police"]
 [ext_resource type="Script" path="res://props/signal_prop.gd" id="8_pot"]
+[ext_resource type="ArrayMesh" path="res://assets/models/old_metal_pot/model.obj" id="9_pot_mesh"]
+[ext_resource type="Material" path="res://assets/materials/old_metal_pot.tres" id="10_pot_mat"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_screen"]
 albedo_color = Color(0.3, 0.4, 0.6, 1)
@@ -30,16 +32,6 @@ size = Vector3(0.15, 0.02, 0.25)
 [sub_resource type="BoxShape3D" id="Shape_mirror"]
 size = Vector3(0.25, 0.1, 0.35)
 
-[sub_resource type="StandardMaterial3D" id="Mat_pot"]
-albedo_color = Color(0.22, 0.42, 0.95, 1)
-roughness = 0.6
-
-[sub_resource type="CylinderMesh" id="Mesh_pot"]
-material = SubResource("Mat_pot")
-top_radius = 0.14
-bottom_radius = 0.12
-height = 0.18
-
 [sub_resource type="BoxShape3D" id="Shape_pot"]
 size = Vector3(0.36, 0.25, 0.36)
 
@@ -47,22 +39,22 @@ size = Vector3(0.36, 0.25, 0.36)
 editor_description = "Act 3's past: the day after that night (act3.gd). She sits beside him watching TV; she has put the mirror on the nursery crib. After their talk she shuts herself in the master bedroom, then stands at the front door, and peeks in at him from the doorways."
 
 [node name="Wife" parent="." instance=ExtResource("1_wife")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, -0.4, 7.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, -0.4, 8.5)
 
 [node name="WifeSeat" type="Marker3D" parent="."]
 editor_description = "Where she sits, facing the TV (sunk into the sofa: a placeholder for sitting)."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, -0.4, 7.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, -0.4, 8.5)
 
 [node name="Seat" type="StaticBody3D" parent="."]
 editor_description = "Where he sits on the sofa (Act 3). Not a hiding place: nothing points at it; E stands him up."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 7.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 8.5)
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("3_seat")
-hide_at = Vector3(5, 0, 7.3)
+hide_at = Vector3(5, 0, 8.5)
 eye = 1.15
 look_at = Vector3(5, 0, 5)
-leave_at = Vector3(5, 0, 6.4)
+leave_at = Vector3(5, 0, 7.75)
 hide_prompt = ""
 leave_text = "Stand up"
 needs_flag = "never"
@@ -70,7 +62,7 @@ killer_opens = false
 
 [node name="TV" type="Node3D" parent="."]
 editor_description = "The TV on, that day: its screen and glow, on the TV every act has (props/tv.tscn)."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.9, 5.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.9, 5.05)
 
 [node name="Screen" type="MeshInstance3D" parent="TV"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
@@ -87,7 +79,7 @@ script = ExtResource("4_glow")
 editor_description = "After their talk, her way from the sofa into the master bedroom, where she shuts herself in (act3.gd)."
 
 [node name="SofaFront" type="Marker3D" parent="BedroomWay"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, 7.0)
 
 [node name="Dining" type="Marker3D" parent="BedroomWay"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 5.5)
@@ -126,7 +118,10 @@ script = ExtResource("8_pot")
 label = "Pot"
 
 [node name="Mesh" type="MeshInstance3D" parent="Pot"]
-mesh = SubResource("Mesh_pot")
+editor_description = "Megascans' Old Metal Pot, real size (M7, 2026-12-26)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+mesh = ExtResource("9_pot_mesh")
+surface_material_override/0 = ExtResource("10_pot_mat")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Pot"]
 shape = SubResource("Shape_pot")

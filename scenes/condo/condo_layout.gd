@@ -89,7 +89,7 @@ const ROOM_LABELS := [
 	["Wardrobe", 11.2, 1.3],
 	["Hallway", 4.0, 4.25],
 	["Foyer", 1.4, 8.1],
-	["Living and dining", 7.6, 8.5],
+	["Living and dining", 10.3, 8.3],
 	["Balcony", 12.5, 4.0],
 ]
 
@@ -106,7 +106,7 @@ const WARDROBE_PANEL := [10.475, 11.925, 0.76]
 ## rect is [x, y, width, depth]; h is height; base lifts it off the floor.
 ## scene is a scene placed at the middle of rect instead of a box; script replaces
 ## the prop's own script.
-## shape "sofa" gives it a seat, arms and a back (on its south side).
+## yaw (degrees) turns a scene piece about its middle.
 ## msg is what interacting shows (placeholder until the milestone that builds it).
 ## Hiding spots ("hide") are set up from HIDING below instead.
 const FURNITURE := [
@@ -138,12 +138,32 @@ const FURNITURE := [
 	# Foyer
 	{"name": "Coat closet", "rect": [0.1, 5.0, 0.6, 1.8], "h": 2.2, "kind": "hide"},
 	# Living and dining
-	{"name": "TV console", "rect": [4.2, 4.9, 2.4, 0.3], "h": 0.5, "kind": "structure"},
-	{"name": "TV", "rect": [4.75, 5.02, 1.3, 0.06], "h": 0.75, "kind": "structure",
+	{"name": "TV console", "rect": [4.2, 4.9, 2.0, 0.3], "h": 0.5, "kind": "structure"},
+	{"name": "TV", "rect": [4.55, 5.02, 1.3, 0.06], "h": 0.75, "kind": "structure",
 		"scene": "res://props/tv.tscn"},
-	{"name": "Sofa", "rect": [4.4, 6.9, 2.4, 0.8], "h": 0.85, "kind": "hide", "shape": "sofa"},
-	{"name": "Dining table", "rect": [8.6, 6.0, 1.6, 1.0], "h": 0.75, "kind": "structure"},
-	{"name": "Water dispenser", "rect": [8.0, 4.9, 0.38, 0.38], "h": 1.1, "kind": "interact",
+	{"name": "Rug", "rect": [4.25, 6.45, 2.9, 1.9], "h": 0.012, "kind": "structure",
+		"scene": "res://props/rug.tscn"},
+	# The sofa against the south wall, the armchair at its east end facing west (an
+	# L), the floor lamp in the corner between them: a reading nook (user, 2026-12-27).
+	{"name": "Sofa", "rect": [4.4, 8.1, 2.4, 0.8], "h": 0.85, "kind": "structure",
+		"scene": "res://props/sofa.tscn"},
+	{"name": "Floor lamp", "rect": [6.86, 8.38, 0.35, 0.35], "h": 1.6, "kind": "structure",
+		"scene": "res://props/floor_lamp.tscn"},
+	{"name": "Armchair", "rect": [7.25, 7.35, 0.8, 0.8], "h": 0.85, "kind": "structure",
+		"scene": "res://props/armchair.tscn", "yaw": 90},
+	{"name": "Coffee table", "rect": [5.05, 6.9, 1.1, 0.5], "h": 0.42, "kind": "structure",
+		"scene": "res://props/coffee_table.tscn"},
+	{"name": "Dining table", "rect": [9.25, 6.0, 0.8, 1.2], "h": 0.75, "kind": "structure",
+		"scene": "res://props/dining_table.tscn"},
+	{"name": "Dining chair", "rect": [8.81, 6.08, 0.44, 0.44], "h": 0.88, "kind": "structure",
+		"scene": "res://props/dining_chair.tscn", "yaw": -90},
+	{"name": "Dining chair", "rect": [8.81, 6.68, 0.44, 0.44], "h": 0.88, "kind": "structure",
+		"scene": "res://props/dining_chair.tscn", "yaw": -90},
+	{"name": "Dining chair", "rect": [10.05, 6.08, 0.44, 0.44], "h": 0.88, "kind": "structure",
+		"scene": "res://props/dining_chair.tscn", "yaw": 90},
+	{"name": "Dining chair", "rect": [10.05, 6.68, 0.44, 0.44], "h": 0.88, "kind": "structure",
+		"scene": "res://props/dining_chair.tscn", "yaw": 90},
+	{"name": "Water dispenser", "rect": [7.94, 4.32, 0.38, 0.38], "h": 1.1, "kind": "interact",
 		"msg": "The water dispenser."},
 	{"name": "Plant", "rect": [3.1, 8.4, 0.5, 0.5], "h": 1.0, "kind": "interact",
 		"scene": "res://props/plant.tscn"},
@@ -171,8 +191,6 @@ const HIDING := {
 		"prompt": "Hide in the linen cabinet"},
 	"Coat closet": {"at": [0.4, 5.9], "eye": 1.5, "look": [2.0, 5.9], "out": [1.05, 5.9],
 		"prompt": "Hide in the coat closet"},
-	"Sofa": {"at": [5.6, 8.35], "eye": 0.7, "look": [5.6, 6.0], "out": [5.6, 8.35],
-		"prompt": "Hide behind the sofa"},
 	"Hidden space behind wardrobe": {"at": [11.2, 0.4], "eye": 1.5, "look": [11.2, 2.0], "out": [11.2, 1.15],
 		"prompt": "Hide in the hidden space", "needs": "wardrobe_panel_open", "safe": true},
 	"Behind the AC units": {"at": [12.7, 2.2], "eye": 0.7, "look": [12.0, 5.0], "out": [12.7, 2.2],
@@ -186,9 +204,6 @@ const MARKERS := [
 	["Killer entry: front door", 1.1, 8.55, "entry", "Killer entry 1: the front door, if it is not locked. (M5)"],
 	["Killer entry: balcony", 12.6, 6.9, "entry", "Killer entry 2: the balcony window, if the front door is locked. (M5)"],
 ]
-
-## The sofa's parts: seat height, back depth, arm width, arm height.
-const SOFA := [0.42, 0.22, 0.2, 0.55]
 
 ## Ritual circle decal in the nursery: x, y, radius.
 const RITUAL_CIRCLE := [1.7, 1.3, 0.75]

@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/clean_wood_planks.tres" id="1_wood"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_frame"]
+albedo_color = Color(0.06, 0.06, 0.065, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="M0"]
+material = ExtResource("1_wood")
+size = Vector3(1.1, 0.035, 0.5)
+
+[sub_resource type="BoxMesh" id="M1"]
+material = ExtResource("1_wood")
+size = Vector3(1.0, 0.02, 0.42)
+
+[sub_resource type="BoxMesh" id="M2"]
+material = SubResource("Mat_frame")
+size = Vector3(0.04, 0.385, 0.04)
+
+[sub_resource type="BoxMesh" id="M3"]
+material = SubResource("Mat_frame")
+size = Vector3(0.04, 0.385, 0.04)
+
+[sub_resource type="BoxMesh" id="M4"]
+material = SubResource("Mat_frame")
+size = Vector3(0.04, 0.385, 0.04)
+
+[sub_resource type="BoxMesh" id="M5"]
+material = SubResource("Mat_frame")
+size = Vector3(0.04, 0.385, 0.04)
+
+[sub_resource type="BoxShape3D" id="S0"]
+size = Vector3(1.1, 0.42, 0.5)
+
+[node name="CoffeeTable" type="StaticBody3D"]
+editor_description = "The coffee table in front of the sofa (2026-12-27, modelled here): a Clean Wood Planks top and low shelf on black legs, like the dining table."
+collision_mask = 0
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4025, 0)
+mesh = SubResource("M0")
+
+[node name="Shelf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("M1")
+
+[node name="Leg0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.1925, -0.2)
+mesh = SubResource("M2")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.1925, -0.2)
+mesh = SubResource("M3")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.1925, 0.2)
+mesh = SubResource("M4")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.1925, 0.2)
+mesh = SubResource("M5")
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+shape = SubResource("S0")

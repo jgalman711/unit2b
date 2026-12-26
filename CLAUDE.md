@@ -16,7 +16,7 @@ The lore bible has open questions (cult symbol, box password, phone location, na
 ## Workflow
 
 - Build **one milestone at a time** (M1 to M9 in the build plan). Each one must end playable. Stop and let the user playtest before starting the next.
-- Phase 1 is **graybox only**: CSG/MeshInstance3D primitives, no imported art.
+- Phase 1 was graybox only. **M7 started 2026-12-26** (user: change only what we have assets for): walls, ceilings, floors, doors, her plant and Act 3's pot wear Megascans assets; the living room was reorganised 2026-12-27 with modelled modern pieces (the sofa against the south wall with an armchair in an L and a floor lamp between them, a coffee table, a rug, a dining table for four; `"yaw"` on a FURNITURE scene piece turns it; no hiding behind the sofa any more; m1_test checks the killer's and her ways through the room stay clear of furniture) (docs/assets.md logs which); everything else stays graybox primitives.
 - **Assets: only Quixel Megascans and the Old Furniture Pack (BB Arts).** Many are already in `/mnt/d/projects/tadhana`; docs/assets.md lists which, and which of Tadhana's are not allowed here. Log every asset brought in there.
 - Keep all story values (timers, dialogue lines, puzzle answers, AI tuning) in `.tres` resources, not in code.
 

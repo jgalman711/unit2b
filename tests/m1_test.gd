@@ -63,7 +63,7 @@ func _run() -> void:
 	var reached := _walkable(player, Vector2(1.4, 7.5))
 	var places := spots.duplicate()
 	places.merge({"the dresser": Vector2(9.4, 0.9), "the mirror behind the wardrobe": Vector2(11.55, 0.5), "the nightstand": Vector2(11.0, 4.35), "the counter": Vector2(6.9, 1.5),
-		"the box": Vector2(1.1, 3.0), "the water dispenser": Vector2(8.2, 5.7), "the plant": Vector2(3.5, 7.9), "the metal shelf": Vector2(12.5, 5.1)})
+		"the box": Vector2(1.1, 3.0), "the water dispenser": Vector2(7.7, 4.1), "the plant": Vector2(3.5, 7.9), "the metal shelf": Vector2(12.5, 5.1)})
 	for place in places:
 		check(reached.has(Vector2i((places[place] / STEP).round())), "can be walked to from the foyer: " + place)
 
@@ -76,6 +76,13 @@ func _run() -> void:
 	check(_fits(player, Vector3(6.9, 0.05, 1.5)), "there is room between the counter and the island")
 	check(not player.test_move(Transform3D(Basis(), Vector3(5.85, 0.05, 3.5)), Vector3(0, 0, -1.4)), "the island can be passed on the west")
 	check(not player.test_move(Transform3D(Basis(), Vector3(7.91, 0.05, 3.5)), Vector3(0, 0, -1.6)), "the island can be passed on the east")
+
+	# The ways people walk through the living room and dining area are clear of the
+	# furniture: the killer's (break-in, hunt, roaming) and hers in Act 3.
+	for way in _ways_in_living_room(main):
+		check(_way_clear(main, player, way[1], way[3]), "the way from %s to %s is clear of the furniture" % [way[0], way[2]])
+	check(not _way_clear(main, player, Vector3(5.6, 0, 6.5), Vector3(5.6, 0, 7.75)), "(a way through the coffee table is not)")
+	check(not _way_clear(main, player, Vector3(8.4, 0, 6.3), Vector3(9.6, 0, 6.3)), "(nor one through a dining chair)")
 
 	# Interact ray: stand in front of the mirror, look at it.
 	player.global_position = Vector3(11.55, 0.0, 1.17)
@@ -133,3 +140,43 @@ func _blocked(player: CharacterBody3D, d: Array) -> bool:
 	var t := player.global_transform
 	t.origin = start
 	return player.test_move(t, motion)
+
+
+## [name, from, name, to] for every way walked inside the living and dining room.
+func _ways_in_living_room(main: Node) -> Array:
+	var ways: Array = []
+	var killer_way: Node = main.get_node("PastOverlay/KillerWay")
+	var roam: Node = killer_way.get_node("Roam")
+	for point: Node3D in roam.get_children():
+		for link: String in point.get_meta("links", []):
+			ways.append([point.name, point.global_position, link, roam.get_node(link).global_position])
+	var chains: Array = [killer_way.get_node("living_slider_inside").get_children() + [killer_way.get_node("Hunt").get_child(0)],
+			killer_way.get_node("Hunt").get_children(), killer_way.get_node("ToFrontDoor").get_children()]
+	var act3: Node = load("res://scenes/act3/act3_past.tscn").instantiate()
+	chains.append([act3.get_node("WifeSeat")] + act3.get_node("BedroomWay").get_children())
+	for chain: Array in chains:
+		for i in chain.size() - 1:
+			var a: Node3D = chain[i]
+			var b: Node3D = chain[i + 1]
+			var pa: Vector3 = a.global_position if a.is_inside_tree() else a.position
+			var pb: Vector3 = b.global_position if b.is_inside_tree() else b.position
+			ways.append([a.name, pa, b.name, pb])
+	act3.free()
+	var inside := func(at: Vector3) -> bool: return at.x > 2.9 and at.x < 11.9 and at.z > 4.9 and at.z < 8.9
+	return ways.filter(func(w: Array) -> bool: return inside.call(w[1]) and inside.call(w[3]))
+
+
+## A body 0.25 m round (the killer is 0.3: he may brush past) moved along it hits
+## nothing on the world layer between ankle and chest height.
+func _way_clear(main: Node, player: CharacterBody3D, from: Vector3, to: Vector3) -> bool:
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.25
+	shape.height = 0.8
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	query.exclude = [player.get_rid()]
+	query.transform = Transform3D(Basis(), Vector3(from.x, 0.55, from.z))
+	query.motion = Vector3(to.x - from.x, 0.0, to.z - from.z)
+	var hit: PackedFloat32Array = main.get_world_3d().direct_space_state.cast_motion(query)
+	return hit[0] >= 1.0

@@ -1,0 +1,15 @@
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/panelled_door/basecolor.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/models/panelled_door/normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/models/panelled_door/orm.png" id="3"]
+
+[resource]
+resource_name = "panelled_door"
+albedo_texture = ExtResource("1")
+normal_enabled = true
+normal_texture = ExtResource("2")
+orm_texture = ExtResource("3")
+texture_filter = 5
+uv1_scale = Vector3(0.8, 0.992, 1)
+uv1_offset = Vector3(0.09, 0.004, 0)

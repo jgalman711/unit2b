@@ -61,7 +61,7 @@ func _run() -> void:
 	await aim(Vector3(1.4, 0, 6.0), main.get_node("PresentOverlay/AtSofa/WifeBody/Face").global_position)
 	check(not gs.knows("still_dead_known"), "from across the room he has not noticed her yet")
 	check(main.get_node("PresentOverlay/AtSofa/WifeBody").is_visible_in_tree(), "she is on the sofa")
-	await aim(Vector3(5.6, 0, 5.9), main.get_node("PresentOverlay/AtSofa/WifeBody/Face").global_position)
+	await aim(Vector3(5.6, 0, 6.5), main.get_node("PresentOverlay/AtSofa/WifeBody/Face").global_position)
 	await frames(10)
 	check(not dialogue.is_playing() and player.can_act(), "he finds her, and says nothing")
 	await click_through(dialogue)
