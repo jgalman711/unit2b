@@ -79,6 +79,27 @@ func _run() -> void:
 
 	# The ways people walk through the living room and dining area are clear of the
 	# furniture: the killer's (break-in, hunt, roaming) and hers in Act 3.
+	# Outside (2026-12-27): our tower's face built, the night sky, the dividers beside the balcony solid.
+	var outside: Node3D = main.get_node("Outside")
+	check(outside.get_node("Near").mesh.get_surface_count() > 0 and outside.get_node("Far").mesh.get_surface_count() > 0, "the tower outside is built")
+	check(main.get_node("WorldEnvironment").environment.background_mode == Environment.BG_SKY, "a night sky outside")
+	for end in [[1.0, -0.5], [8.0, 9.5]]:
+		var over := PhysicsRayQueryParameters3D.create(Vector3(12.8, 1.8, end[0]), Vector3(12.8, 1.8, end[1]), 1)
+		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(over)
+		check(hit and String(hit.collider.name).begins_with("Divider"), "above the railing, a divider wall closes the balcony's end (z %.1f)" % end[1])
+	# The street below (streetlights that light it near us) and the city round us.
+	var streetlights := outside.get_children().filter(func(n: Node) -> bool: return n is SpotLight3D and String(n.name).begins_with("Streetlight"))
+	check(streetlights.size() >= 6, "streetlights light the street below (%d)" % streetlights.size())
+	var far_mesh: ArrayMesh = outside.get_node("Far").mesh
+	var shaded := range(far_mesh.get_surface_count()).filter(func(i: int) -> bool: return far_mesh.surface_get_material(i) is ShaderMaterial)
+	check(shaded.size() == 2, "the city's towers and their red lights are built")
+	var car: Node3D = outside.get_node("Traffic").get_child(0)
+	var cars_at: Array = outside.get_node("Traffic").get_children().map(func(c: Node3D) -> float: return c.position.z)
+	await frames(30)
+	var moved := false
+	for i in cars_at.size():
+		moved = moved or not is_equal_approx(outside.get_node("Traffic").get_child(i).position.z, cars_at[i])
+	check(car != null and moved, "cars drive past on the street")
 	for way in _ways_in_living_room(main):
 		check(_way_clear(main, player, way[1], way[3]), "the way from %s to %s is clear of the furniture" % [way[0], way[2]])
 	check(not _way_clear(main, player, Vector3(5.6, 0, 6.5), Vector3(5.6, 0, 7.75)), "(a way through the coffee table is not)")

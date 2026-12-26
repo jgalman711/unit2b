@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/outside/outside.gd" id="1_outside"]
+
+[node name="Outside" type="Node3D"]
+editor_description = "The outside of the unit, built by outside.gd from outside_layout.gd (placeholders, 2026-12-27): our tower's east face, the ground under it. The sky and fog are in the environments (scenes/condo/env_power_*.tres, night_sky.tres)."
+script = ExtResource("1_outside")

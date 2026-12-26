@@ -1,9 +1,18 @@
 [gd_resource type="Environment" format=3]
 
+[ext_resource type="Sky" path="res://scenes/outside/night_sky.tres" id="1_sky"]
+
 [resource]
-background_mode = 1
-background_color = Color(0.02, 0.025, 0.045, 1)
+background_mode = 2
+sky = ExtResource("1_sky")
 ambient_light_source = 2
 ambient_light_color = Color(0.45, 0.55, 0.8, 1)
 ambient_light_energy = 0.06
 tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.13, 0.095, 0.08, 1)
+fog_density = 0.9
+fog_sky_affect = 0.0
+fog_depth_begin = 30.0
+fog_depth_end = 450.0

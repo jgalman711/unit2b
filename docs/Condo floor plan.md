@@ -40,6 +40,27 @@ The killer sees through the dark. A hiding spot fails if he spots the player's f
 | Living and dining | 9.2 × 4.2 | Where her body is found in the present. Plant, a dining table for four; the sofa, an armchair and a floor lamp in an L. Sliding door to the balcony. |
 | Balcony | 1.4 × 8.2 | AC condensers, laundry rack, metal shelf. Possible second entry. |
 
+## Outside (2026-12-27)
+
+Unit 1302, on the 13th floor of a 24-floor tower (floor to floor 3 m; the ground 36 m below our floor). The balcony side (east) is the tower's face: units 1300 to 1304 side by side, 9 m each, the same two sliders and 1.4 m balcony each, a 0.75 m divider wall the balcony's depth and the tower's height between neighbouring balconies (ours at z 0 and z 9, solid). Data: `scenes/outside/outside_layout.gd`. The night sky and fog: `scenes/outside/night_sky.gdshader`, `scenes/condo/env_power_*.tres`.
+
+Below, east of the tower (x along the street's width; the street runs along z, ±600 m):
+
+| What | x | z |
+| --- | --- | --- |
+| Our lot (grass, palms) | 12 to 24 | -30 to 40 |
+| Driveway along the lobby, out to the gate | 14.5 to 19.5 | -26 to 36 |
+| Lot wall (1.6 m), gate and guardhouse | 24 | gate -3 to 3 |
+| Sidewalk | 24 to 26.5 | all |
+| Road, two lanes each way (+z on the west half) | 26.5 to 40 | all |
+| Far sidewalk, cars parked along its curb | 40 to 42.5 | all but the side street |
+| Side street, east | from 40 | 62 to 74 |
+| Buildings side by side along both sides of the street (8 to 32 floors) | west: up to 23.5; east: from 43.5 | north and south of our lot, to 300 m |
+| The tower in front of the balcony (18 floors: taller than our floor, it hides the ground behind it) | 52 to 76 | -40 to 13 |
+| The tower across the street (30 floors) | 52 to 74 | 16 to 46 |
+
+Streetlights every 24 m on both sidewalks (those within 75 m of us really light the road). Four cars drive past, one per lane. Round all that, a city of seeded random towers, three quarters of them east (our view), 95 to 430 m away, their windows (and lit shopfronts along the ground floor) drawn by `scenes/outside/city_windows.gdshader`, red blinking lights on those over 60 m (`beacon.gdshader`), one billboard.
+
 ## Layout for the blockout
 
 Coordinates in meters, taken from the original drawing. Origin is the nursery's outer top-left corner; **x** runs east and **y** runs south. In Godot use x → `x` and y → `z`. Lines are wall centrelines.

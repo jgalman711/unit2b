@@ -9,6 +9,7 @@
 [ext_resource type="Environment" path="res://scenes/condo/env_power_on.tres" id="7_env"]
 [ext_resource type="Script" path="res://scenes/ui/eyelids.gd" id="8_eyelids"]
 [ext_resource type="Script" path="res://scenes/ui/pause_menu.gd" id="9_pause"]
+[ext_resource type="PackedScene" path="res://scenes/outside/outside.tscn" id="10_outside"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -24,6 +25,8 @@ shadow_enabled = true
 directional_shadow_max_distance = 30.0
 
 [node name="CondoShell" parent="." instance=ExtResource("2_condo")]
+
+[node name="Outside" parent="." instance=ExtResource("10_outside")]
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 8.2)
