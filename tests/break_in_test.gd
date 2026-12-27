@@ -98,7 +98,6 @@ func _run() -> void:
 	# The present is as it was: the same window broken, the note there.
 	await travel()
 	check(gs.timeline == gs.Timeline.PRESENT and window.is_broken() and window.is_open(), "in the present that window is broken and open")
-	check(main.get_node("PresentOverlay/NeighborNote").is_visible_in_tree(), "and the neighbor's note is still there")
 	check(not killer.is_visible_in_tree(), "the killer is not in the present")
 	check(main.get_node("PresentOverlay/AtDoor").is_visible_in_tree(), "she lies by the front door there")
 

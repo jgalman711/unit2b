@@ -16,6 +16,7 @@ const PropScript := preload("res://props/labelled_prop.gd")
 const PeepholeScript := preload("res://props/peephole.gd")
 const HideSpotScript := preload("res://props/hide_spot.gd")
 const LightSwitchScene := preload("res://props/light_switch.tscn")
+const CeilingHatchScript := preload("res://props/ceiling_hatch.gd")
 
 const LAYER_WORLD := 1
 const LAYER_INTERACT := 2
@@ -42,6 +43,8 @@ const COLOURS := {
 	"fire_door": Color(0.45, 0.47, 0.46),
 	"steel": Color(0.58, 0.59, 0.61),
 	"sign_box": Color(0.08, 0.08, 0.08),
+	"hole": Color(0.01, 0.01, 0.01),
+	"dust": Color(0.33, 0.3, 0.26, 0.75),
 }
 ## The corridor's lights: whiter than the unit's.
 const CORRIDOR_LIGHT_COLOUR := Color(0.92, 0.95, 1.0)
@@ -81,6 +84,7 @@ func _ready() -> void:
 	_build_openings()
 	_build_wardrobe_panel()
 	_build_corridor_doors()
+	_build_ceiling_hatch()
 	_build_furniture()
 	_build_markers()
 	_build_lights()
@@ -532,6 +536,76 @@ func _build_corridor_doors() -> void:
 		var number := _sign(Layout.FLOOR_NUMBER, Vector3(x + 0.01, 1.75, z), self, Color(0.22, 0.22, 0.24), 160)
 		number.rotation.y = PI / 2.0
 		number.shaded = true
+
+
+## The bathroom's ceiling panel (props/ceiling_hatch.gd): the panel in its
+## frame, its four screws, the dark hole it leaves when pushed up, and what the
+## killer left coming down (dust under it, a shoe print on the toilet lid).
+## Interact layer only: it blocks nothing.
+func _build_ceiling_hatch() -> void:
+	var h: Array = Layout.CEILING_HATCH
+	var side: float = h[2]
+	var hatch := StaticBody3D.new()
+	hatch.name = "Ceiling hatch"
+	hatch.position = Vector3(h[0], Layout.WALL_HEIGHT, h[1])
+	hatch.collision_layer = LAYER_INTERACT
+	hatch.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(side, 0.04, side)
+	shape.shape = box
+	shape.position.y = -0.02
+	hatch.add_child(shape)
+	var panel := Node3D.new()
+	panel.name = "Panel"
+	hatch.add_child(panel)
+	_visual_box(panel, Vector3(0.0, -0.012, 0.0), Vector3(side - 0.02, 0.02, side - 0.02), "ceiling")
+	for edge in [Vector3(0, 0, 1), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(-1, 0, 0)]:
+		var along_x: bool = edge.x == 0.0
+		_visual_box(hatch, edge * (side / 2.0) + Vector3(0, -0.006, 0),
+				Vector3(side + 0.04 if along_x else 0.03, 0.012, 0.03 if along_x else side + 0.04), "structure")
+	var hole := Node3D.new()
+	hole.name = "Hole"
+	hatch.add_child(hole)
+	_visual_box(hole, Vector3(0.0, -0.004, 0.0), Vector3(side - 0.02, 0.004, side - 0.02), "hole")
+	var screws := Node3D.new()
+	screws.name = "Screws"
+	hatch.add_child(screws)
+	var inset := side / 2.0 - 0.05
+	for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var screw := MeshInstance3D.new()
+		var head := CylinderMesh.new()
+		head.top_radius = 0.009
+		head.bottom_radius = 0.009
+		head.height = 0.012
+		head.material = _material("steel")
+		screw.mesh = head
+		screw.position = Vector3(corner.x * inset, CeilingHatchScript.SCREW_LOOSE_Y, corner.y * inset)
+		screws.add_child(screw)
+	var traces := Node3D.new()
+	traces.name = "Traces"
+	hatch.add_child(traces)
+	var floor_y := -Layout.WALL_HEIGHT + 0.002
+	_visual_box(traces, Vector3(0.05, floor_y, 0.05), Vector3(0.55, 0.002, 0.45), "dust")
+	for bit in [Vector3(-0.2, 0, 0.25), Vector3(0.3, 0, -0.1), Vector3(0.15, 0, 0.32)]:
+		_visual_box(traces, bit + Vector3(0, floor_y + 0.004, 0), Vector3(0.03, 0.008, 0.025), "dust")
+	# On the toilet lid (FURNITURE "Toilet", 0.75 high), where he stepped down.
+	var toilet := Vector3(3.85, 0.752, 1.72)
+	_visual_box(traces, toilet - hatch.position, Vector3(0.1, 0.002, 0.26), "scrape")
+	hatch.set_script(CeilingHatchScript)
+	add_child(hatch)
+
+
+## A box seen, not solid.
+func _visual_box(parent: Node3D, at: Vector3, size: Vector3, colour: String) -> void:
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = _material(colour)
+	mesh.mesh = box
+	mesh.position = at
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mesh)
 
 
 ## A door's number plate, flat on its face.

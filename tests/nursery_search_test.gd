@@ -107,20 +107,13 @@ func _run() -> void:
 	check(nursery.is_locked() and not nursery.is_open() and messages.back() == "It's locked.", "in the past the nursery is locked too")
 	check(box.get_node("Closed").visible and not box.get_node("Open").visible, "the box in it is shut")
 
-	# The neighbor's note: only once the window was broken.
-	var note = main.get_node("PresentOverlay/NeighborNote")
-	check(not note.visible, "no note while the window was not locked")
+	# The neighbor's note was dropped (user, 2026-12-28); the errand it led to stays
+	# until Act 2 is reworked, so its knowledge is given here.
 	for window in ["living_slider", "master_slider"]:
 		gs.set_flag("%s_locked" % window, true)
 	await travel()
-	check(note.is_visible_in_tree(), "with the window broken there is a note")
-	await aim(Vector3(1.6, 0, 7.0), note.global_position)
-	check(player._prompt == "Read the note", "by the front door (got '%s')" % player._prompt)
-	player._focused.interact(player)
-	await frames(40)
-	press("interact")
-	await frames(5)
-	check(gs.knows("neighbor_note_known") and objectives.current == "Prevent the murder of your wife", "it tells him where she would be safe")
+	check(not main.get_node("PresentOverlay").has_node("NeighborNote"), "no neighbor's note in the present any more")
+	gs.learn("neighbor_note_known")
 
 	# The plant: dried up, unless he waters it that night.
 	var plant = shell.get_node("Plant")
@@ -172,14 +165,14 @@ func _run() -> void:
 	await frames(5)
 	check(not wife.visible and wife.get_node("CollisionShape3D").disabled, "she is gone")
 	var lights := get_nodes_in_group("house_lights")
-	check(lights.all(func(l): return l.visible), "the lights are still on")
+	check(main._power and lights.filter(func(l): return l.visible).size() == 3, "the lights are still on")
 	# The present is a different one now.
 	await travel()
 	var overlay = main.get_node("PresentOverlay")
 	check(overlay.get_node("AtDoor").is_visible_in_tree() and not overlay.get_node("AtSofa").is_visible_in_tree(), "she lies by the front door now")
 	check(overlay.body_face() == overlay.get_node("AtDoor/WifeBody/Face"), "and that is where to look at her")
 	check(overlay.get_node("AtDoor/WifeBody").get_node_or_null("Phone") == null and overlay.get_node("Phone").is_visible_in_tree(), "her phone is not in her hand but where she left it")
-	check(overlay.get_node("AtDoor/Package").is_visible_in_tree() and note.is_visible_in_tree(), "the torn-open package beside her, the note where it was")
+	check(overlay.get_node("AtDoor/Package").is_visible_in_tree(), "the torn-open package beside her")
 	check(nursery.is_locked() and absf(nursery._slab.rotation.y) < 0.02, "the nursery is still locked: nobody has picked its lock yet")
 	check(main.get_node_or_null("Aftermath") != null, "what he finds there is followed")
 	player.place(Vector3(1.6, 0, 5.4), 0.0)

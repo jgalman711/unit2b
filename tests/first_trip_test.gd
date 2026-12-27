@@ -16,6 +16,13 @@ func check(cond: bool, what: String) -> void:
 func frames(n: int) -> void:
 	for i in n: await physics_frame
 
+## Stands him somewhere, looking at a point.
+func aim(from: Vector3, at: Vector3) -> void:
+	var player = root.get_node("Main/Player")
+	var to := at - (from + Vector3.UP * 1.6)
+	player.place(from, atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+	await frames(5)
+
 func click_through(dialogue: Node) -> void:
 	for i in 50:
 		if not dialogue.in_conversation(): return
@@ -48,6 +55,8 @@ func _run() -> void:
 	var gs = root.get_node("GameState")
 	var objectives = root.get_node("Objectives")
 	var dialogue = root.get_node("Dialogue")
+	var messages: Array[String] = []
+	root.get_node("Events").message_shown.connect(func(text: String) -> void: messages.append(text))
 
 	var config := ConfigFile.new()
 	check(config.load("res://game_config.cfg") == OK and config.get_value("start", "act") is int, "game_config.cfg says where to start")
@@ -63,7 +72,7 @@ func _run() -> void:
 	await frames(20)
 
 	check(gs.timeline == gs.Timeline.PAST, "he starts in the past")
-	check(get_nodes_in_group("house_lights").all(func(l): return l.visible), "the power is on")
+	check(main._power and get_nodes_in_group("house_lights").filter(func(l): return l.visible).size() == 3, "the power is on: the kitchen, living room and bedroom lit")
 	check(not main.get_node("PresentOverlay").visible, "her body is gone")
 	var wife = main.get_node("PastOverlay/Wife")
 	check(player.global_position.distance_to(wife.global_position) < 1.0, "he is in the kitchen with his wife")
@@ -169,10 +178,10 @@ func _run() -> void:
 	check(slider.is_locked() and not slider.is_open(), "then it does not open")
 	check(latch.get_prompt() == "Unlock the balcony window", "until he unlocks it")
 	var bedroom = shell.get_node("master_slider")
-	var note = main.get_node("PresentOverlay/NeighborNote")
+	var hatch = shell.get_node("Ceiling hatch")
 	gs.set_timeline(gs.Timeline.PRESENT)
 	check(bedroom.is_open() and not slider.is_open() and not slider.is_broken(), "then the killer came by the bedroom window")
-	check(sofa.is_visible_in_tree() and not note.visible, "she is still dead, and nothing was heard")
+	check(sofa.is_visible_in_tree() and hatch.get_node("Panel").visible and not hatch.get_node("Traces").visible, "she is still dead; the ceiling panel is in its place")
 	gs.set_timeline(gs.Timeline.PAST)
 	latch = bedroom.get_node("Panel/Latch")
 	to = latch.global_position - Vector3(11.1, 1.6, 3.2)
@@ -181,11 +190,34 @@ func _run() -> void:
 	check(player._focused == latch and player._prompt == "Lock the balcony window", "he can lock that one too (got '%s')" % player._prompt)
 	player._focused.interact(player)
 	gs.set_timeline(gs.Timeline.PRESENT)
-	gs.set_flag(slider.shut_since_flag(), false)
-	check(slider.is_broken() and slider.get_node("Panel/Broken").visible and not slider.get_node("Panel/Pane").visible, "with both locked the living-room glass is broken by the latch")
-	check(slider.is_open() and not bedroom.is_open() and sofa.is_visible_in_tree(), "that window is open and she is still dead")
-	check(note.visible, "and the neighbor heard it")
-	check(slider.get_node("Panel/Latch").get_prompt() == "Close balcony window", "the latch is just part of it now")
+	await frames(2)
+	check(not slider.is_broken() and not slider.is_open() and not bedroom.is_open() and slider.get_node("Panel/Pane").visible, "with both locked nothing is forced: both windows shut, the glass whole")
+	check(hatch.get_node("Hole").visible and not hatch.get_node("Panel").visible and hatch.get_node("Traces").visible and hatch.get_prompt() == "", "he came down through the bathroom ceiling: the panel pushed up, dust, a shoe print")
+	var head = sofa.get_node("Figure/Head")
+	var head_before: Transform3D = head.transform
+	check(sofa.is_visible_in_tree(), "she is still dead")
+
+	# The ceiling panel that night: loose screws; with the screwdriver he tightens them.
+	gs.set_timeline(gs.Timeline.PAST)
+	await frames(2)
+	check(hatch.get_node("Panel").visible and not hatch.get_node("Hole").visible and hatch.get_prompt() == "Ceiling panel", "that night the panel is in its place")
+	await aim(Vector3(4.3, 0, 2.6), hatch.global_position)
+	check(player._focused == hatch, "he can reach it from the bathroom floor (got '%s')" % player._prompt)
+	hatch.interact(player)
+	check(messages.back() == "The screws are loose." and not gs.get_flag("ceiling_hatch_shut"), "its screws are loose")
+	var cabinet = shell.get_node("Kitchen cabinet")
+	await aim(Vector3(7.0, 0, 1.7), cabinet.global_position)
+	check(player._focused == cabinet and player._prompt == "Open the cabinet", "a kitchen cabinet (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	check(gs.get_flag("screwdriver_taken") and messages.back() == "A screwdriver." and cabinet.get_prompt() == "Kitchen cabinet", "he takes the screwdriver in it")
+	await aim(Vector3(4.3, 0, 2.6), hatch.global_position)
+	check(player._prompt == "Tighten the screws", "now he can tighten the screws (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	check(gs.get_flag("ceiling_hatch_shut") and hatch.get_prompt() == "Ceiling panel", "the panel is screwed shut")
+	gs.set_timeline(gs.Timeline.PRESENT)
+	await frames(2)
+	check(hatch.get_node("Panel").visible and not hatch.get_node("Hole").visible and not hatch.get_node("Traces").visible, "in the present it is shut too")
+	check(sofa.is_visible_in_tree() and not head.transform.is_equal_approx(head_before), "she is still dead, her head tilted differently")
 	gs.set_timeline(gs.Timeline.PAST)
 
 	# Past changes show in the present, not the other way round.

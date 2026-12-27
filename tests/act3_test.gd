@@ -61,7 +61,7 @@ func _run() -> void:
 	check(gs.timeline == gs.Timeline.PRESENT and gs.get_flag("act3"), "Act 3, in the present")
 	check(player.hiding == present.get_node("Seat") and player.hiding.leave_text == "Stand up", "he sits on the sofa")
 	var lights = main.get_tree().get_nodes_in_group("house_lights")
-	check(lights.size() > 0 and lights.all(func(l): return l.visible), "the power is on")
+	check(main._power and lights.filter(func(l): return l.visible).size() == 2, "the power is on: the kitchen light and the floor lamp")
 	var wife = present.get_node("Wife")
 	check(wife.visible and wife.global_position.distance_to(Vector3(6.55, 0, 1.15)) < 0.1, "she is behind the kitchen counter")
 	check(not player._has_mirror() and present.get_node("Mirror").visible, "he wakes without the mirror: it is in the nursery crib")

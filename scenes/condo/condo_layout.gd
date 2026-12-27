@@ -162,6 +162,9 @@ const FURNITURE := [
 	{"name": "Counter", "rect": [5.5, 0.1, 2.8, 0.6], "h": 0.9, "kind": "structure"},
 	{"name": "Counter", "rect": [5.5, 0.7, 0.6, 0.8], "h": 0.9, "kind": "structure"},
 	{"name": "Fridge", "rect": [7.6, 0.8, 0.7, 0.7], "h": 1.8, "kind": "structure"},
+	# The cabinet door under the counter with the screwdriver in it (user, 2026-12-28).
+	{"name": "Kitchen cabinet", "rect": [6.75, 0.7, 0.5, 0.025], "base": 0.12, "h": 0.66, "kind": "interact",
+		"script": "res://props/kitchen_cabinet.gd"},
 	{"name": "Kitchen island", "rect": [6.3, 2.3, 1.2, 0.8], "h": 0.9, "kind": "hide"},
 	{"name": "Calendar", "rect": [6.65, 0.08, 0.5, 0.03], "base": 1.3, "h": 0.6, "kind": "interact",
 		"msg": "The calendar. Drawings made in the past show in the present. (M3)"},
@@ -267,6 +270,11 @@ const LIGHT_SWITCHES := [
 	["living room light", 2.881, 5.82, "e", [7]],
 	["dining light", 2.881, 5.68, "e", [8]],
 ]
+## The bathroom's ceiling access panel (user, 2026-12-28; props/ceiling_hatch.gd):
+## x, y of its middle, its side. Over the toilet's end, where the killer steps
+## down; clear of the bathroom light.
+const CEILING_HATCH := [3.95, 1.75, 0.6]
+
 ## Which switches are on to begin with, by scene (user, 2026-12-27): on only
 ## where someone is or has just been, the rest dark. That night (intro, Act 1,
 ## the past before the power cut; the present has no power then): the kitchen

@@ -1,13 +1,14 @@
 class_name EntryWindow
 extends SliderDoor
 ## A balcony window, the killer's way in once the front door is locked. In the
-## past he can lock each with its latch (window_latch.gd), but that does not stop
-## the killer either. In the present the one he came by stands open:
-##   one not locked: he just slid that one open, the living-room one if both are;
-##   both locked: he broke the glass of the living-room one by the latch, reached
-##   in and opened it.
-## In the past he does that in Act 2 (scenes/act2/break_in.gd), which sets
-## broken_flag(): from then on the latch no longer holds it.
+## past he can lock each with its latch (window_latch.gd). In the present the one
+## he came by stands open: one not locked, he just slid that one open, the
+## living-room one if both are. With both locked he did not come by either:
+## nothing is forced (user, 2026-12-28), he came through the bathroom ceiling
+## (CeilingHatch).
+## In the past he still breaks the living-room glass in Act 2
+## (scenes/act2/break_in.gd, to be reworked), which sets broken_flag(): from then
+## on the latch no longer holds it.
 
 const LIVING := "living_slider"
 const BEDROOM := "master_slider"
@@ -52,14 +53,15 @@ func shut_since_flag() -> String:
 	return "%s_shut_since" % door_id
 
 
-## True in the present if the killer got in this way.
+## True in the present if the killer got in this way: the front door locked
+## that night, and this window not (or the bedroom one locked and this one not).
 func was_entered() -> bool:
 	return GameState.timeline == GameState.Timeline.PRESENT and GameState.get_flag(Door.FRONT_LOCKED_FLAG, false) \
-			and way_in() == door_id
+			and not all_locked() and way_in() == door_id
 
 
 func is_broken() -> bool:
-	return GameState.get_flag(broken_flag(), false) or (was_entered() and all_locked())
+	return GameState.get_flag(broken_flag(), false)
 
 
 func is_open() -> bool:
