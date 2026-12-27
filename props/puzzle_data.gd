@@ -2,8 +2,11 @@ class_name PuzzleData
 extends Resource
 ## The answers to the puzzles, in one place.
 
-## Four digits: their child's birthday, month then day.
-@export var box_password := ""
-## Her phone's pattern: the sign on the cover of the cult's book, a spiral. Dots
-## are numbered 1 to 9 from the top left.
-@export var phone_pattern := PackedInt32Array()
+## The box's combination (user, 2026-12-28; it was four digits): signs of its
+## dial (OccultSigns.IDS), in order. A placeholder; scratched inside the lid in
+## the present.
+@export var box_combination: Array[String] = []
+## Her phone's passcode, six digits (user, 2026-12-28; replaces the pattern): the
+## day their baby was supposed to be born, month, day, year (MMDDYY). The date is
+## a placeholder. He finds it in the box (user 2026-12-28; not built yet).
+@export var phone_code := ""

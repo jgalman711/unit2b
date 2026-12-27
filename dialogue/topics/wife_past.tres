@@ -15,7 +15,7 @@ needs = "mirror_found_known"
 
 [sub_resource type="Resource" id="choice_7"]
 script = ExtResource("2_choice")
-text = "What's the pattern to unlock your phone?"
+text = "What's the passcode to your phone?"
 answer = ExtResource("a_wife_phone")
 needs = "phone_locked_known"
 

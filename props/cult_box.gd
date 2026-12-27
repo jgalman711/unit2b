@@ -1,10 +1,10 @@
 class_name CultBox
 extends StaticBody3D
 ## The box in the nursery. In the present it stands open and empty, with its
-## password scratched inside the lid: once he has looked in there he knows it
-## (`PASSWORD_KNOWN`). In the past it is locked until he turns its four wheels to
-## the password (CodeLockView). Inside lies the cult's bible; the sign on its
-## cover is her phone's pattern (`SIGN_KNOWN`).
+## combination scratched inside the lid, signs (`Open/Scratches`): once he has
+## looked in there he knows it (`PASSWORD_KNOWN`). In the past it is locked until
+## he turns its dial of signs to them in order (DialLockView; user 2026-12-28). Inside lies the cult's bible; the sign on its
+## cover is the cult's sign (`SIGN_KNOWN`).
 
 const OPENED_FLAG := "box_opened"
 const PASSWORD_KNOWN := "box_password_known"
@@ -26,7 +26,7 @@ func _ready() -> void:
 	# In the editor the condo is built by a tool script, without GameState.
 	if Engine.is_editor_hint():
 		return
-	$Open/Password.text = puzzles.box_password
+	_scratch_lid()
 	Events.timeline_changed.connect(func(_timeline: int) -> void: _update())
 	Events.flag_changed.connect(func(_flag_name: String, _value: Variant) -> void: _update())
 	Events.dialogue_finished.connect(func(id: String) -> void:
@@ -52,15 +52,36 @@ func get_prompt() -> String:
 
 func interact(_player: Node) -> void:
 	if not is_open():
-		Events.code_lock_opened.emit(self)
+		Events.dial_lock_opened.emit(self)
 	elif _has_book():
 		Events.letter_opened.emit(book)
 	else:
 		Dialogue.converse(look_lines, _face)
 
 
-func fits(code: String) -> bool:
-	return code == puzzles.box_password
+func combination_size() -> int:
+	return puzzles.box_combination.size()
+
+
+func fits(signs: Array[String]) -> bool:
+	return signs == puzzles.box_combination
+
+
+## The combination's signs, drawn into a small viewport shown on the inside of the lid.
+func _scratch_lid() -> void:
+	var size := Vector2i(128 * combination_size(), 128)
+	var viewport := SubViewport.new()
+	viewport.size = size
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var canvas := Control.new()
+	canvas.size = size
+	canvas.draw.connect(func() -> void:
+		for i in combination_size():
+			OccultSigns.draw(canvas, puzzles.box_combination[i], Vector2(64 + 128 * i, 64), 44.0, Color.WHITE, 7.0))
+	viewport.add_child(canvas)
+	add_child(viewport)
+	($Open/Scratches as Sprite3D).texture = viewport.get_texture()
 
 
 func open() -> void:

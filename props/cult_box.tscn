@@ -98,14 +98,12 @@ mesh = SubResource("Mesh_lid")
 transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.23, 0.55, 0)
 mesh = SubResource("Mesh_lid")
 
-[node name="Password" type="Label3D" parent="Open"]
+[node name="Scratches" type="Sprite3D" parent="Open"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.205, 0.56, 0)
-pixel_size = 0.0014
-shaded = true
+editor_description = "The combination's signs, scratched inside the lid (drawn by cult_box.gd)."
 modulate = Color(0.95, 0.93, 0.85, 1)
-text = "0000"
-font_size = 96
-outline_size = 0
+pixel_size = 0.00065
+shaded = true
 
 [node name="Book" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.24, 0)

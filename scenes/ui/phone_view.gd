@@ -1,6 +1,6 @@
 class_name PhoneView
 extends HeldView
-## Her phone in his hand (WifePhone): he draws its pattern, and then has the phonebook, where Emergency calls the police, and the messages.
+## Her phone in his hand (WifePhone): he enters its passcode, and then has the phonebook, where Emergency calls the police, and the messages.
 ## A call (`Events.call_started`) shows on it, up in his hand, "Connected" until
 ## it ends, when it goes away. During it R takes the phone down and up again
 ## (`Events.call_phone_toggled`; the call stays on) and answers when the
@@ -124,12 +124,12 @@ func _open_phone(phone: WifePhone) -> void:
 		open(_put_away_text())
 	else:
 		screen.show_notices(phone.letter.text)
-		screen.pad.drawn.connect(_try)
-		open("[Hold left click]  Draw      " + _put_away_text())
+		screen.pad.entered.connect(_try)
+		open("[Click / 0-9]  Enter      " + _put_away_text())
 
 
-func _try(pattern: PackedInt32Array) -> void:
-	if _phone.unlock(pattern):
+func _try(code: String) -> void:
+	if _phone.unlock(code):
 		_hint.text = _put_away_text()
 		screen.show_home(_phone.content())
 	else:

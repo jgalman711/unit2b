@@ -14,7 +14,7 @@ extends Node
 ## keypad for the front door, and its code) and locks herself in. Once he has
 ## checked it she stands at the front door, blocking it; the bedroom is open
 ## again and her phone lies on the nightstand (user 2026-12-24). He knows its
-## pattern: in her messages is the code. From then on, when he is in a room, she
+## passcode: in her messages is the code. From then on, when he is in a room, she
 ## peeks in at him round the doorway, and is gone back to the door when he looks
 ## again. To come back he has to find the mirror there too, on the nursery crib. In the present the code opens the front door's keypad: the corridor,
 ## then a blow from behind (she is there), black, and the end.

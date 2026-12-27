@@ -86,6 +86,7 @@ func _ready() -> void:
 	_build_subtitle(root)
 	root.add_child(LetterView.new())
 	root.add_child(CodeLockView.new())
+	root.add_child(DialLockView.new())
 	root.add_child(PhoneView.new())
 	root.add_child(ChoiceView.new())
 

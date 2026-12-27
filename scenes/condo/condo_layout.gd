@@ -64,6 +64,11 @@ const OPENINGS := [
 ## night; he forgot to lock it again.
 const PRESENT_AJAR := {"nursery_door": "nursery_unlocked"}
 
+## Doors that, in the past, are unlocked and stand open once something is known
+## (Door.past_open_known). The nursery: Act 2 begins with her in there at the
+## crib, its door left open (user, 2026-12-28). Must match CeilingHatch.ACT2_KNOWN.
+const PAST_OPEN := {"nursery_door": "act2_started"}
+
 ## The front door's peephole: height above the floor.
 const PEEPHOLE_HEIGHT := 1.5
 

@@ -218,6 +218,24 @@ func _run() -> void:
 	await frames(2)
 	check(hatch.get_node("Panel").visible and not hatch.get_node("Hole").visible and not hatch.get_node("Traces").visible, "in the present it is shut too")
 	check(sofa.is_visible_in_tree() and not head.transform.is_equal_approx(head_before), "she is still dead, her head tilted differently")
+	check(gs.knows("act2_started"), "that is the end of Act 1")
+	var nursery = shell.get_node("nursery_door")
+	check(nursery.is_locked() and not nursery.is_open(), "the nursery is still locked in the present")
+
+	# Act 2 begins: that night she stands at the crib, the nursery door open.
+	gs.set_timeline(gs.Timeline.PAST)
+	await frames(2)
+	var crib: Vector3 = main.get_node("PastOverlay/AtCrib").global_position
+	check(wife.global_position.distance_to(crib) < 0.05, "she is in the nursery, at the crib")
+	check(wife.get_prompt() == "", "she says nothing")
+	check(nursery.is_open() and not nursery.is_locked(), "the nursery door stands open that night")
+	nursery.interact(player)
+	check(not nursery.is_open() and not nursery.is_locked(), "he can close it")
+	nursery.interact(player)
+	check(nursery.is_open(), "and open it again")
+	gs.set_timeline(gs.Timeline.PRESENT)
+	await frames(2)
+	check(nursery.is_locked() and not nursery.is_open(), "the present nursery stays locked")
 	gs.set_timeline(gs.Timeline.PAST)
 
 	# Past changes show in the present, not the other way round.

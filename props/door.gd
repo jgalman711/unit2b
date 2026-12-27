@@ -40,6 +40,10 @@ signal tried_locked
 ## In the present, while this GameState flag is true: unlocked, and ajar until he
 ## moves it. Empty = never.
 @export var present_ajar_flag := ""
+## In the past, once this is known (GameState.knows): unlocked, and standing open
+## until he moves it there (Act 2: she has left the nursery open, user
+## 2026-12-28). The present is not touched. Empty = never.
+@export var past_open_known := ""
 @export var ajar_angle_deg := 25.0
 ## Along the wall from the hinge, in metres.
 @export var width := 0.8
@@ -53,11 +57,16 @@ func _ready() -> void:
 	_slab.rotation.y = _target_angle()
 	Events.flag_changed.connect(_on_flag_changed)
 	Events.timeline_changed.connect(func(_timeline: int) -> void: _swing())
+	Events.learned.connect(func(key: String) -> void:
+		if key == past_open_known:
+			_swing())
 
 
 func is_open() -> bool:
 	if _open_in_present():
 		return GameState.get_flag(_moved_flag(), false)
+	if _open_in_past():
+		return GameState.get_flag(_past_open_flag(), true)
 	return GameState.get_flag(_open_flag(), false)
 
 
@@ -65,7 +74,8 @@ func is_locked() -> bool:
 	if past_locked_flag != "" and GameState.timeline == GameState.Timeline.PAST \
 			and GameState.get_flag(past_locked_flag, false):
 		return true
-	return unlock_flag != "" and not GameState.get_flag(unlock_flag, false) and not _open_in_present()
+	return unlock_flag != "" and not GameState.get_flag(unlock_flag, false) and not _open_in_present() \
+			and not _open_in_past()
 
 
 ## The middle of the doorway, on the floor.
@@ -115,6 +125,9 @@ func interact(_player: Node) -> void:
 	if _open_in_present():
 		GameState.set_flag(_moved_flag(), not is_open())
 		return
+	if _open_in_past():
+		GameState.set_flag(_past_open_flag(), not is_open())
+		return
 	GameState.set_flag(_open_flag(), not is_open())
 
 
@@ -139,6 +152,16 @@ func _moved_flag() -> String:
 	return "%s_moved" % door_id
 
 
+## Whether it stands open in the past once it was left open (past_open_known; open until he moves it).
+func _past_open_flag() -> String:
+	return "%s_open_past" % door_id
+
+
+func _open_in_past() -> bool:
+	return past_open_known != "" and GameState.timeline == GameState.Timeline.PAST \
+			and GameState.knows(past_open_known)
+
+
 func _open_in_present() -> bool:
 	return present_ajar_flag != "" and GameState.timeline == GameState.Timeline.PRESENT \
 			and GameState.get_flag(present_ajar_flag, false)
@@ -153,7 +176,7 @@ func _target_angle() -> float:
 
 
 func _on_flag_changed(flag_name: String, _value: Variant) -> void:
-	if flag_name in [_open_flag(), _moved_flag(), present_ajar_flag]:
+	if flag_name in [_open_flag(), _moved_flag(), _past_open_flag(), present_ajar_flag]:
 		_swing()
 
 

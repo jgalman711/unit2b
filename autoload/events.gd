@@ -53,6 +53,8 @@ signal held_view_closed
 ## A four-number lock to work: anything with fits(code) and open() (CultBox,
 ## DoorKeypad).
 signal code_lock_opened(lock: Node)
+## The box's dial of signs (DialLockView): lock has combination_size(), fits(signs) and open().
+signal dial_lock_opened(lock: Node)
 signal phone_opened(phone: WifePhone)
 ## He uses the mirror he carries: it takes him to the other timeline.
 signal mirror_used

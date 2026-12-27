@@ -1,6 +1,6 @@
 extends SceneTree
 ## Act 2, calling the police: the diary in the nursery, the box opened with the
-## password from the present, the sign on the cult's book, her phone's pattern,
+## password from the present, the sign on the cult's book, her phone's passcode,
 ## and the phone itself in both timelines. The killer does not notice the player
 ## here. Run from the repo root: godot --headless -s tests/phone_test.gd
 
@@ -39,21 +39,22 @@ func aim(from: Vector3, at: Vector3) -> void:
 	await frames(30)
 
 ## Draws over the dots on the phone's pad with the mouse, as the engine sends it.
-func draw_pattern(pad, dots: Array) -> void:
-	for i in dots.size():
-		var event: InputEvent
-		if i == 0:
-			event = InputEventMouseButton.new()
-			event.button_index = MOUSE_BUTTON_LEFT
-			event.pressed = true
-		else:
-			event = InputEventMouseMotion.new()
-		event.position = pad.dot(dots[i])
-		pad._gui_input(event)
-	var up := InputEventMouseButton.new()
-	up.button_index = MOUSE_BUTTON_LEFT
-	up.position = pad.dot(dots[-1])
-	pad._gui_input(up)
+func press_key(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	Input.parse_input_event(event)
+	var up := InputEventKey.new()
+	up.physical_keycode = key
+	Input.parse_input_event(up)
+
+## Clicks the keys of her phone's passcode pad.
+func click_code(pad, code: String) -> void:
+	for digit in code:
+		for key in pad.find_children("*", "Button", true, false):
+			if key.text == digit:
+				key.pressed.emit()
+	await frames(3)
 
 func button(under: Node, text: String) -> Button:
 	for each in under.find_children("*", "Button", true, false):
@@ -80,7 +81,7 @@ func _run() -> void:
 	await frames(10)
 	var hud = main.find_child("LetterView", true, false).get_parent()
 	var letter = hud.get_node("LetterView")
-	var lock = hud.get_node("CodeLockView")
+	var lock = hud.get_node("DialLockView")
 	var view = hud.get_node("PhoneView")
 	var box = main.get_node("CondoShell/Box")
 	var phone = main.get_node("PastOverlay/Phone")
@@ -115,10 +116,16 @@ func _run() -> void:
 	press("interact")
 	await frames(20)
 	check(view.visible, "E does not put it away")
-	draw_pattern(view.screen.pad, [1, 2, 3, 6])
-	check(view.screen.pad._pattern.size() == 4 and not gs.knows("cult_sign_known") and not gs.get_flag("phone_unlocked"), "he can draw before he has seen the sign; a wrong pattern is refused")
-	draw_pattern(view.screen.pad, [5, 4, 7, 8, 9, 6, 3, 2, 1])
-	check(gs.get_flag("phone_unlocked"), "the right one opens it even then")
+	var passcode: String = load("res://props/puzzle_data.tres").phone_code
+	check(passcode.length() == 6, "its passcode has six digits")
+	await type("12345")
+	check(view.screen.pad.code == "12345" and not gs.get_flag("phone_unlocked"), "he can type a code at any time")
+	await type("6")
+	check(view.screen.pad._wrong_for > 0.0 and not gs.get_flag("phone_unlocked"), "a wrong code is refused")
+	await frames(60)
+	check(view.screen.pad.code == "", "and cleared")
+	await click_code(view.screen.pad, passcode)
+	check(gs.get_flag("phone_unlocked"), "the right one opens it, found or not")
 	gs.set_flag("phone_unlocked", false)
 	press("use_phone")
 	await frames(40)
@@ -142,21 +149,29 @@ func _run() -> void:
 	check(player._prompt == "Box (locked)" and not box.get_node("Book").visible, "the box is locked")
 	player._focused.interact(player)
 	await frames(30)
-	check(lock.visible and not player.can_act(), "its lock has four wheels")
-	await type("1234")
-	check(lock.visible and not gs.get_flag("box_opened"), "wrong numbers do nothing")
+	check(lock.visible and not player.can_act(), "its lock is a dial of signs")
+	var signs: Array = box.puzzles.box_combination
+	check(signs.size() == 4 and signs.all(func(s): return s in OccultSigns.IDS), "its combination is four of the dial's six signs")
+	for i in 4:
+		lock.enter_sign(OccultSigns.IDS.find(signs[i]) if i < 3 else (OccultSigns.IDS.find(signs[i]) + 1) % 6)
+		await frames(40)
+	check(lock.visible and not gs.get_flag("box_opened") and lock._wrong_for > 0.0, "the wrong signs are refused")
+	await frames(60)
+	check(lock.entered.is_empty(), "and cleared")
 	press("interact")
 	await frames(30)
 	check(not lock.visible and player.can_act() and not gs.get_flag("box_opened"), "E leaves it")
 	player._focused.interact(player)
 	await frames(30)
-	var code: String = box.puzzles.box_password
-	for wheel in 3:
-		lock.set_digit(wheel, int(code[wheel]))
-	for i in int(code[3]):
-		lock.find_children("*", "Button", true, false)[6].pressed.emit()
+	# Turned with the keys this time: right to each sign, Space to enter it.
+	for wanted in signs:
+		while OccultSigns.IDS[lock._at] != wanted:
+			press_key(KEY_RIGHT)
+			await frames(20)
+		press_key(KEY_SPACE)
+		await frames(20)
 	await frames(60)
-	check(gs.get_flag("box_opened") and not lock.visible and player.can_act(), "the password from the present opens it")
+	check(gs.get_flag("box_opened") and not lock.visible and player.can_act(), "the signs from the present open it")
 	check(box.get_node("Book").visible and box.get_node("Open").visible, "the cult's book lies inside")
 	check(player._prompt == "Look at the book", "he can look at it (got '%s')" % player._prompt)
 	player._focused.interact(player)
@@ -169,13 +184,16 @@ func _run() -> void:
 	# The phone.
 	press("use_phone")
 	await frames(30)
-	check(view.visible and not letter.visible, "now he can draw on the phone")
-	draw_pattern(view.screen.pad, [1, 2, 3])
-	check(not gs.get_flag("phone_unlocked"), "a wrong pattern is refused")
-	await frames(60)
-	draw_pattern(view.screen.pad, [1, 3, 9, 7, 4, 5])
+	check(view.visible and not letter.visible, "it is locked again")
+	await click_code(view.screen.pad, "1234")
+	for key in view.screen.pad.find_children("*", "Button", true, false):
+		if key.text == view.screen.pad.BACK_TEXT:
+			key.pressed.emit()
+	check(view.screen.pad.code == "123", "a digit can be taken back")
+	view.screen.pad.clear()
+	await type(passcode)
 	await frames(5)
-	check(gs.get_flag("phone_unlocked"), "the sign unlocks it")
+	check(gs.get_flag("phone_unlocked"), "the passcode unlocks it")
 	var screen = view.screen
 	check(button(screen, "Phonebook") != null and button(screen, "Messages") != null, "a phonebook and messages")
 	button(screen, "Messages").pressed.emit()

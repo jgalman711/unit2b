@@ -141,7 +141,7 @@ mesh = SubResource("Mesh_mirror")
 shape = SubResource("Shape_mirror")
 
 [node name="Phone" parent="." instance=ExtResource("5_phone")]
-editor_description = "Her phone, left on the nightstand to charge while she was shut in there (act3.gd shows it once she is at the front door: act3_phone_left). He can look at it there, not take it; the pattern he knows unlocks it."
+editor_description = "Her phone, left on the nightstand to charge while she was shut in there (act3.gd shows it once she is at the front door: act3_phone_left). He can look at it there, not take it; the passcode he knows unlocks it."
 transform = Transform3D(0.342, 0, 0.94, 0, 1, 0, -0.94, 0, 0.342, 11.58, 0.605, 4.5)
 visible = false
 letter = ExtResource("6_phone_text")

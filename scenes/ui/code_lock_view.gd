@@ -1,6 +1,6 @@
 class_name CodeLockView
 extends HeldView
-## A four-number lock (the box's, the front door's keypad): four wheels with a
+## A four-number lock (the front door's keypad): four wheels with a
 ## number each. Turn them with the mouse, or type the numbers. It opens by itself
 ## once they are right: the lock's fits(code), then its open().
 

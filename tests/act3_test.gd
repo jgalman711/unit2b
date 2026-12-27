@@ -5,7 +5,7 @@ extends SceneTree
 ## Talking to her he learns who she is and lets slip he wants to leave: she asks
 ## him to check the pot and locks herself in the master bedroom; once he has, she
 ## stands at the front door, and peeks in at him from the doorways. Her phone is
-## on the nightstand. The pattern he
+## on the nightstand. The passcode he
 ## knows opens it: in her messages is the code of the front door's new keypad. He
 ## finds the mirror on the nursery crib to come back, and in the present the code
 ## opens the front door: she is behind him, a blow, black, the end.
@@ -207,14 +207,14 @@ func _run() -> void:
 	player.place(Vector3(3.5, 0, 6.5), 0.0)
 	await frames(5)
 
-	# Her phone: he knows the pattern; the code is in her messages.
+	# Her phone: he knows its passcode; the code is in her messages.
 	check(phone.get_prompt() == "Look at her phone", "he can look at her phone")
 	var opened := []
 	events.phone_opened.connect(func(p): opened.append(p))
 	phone.interact(player)
 	await frames(2)
 	check(opened.has(phone) and not phone.is_unlocked(), "it is locked again")
-	check(phone.unlock(load("res://props/puzzle_data.tres").phone_pattern), "the pattern he knows opens it")
+	check(phone.unlock(load("res://props/puzzle_data.tres").phone_code), "the passcode he knows opens it")
 	check(phone.content().messages.contains("keypad") and phone.content().messages.contains(data.door_code), "in her messages: a keypad for the front door, and its code")
 	await frames(40)
 	press("interact")

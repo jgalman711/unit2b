@@ -184,7 +184,7 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 4. The killer cuts the power, comes in and starts hunting. Steps 5 to 10 are all done while he hunts.
 5. In the present, after she has left: she lies dead by the front door. Once the killer has picked the nursery lock in the past: the nursery stands ajar, ransacked. Learn the box's password there.
 6. In the past, keep out of the killer's way while he searches; once he has picked the nursery lock and moved on, slip in and learn the cult lore.
-7. Open the box with the password found in the present. Inside is the cult's bible; its front cover shows the occult sign, the phone's unlock pattern.
+7. Open the box with the signs found in the present (a dial of six occult signs, user 2026-12-28). Inside (decided 2026-12-28, not built): her diary of what she has done in the occult, and the child's birthday, the phone's passcode. Inside is the cult's bible; its front cover shows the occult sign (no longer the phone's lock: that is a passcode since 2026-12-28).
 8. Take her phone from the bedroom nightstand (possible as soon as she has left) and unlock it with the occult sign. R takes it out anywhere.
 9. Call the police.
 10. Survive until the police come; when they are almost there the killer comes for him, and the wife kills the killer (end of Act 2; user 2026-12-23).
@@ -195,8 +195,8 @@ Cues are positional `AudioStreamPlayer3D` nodes at each entry, so the player can
 | Puzzle | Interaction | Answer source | Sets |
 | --- | --- | --- | --- |
 | Nursery | None: in the past the killer picks the lock during the hunt; in the present it stands ajar once he has (key dropped 2026-12-18) | None | `nursery_unlocked` |
-| Box (built 2026-12-19) | Close-up UI with four number wheels | Present: in the box itself, which stands open and empty there | `box_opened` |
-| Phone (built 2026-12-19) | 3x3 pattern lock UI; can be drawn on at any time; the right pattern opens it whether or not he has seen the sign | Occult sign on the cover of the cult's bible, found inside the box: spiral 1-2-3-6-9-8-7-4-5 (grid numbered 1 to 9 from the top left) | `phone_unlocked` |
+| Box (built 2026-12-19; dial 2026-12-28) | Close-up UI: a dial of six occult signs (`DialLockView`); four signs in order | Present: in the box itself, which stands open and empty there | `box_opened` |
+| Phone (built 2026-12-19; passcode 2026-12-28) | Six-digit passcode pad (`PasscodePad`); codes can be entered at any time; the right one opens it whether or not he has found it | The day their baby was supposed to be born, MMDDYY (`phone_code`, placeholder; found in the box, not built yet) | `phone_unlocked` |
 | Police call (built 2026-12-19, reworked 2026-12-21/23) | Emergency in the phonebook of the unlocked phone, nothing to dial. The phone comes up in his hand ("Connected"); R puts it down and up again while the call stays on (up, he cannot look round; down, it is at his ear, its bottom just in view at the bottom right; user 2026-12-23). When the call ends it is put down. The dispatcher asks three questions, he answers each with R, phone up or down, and each answer is a noise the killer comes to check. Unanswered, the dispatcher asks again, louder. It always goes through, hidden too (the signal was removed 2026-12-23). The call goes on in the present, waiting. | None | `police_called` |
 
 Store the answers in one `puzzle_data.tres` resource so they can change without touching code. The box password and the rest of the box's contents are still open in the lore; a placeholder is fine for the graybox.
@@ -217,7 +217,7 @@ Store the answers in one `puzzle_data.tres` resource so they can change without 
 | Room | Size (m) | Graybox contents |
 | --- | --- | --- |
 | Master bedroom | 3.6 x 4.8 | Bed, built-in wardrobe with hidden space, dresser, mirror behind the wardrobe's false back, nightstand, balcony slider |
-| Nursery | 3.4 x 3.6 | Crib, ritual circle decal, box (past: locked, holds the cult bible; present: open, empty except the password), wardrobe, locked door |
+| Nursery | 3.4 x 3.6 | Crib, ritual circle decal, box (past: locked, holds the cult bible; present: open, empty except the signs scratched inside the lid), wardrobe, locked door |
 | Bathroom | 2 x 3.6 | Shower, toilet, vanity, door that never locks |
 | Kitchen | 3 x 4.8 | L counter, island, fridge, calendar on wall |
 | Hallway | 5.4 x 1.2 | Linen cabinet |

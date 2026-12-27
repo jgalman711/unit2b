@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_data")
-box_password = "1104"
-phone_pattern = PackedInt32Array(1, 2, 3, 6, 9, 8, 7, 4, 5)
+box_combination = Array[String](["moon", "eye", "candle", "spiral"])
+phone_code = "110419"

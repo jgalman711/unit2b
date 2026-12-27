@@ -14,6 +14,11 @@ extends StaticBody3D
 ## does to it changes anything.
 
 const SHUT_FLAG := "ceiling_hatch_shut"
+## Act 1 is over (user, 2026-12-28): he has screwed the panel shut that night and
+## come back to the present (her head tilted differently). From then on she is in
+## the nursery that night, at the crib, its door open (past_overlay.gd,
+## condo_layout.gd PAST_OPEN). Knowledge, so the past knows it too.
+const ACT2_KNOWN := "act2_started"
 
 ## The screws: how far they hang below the panel, loose and tightened.
 const SCREW_LOOSE_Y := -0.031
@@ -29,7 +34,10 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	Events.flag_changed.connect(func(_flag: String, _value: Variant) -> void: _update())
-	Events.timeline_changed.connect(func(_timeline: int) -> void: _update())
+	Events.timeline_changed.connect(func(timeline: int) -> void:
+		_update()
+		if timeline == GameState.Timeline.PRESENT and is_shut():
+			GameState.learn(ACT2_KNOWN))
 	_update()
 
 

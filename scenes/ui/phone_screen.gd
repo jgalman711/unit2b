@@ -1,19 +1,19 @@
 class_name PhoneScreen
 extends PanelContainer
 ## His wife's phone: its signal at the top right, the time, and a page under it. Locked, how many messages
-## and missed calls there are and the pattern it wants. Unlocked: home, the phonebook with its one number, and the
+## and missed calls there are, and its passcode pad. Unlocked: home, the phonebook with its one number, and the
 ## messages.
 
 signal emergency_pressed
 
 const SIZE := Vector2(430, 860)
 const TIME_TEXT := "9:47"
-const PATTERN_TEXT := "Draw pattern to unlock"
+const PASSCODE_TEXT := "Enter passcode"
 const FAINT := Color(1, 1, 1, 0.6)
 const WHITE := Color(1, 1, 1, 0.95)
 const EMERGENCY_COLOUR := Color(0.62, 0.1, 0.1)
 
-var pad: PatternPad
+var pad: PasscodePad
 var _bars: HBoxContainer
 var _notices: VBoxContainer
 var _page: VBoxContainer
@@ -62,9 +62,9 @@ func show_notices(text: String) -> void:
 	_notices = _make_column(8)
 	_page.add_child(_notices)
 	_add_boxes(_notices, text)
-	pad = PatternPad.new()
+	_page.add_child(_label(PASSCODE_TEXT, 22, FAINT))
+	pad = PasscodePad.new()
 	_page.add_child(pad)
-	_page.add_child(_label(PATTERN_TEXT, 22, FAINT))
 
 
 func show_home(phone: PhoneText) -> void:

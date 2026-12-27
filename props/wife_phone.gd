@@ -1,8 +1,9 @@
 class_name WifePhone
 extends Letter
-## His wife's phone; `letter` is a PhoneText. Locked with a pattern, which is the
-## cult's sign, on the cover of their book (CultBox). He can draw at any time;
-## the right one opens it whether or not he has seen the sign. Unlocked that
+## His wife's phone; `letter` is a PhoneText. Locked with a six-digit passcode
+## (`PuzzleData.phone_code`, the day their baby was supposed to be born; user
+## 2026-12-28). He can try codes at any time; the right one opens it whether or
+## not he has found it. Unlocked that
 ## night, it is unlocked in the present too. From the present no call goes
 ## through; that night, with the killer in the unit, he can call the police
 ## (scenes/act2/police_call.gd).
@@ -66,11 +67,8 @@ func is_unlocked() -> bool:
 	return GameState.get_flag(UNLOCKED_FLAG, false)
 
 
-## The sign says nothing about where to begin: drawn from either end it is right.
-func unlock(pattern: PackedInt32Array) -> bool:
-	var backwards := pattern.duplicate()
-	backwards.reverse()
-	if pattern != puzzles.phone_pattern and backwards != puzzles.phone_pattern:
+func unlock(code: String) -> bool:
+	if code != puzzles.phone_code:
 		return false
 	GameState.set_flag(UNLOCKED_FLAG, true)
 	return true
