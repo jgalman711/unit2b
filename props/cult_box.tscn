@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://dialogue/lines/act1_box.tres" id="3_look"]
 [ext_resource type="Resource" path="res://dialogue/letters/cult_book.tres" id="4_book"]
 [ext_resource type="Texture2D" path="res://props/cult_book_cover.svg" id="5_cover"]
+[ext_resource type="Script" path="res://props/letter.gd" id="6_letter"]
+[ext_resource type="Resource" path="res://dialogue/letters/box_diary.tres" id="7_diary"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_box"]
 albedo_color = Color(0.22, 0.42, 0.95, 1)
@@ -52,6 +54,20 @@ roughness = 0.8
 [sub_resource type="PlaneMesh" id="Mesh_cover"]
 material = SubResource("Mat_cover")
 size = Vector2(0.22, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_book"]
+size = Vector3(0.22, 0.16, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_diary"]
+albedo_color = Color(0.55, 0.38, 0.38, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_diary"]
+material = SubResource("Mat_diary")
+size = Vector3(0.16, 0.035, 0.22)
+
+[sub_resource type="BoxShape3D" id="Shape_diary"]
+size = Vector3(0.16, 0.16, 0.22)
 
 [node name="Box" type="StaticBody3D"]
 editor_description = "0.5 x 0.35 m, its front towards +x, the lid hinged at the back."
@@ -105,9 +121,18 @@ modulate = Color(0.95, 0.93, 0.85, 1)
 pixel_size = 0.00065
 shaded = true
 
-[node name="Book" type="Node3D" parent="."]
+[node name="Book" type="StaticBody3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.24, 0)
-editor_description = "The cult's bible, only in the past (cult_box.gd). Its top turned to the box's back, so it reads the right way round from the front."
+editor_description = "The cult's bible, only in the past (cult_box.gd). Its top turned to the box's back, so it reads the right way round from the front. Its collider reaches above the box's, so a look from above finds it (cult_box.gd sets its layer)."
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("6_letter")
+letter = ExtResource("4_book")
+prompt = "Look at the book"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Book"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("Shape_book")
 
 [node name="Pages" type="MeshInstance3D" parent="Book"]
 mesh = SubResource("Mesh_book")
@@ -116,6 +141,32 @@ mesh = SubResource("Mesh_book")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_cover")
+
+[node name="Diary" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.2079, 0, 0.9781, 0, 1, 0, -0.9781, 0, -0.2079, 0.07, 0.29, 0.015)
+editor_description = "Her diary, lying on the cult's book, only in the past (cult_box.gd; dialogue/letters/box_diary.tres). Its collider reaches above the book's."
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("6_letter")
+letter = ExtResource("7_diary")
+prompt = "Read her diary"
+learns = "birthday_known"
+
+[node name="Cover" type="MeshInstance3D" parent="Diary"]
+mesh = SubResource("Mesh_diary")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Diary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("Shape_diary")
+
+[node name="Label" type="Label3D" parent="Diary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(0.45, 0.59, 0.97, 1)
+text = "Diary"
+font_size = 24
+outline_size = 8
 
 [node name="Face" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.5, 0)

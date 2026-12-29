@@ -32,6 +32,15 @@ const CALL_START := 7
 const WAIT_START := 8
 ## Act 3: back in the present after that night, she alive (act3.gd).
 const ACT3_PART := 9
+## For testing (user, 2026-12-28): the new Act 2's opening. Act 1 is over (the
+## ceiling panel shut), she stands at the nursery crib that night, and he is
+## there, in the past. Act 2 has no part of its own yet: the nursery search (3)
+## runs on.
+const ACT2_OPENING := 10
+## For testing (user, 2026-12-28): the same, but that night he has taken the
+## nursery key and hidden it in the tin box behind the wardrobe; he starts in the
+## present, in front of the wardrobe, to take it out and open the nursery.
+const ACT2_KEY_HIDDEN := 11
 ## The checkpoint saved as each part starts (user, 2026-12-23).
 const CHECKPOINTS := {1: "homecoming", 2: "first_trip", BREAK_IN_PART: "power_cut"}
 ## Saved once the police are on their way, as soon as he is not being chased.
@@ -179,6 +188,17 @@ func _begin(part: int) -> void:
 			_start_part(BREAK_IN_PART)
 		ACT3_PART:
 			_start_act3()
+		ACT2_OPENING, ACT2_KEY_HIDDEN:
+			_set_homecoming_done()
+			_set_first_trip_done()
+			_set_act1_ended()
+			if part == ACT2_KEY_HIDDEN:
+				GameState.set_flag(NurseryKey.TAKEN_FLAG, true)
+				GameState.set_flag(NurseryKey.HIDDEN_FLAG, true)
+				_enter(GameState.Timeline.PRESENT, _mirror_start)
+			else:
+				_enter(GameState.Timeline.PAST, _mirror_start)
+			_start_part(LAST_PART)
 		_:
 			_set_homecoming_done()
 			_set_first_trip_done()
@@ -206,7 +226,8 @@ static func _configured_part() -> int:
 		return ACT3_PART
 	if act == 2:
 		var part := int(config.get_value("start", "part", BREAK_IN_PART))
-		return part if part in [HUNT_PART, LOCKPICK_START, CALL_START, WAIT_START] else BREAK_IN_PART
+		return part if part in [HUNT_PART, LOCKPICK_START, CALL_START, WAIT_START, ACT2_OPENING, ACT2_KEY_HIDDEN] \
+				else BREAK_IN_PART
 	return clampi(int(config.get_value("start", "part", 1)), 1, LAST_PART)
 
 
@@ -361,6 +382,19 @@ func _set_first_trip_done() -> void:
 	GameState.learn(AncientMirror.FOUND)
 	GameState.set_flag(Door.FRONT_LOCKED_FLAG, true)
 	GameState.store_player_position(GameState.Timeline.PAST, _mirror_start.global_position, _mirror_start.global_rotation.y)
+
+
+## How Act 1 ends now (user, 2026-12-28): the front door and both balcony
+## windows locked, the ceiling panel screwed shut with the screwdriver, and he has
+## seen her still dead with her head tilted: Act 2 has begun.
+func _set_act1_ended() -> void:
+	GameState.set_timeline(GameState.Timeline.PAST)
+	for window: String in [EntryWindow.LIVING, EntryWindow.BEDROOM]:
+		GameState.set_flag("%s_locked" % window, true)
+	GameState.set_flag(KitchenCabinet.TAKEN_FLAG, true)
+	GameState.set_flag(CeilingHatch.SHUT_FLAG, true)
+	GameState.learn(NurserySearch.STILL_DEAD)
+	GameState.learn(CeilingHatch.ACT2_KNOWN)
 
 
 ## What Act 1 leaves behind: everything locked, she has gone down to the delivery lounge, and the

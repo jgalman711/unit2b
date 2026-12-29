@@ -8,5 +8,5 @@ extends Resource
 @export var box_combination: Array[String] = []
 ## Her phone's passcode, six digits (user, 2026-12-28; replaces the pattern): the
 ## day their baby was supposed to be born, month, day, year (MMDDYY). The date is
-## a placeholder. He finds it in the box (user 2026-12-28; not built yet).
+## a placeholder. It is the last page of her diary in the box (box_diary.tres): change both together.
 @export var phone_code := ""

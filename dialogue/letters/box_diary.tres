@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="LetterText" format=3]
+
+[ext_resource type="Script" path="res://dialogue/letter_text.gd" id="1_letter"]
+
+[resource]
+script = ExtResource("1_letter")
+id = "box_diary"
+is_draft = true
+pages = PackedStringArray("March 2
+
+Two lines. I took three more tests to be sure, and he laughed at me for crying over every one of them.
+
+He has already started measuring the small room for a crib. I told him it's far too early. He's measuring anyway.
+
+I have never been this happy. I'm writing it down so I never forget it.", "June 19
+
+It's a girl. We painted the small room yellow all weekend, and he got more paint on me than on the walls.
+
+June 27
+
+There was blood this morning. At the hospital they couldn't find her heartbeat.
+
+They let me hold her. She was so small.
+
+I don't know how to write the rest.", "We don't talk any more. He leaves for work before I wake up and comes home after I've gone to bed. I sit in her room.
+
+The people from the support group listened. They never once told me to move on.
+
+Tonight they told me what nobody else would. She isn't gone. There is a way to bring her back, if I want it enough.
+
+I want it more than anything.", "11 · 04 · 19
+
+The day she should have been born.")

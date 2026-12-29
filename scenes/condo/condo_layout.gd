@@ -69,6 +69,11 @@ const PRESENT_AJAR := {"nursery_door": "nursery_unlocked"}
 ## crib, its door left open (user, 2026-12-28). Must match CeilingHatch.ACT2_KNOWN.
 const PAST_OPEN := {"nursery_door": "act2_started"}
 
+## Doors he can unlock in the present with a key (Door.key_flag): the flag that
+## says he has it there. The nursery's: hidden that night in the tin box behind
+## the wardrobe, taken from it in the present (NurseryKey, user 2026-12-28).
+const KEY_DOORS := {"nursery_door": "nursery_key_taken_present"}
+
 ## The front door's peephole: height above the floor.
 const PEEPHOLE_HEIGHT := 1.5
 
@@ -158,6 +163,9 @@ const FURNITURE := [
 	{"name": "Crib", "rect": [0.3, 0.3, 0.9, 0.6], "h": 1.0, "kind": "structure"},
 	{"name": "Box", "rect": [0.15, 2.95, 0.5, 0.35], "h": 0.4, "kind": "interact",
 		"scene": "res://props/cult_box.tscn"},
+	# Against the south wall, beside the door: she leaves the nursery key on it
+	# that night in Act 2 (NurseryKey, user 2026-12-28).
+	{"name": "Cabinet", "rect": [1.45, 3.05, 0.55, 0.45], "h": 0.85, "kind": "structure"},
 	{"name": "Nursery wardrobe", "rect": [2.85, 0.2, 0.5, 1.8], "h": 2.0, "kind": "hide"},
 	# Bathroom
 	{"name": "Shower", "rect": [3.5, 0.1, 1.8, 0.9], "h": 0.12, "kind": "structure"},
@@ -177,6 +185,10 @@ const FURNITURE := [
 	{"name": "Dresser", "rect": [8.5, 0.4, 0.5, 1.0], "h": 0.8, "kind": "structure"},
 	{"name": "Ancient mirror", "rect": [11.41, 0.085, 0.3, 0.08], "base": 1.2, "h": 0.5, "kind": "interact",
 		"gone_flag": "mirror_taken", "script": "res://props/ancient_mirror.gd"},
+	# On the floor of the hidden space, under the mirror: where he hides the
+	# nursery key that night for the present (user, 2026-12-28).
+	{"name": "Tin box", "rect": [11.6, 0.1, 0.26, 0.18], "h": 0.12, "kind": "interact",
+		"script": "res://props/key_box.gd", "msg": "I can put items in here."},
 	{"name": "Master bed", "rect": [8.6, 2.38, 2.0, 1.5], "h": 0.55, "kind": "hide"},
 	{"name": "Nightstand", "rect": [11.42, 4.3, 0.45, 0.4], "h": 0.6, "kind": "interact",
 		"scene": "res://props/nightstand.tscn"},

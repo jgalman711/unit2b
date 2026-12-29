@@ -3,8 +3,11 @@ extends StaticBody3D
 ## The box in the nursery. In the present it stands open and empty, with its
 ## combination scratched inside the lid, signs (`Open/Scratches`): once he has
 ## looked in there he knows it (`PASSWORD_KNOWN`). In the past it is locked until
-## he turns its dial of signs to them in order (DialLockView; user 2026-12-28). Inside lies the cult's bible; the sign on its
-## cover is the cult's sign (`SIGN_KNOWN`).
+## he turns its dial of signs to them in order (DialLockView; user 2026-12-28).
+## Inside lies the cult's bible (`Book`; the sign on its cover is the cult's
+## sign, `SIGN_KNOWN`) with her diary on it (`Diary`, user 2026-12-28: the baby,
+## the loss, the cult's promise, and the day she should have been born, her
+## phone's passcode). Both are `Letter`s, there only that night once it is open.
 
 const OPENED_FLAG := "box_opened"
 const PASSWORD_KNOWN := "box_password_known"
@@ -18,7 +21,8 @@ const SIGN_KNOWN := "cult_sign_known"
 
 @onready var _open: Node3D = $Open
 @onready var _closed: Node3D = $Closed
-@onready var _book: Node3D = $Book
+@onready var _book: CollisionObject3D = $Book
+@onready var _diary: CollisionObject3D = $Diary
 @onready var _face: Marker3D = $Face
 
 
@@ -47,15 +51,14 @@ func get_prompt() -> String:
 		return ""
 	if not is_open():
 		return "Box (locked)"
-	return "Look at the book" if _has_book() else "Look in the box"
+	# That night what is in it is what he looks at (Book, Diary).
+	return "" if _has_book() else "Look in the box"
 
 
 func interact(_player: Node) -> void:
 	if not is_open():
 		Events.dial_lock_opened.emit(self)
-	elif _has_book():
-		Events.letter_opened.emit(book)
-	else:
+	elif not _has_book():
 		Dialogue.converse(look_lines, _face)
 
 
@@ -96,4 +99,6 @@ func _has_book() -> bool:
 func _update() -> void:
 	_open.visible = is_open()
 	_closed.visible = not is_open()
-	_book.visible = _has_book()
+	for thing: CollisionObject3D in [_book, _diary]:
+		thing.visible = _has_book()
+		thing.collision_layer = 2 if _has_book() else 0

@@ -204,6 +204,7 @@ func _build_door(o: Array) -> void:
 	door.set("width", width)
 	door.set("present_ajar_flag", Layout.PRESENT_AJAR.get(o[0], ""))
 	door.set("past_open_known", Layout.PAST_OPEN.get(o[0], ""))
+	door.set("key_flag", Layout.KEY_DOORS.get(o[0], ""))
 	if o[5] == "front":
 		door.set("usable_flag", "front_door_usable")
 		door.set("refuse_message", "I can't leave yet.")

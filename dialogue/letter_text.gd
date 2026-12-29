@@ -7,5 +7,7 @@ extends Resource
 ## True while the wording is a placeholder the lore bible has not settled.
 @export var is_draft := true
 @export_multiline var text := ""
+## More than one page (her diary in the box): read in turn in place of `text`.
+@export_multiline var pages: PackedStringArray = []
 ## Shown instead of writing on paper, e.g. the cover of a book.
 @export var picture: Texture2D

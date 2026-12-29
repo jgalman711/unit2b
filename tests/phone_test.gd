@@ -131,15 +131,9 @@ func _run() -> void:
 	await frames(40)
 	check(player.can_act() and not view.visible, "the same key puts it away")
 
-	# What she tried to do.
+	# What she tried to do. (Her diary is in the box, user 2026-12-28.)
 	var nursery = main.get_node("PastOverlay/Nursery")
-	await aim(Vector3(1.0, 0, 2.8), nursery.get_node("Diary").global_position)
-	check(player._prompt == "Read the diary", "her diary is in the nursery (got '%s')" % player._prompt)
-	player._focused.interact(player)
-	await frames(40)
-	check(letter.visible and letter._text.text.contains("my daughter"), "she tried to bring their daughter back")
-	press("interact")
-	await frames(40)
+	check(not nursery.has_node("Diary"), "no diary on the nursery floor")
 	for thing in ["Dress", "Bowl"]:
 		await aim(Vector3(2.2, 0, 2.35), nursery.get_node(thing).global_position)
 		check(player._focused == nursery.get_node(thing), "he can look at the ritual: %s" % thing)
@@ -172,8 +166,37 @@ func _run() -> void:
 		await frames(20)
 	await frames(60)
 	check(gs.get_flag("box_opened") and not lock.visible and player.can_act(), "the signs from the present open it")
-	check(box.get_node("Book").visible and box.get_node("Open").visible, "the cult's book lies inside")
-	check(player._prompt == "Look at the book", "he can look at it (got '%s')" % player._prompt)
+	check(box.get_node("Book").visible and box.get_node("Diary").visible and box.get_node("Open").visible, "the cult's book lies inside, her diary on it")
+
+	# Her diary: four pages, the last the day the baby should have been born.
+	await aim(Vector3(1.0, 0, 2.95), box.to_global(Vector3(0.07, 0.42, 0.015)))
+	check(player._prompt == "Read her diary", "he can read her diary (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	await frames(40)
+	var diary = box.get_node("Diary").letter
+	check(letter.visible and diary.pages.size() == 4 and letter._text.text == diary.pages[0] and letter._page_number.text == "1 / 4", "it opens on its first page")
+	check(letter._text.text.contains("Two lines") and diary.pages[1].contains("heartbeat") and diary.pages[2].contains("bring her back"), "the baby, the loss, the cult's promise")
+	press("move_right")
+	await frames(5)
+	check(letter._text.text == diary.pages[1], "D turns the page")
+	press("move_left")
+	await frames(5)
+	check(letter._text.text == diary.pages[0], "A turns back")
+	for i in 3:
+		letter.turn(1)
+	var digits := ""
+	for c in letter._text.text.split("\n")[0]:
+		if c >= "0" and c <= "9": digits += c
+	check(letter._text.text == diary.pages[3] and digits == passcode, "the last page: the day she should have been born, the passcode")
+	letter.turn(1)
+	check(letter._text.text == diary.pages[3], "and no further")
+	press("interact")
+	await frames(40)
+	check(not letter.visible and gs.knows("birthday_known"), "E puts it down")
+
+	# The cult's book, under it.
+	await aim(Vector3(1.0, 0, 2.95), box.to_global(Vector3(-0.11, 0.38, 0)))
+	check(player._prompt == "Look at the book", "he can look at the book (got '%s')" % player._prompt)
 	player._focused.interact(player)
 	await frames(40)
 	check(letter.visible and letter._picture.visible and not letter._paper.visible, "its cover, with the sign")

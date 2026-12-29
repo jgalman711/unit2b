@@ -44,6 +44,10 @@ signal tried_locked
 ## until he moves it there (Act 2: she has left the nursery open, user
 ## 2026-12-28). The present is not touched. Empty = never.
 @export var past_open_known := ""
+## In the present, while this GameState flag is true he has its key (the
+## nursery's, NurseryKey): locked, he can unlock it with it (`<id>_key_unlocked`,
+## set in the present). Empty = no key.
+@export var key_flag := ""
 @export var ajar_angle_deg := 25.0
 ## Along the wall from the hinge, in metres.
 @export var width := 0.8
@@ -75,7 +79,7 @@ func is_locked() -> bool:
 			and GameState.get_flag(past_locked_flag, false):
 		return true
 	return unlock_flag != "" and not GameState.get_flag(unlock_flag, false) and not _open_in_present() \
-			and not _open_in_past()
+			and not _open_in_past() and not GameState.get_flag(_key_unlocked_flag(), false)
 
 
 ## The middle of the doorway, on the floor.
@@ -101,7 +105,7 @@ func get_prompt() -> String:
 	if not is_usable():
 		return label
 	if is_locked():
-		return "%s (locked)" % label
+		return "Unlock the " + label.to_lower() if _can_unlock() else "%s (locked)" % label
 	return ("Close " if is_open() else "Open ") + label.to_lower()
 
 
@@ -119,6 +123,9 @@ func interact(_player: Node) -> void:
 		Events.message_shown.emit(refuse_message)
 		return
 	if is_locked():
+		if _can_unlock():
+			GameState.set_flag(_key_unlocked_flag(), true)
+			return
 		Events.message_shown.emit("It's locked.")
 		tried_locked.emit()
 		return
@@ -152,6 +159,16 @@ func _moved_flag() -> String:
 	return "%s_moved" % door_id
 
 
+func _key_unlocked_flag() -> String:
+	return "%s_key_unlocked" % door_id
+
+
+## He has its key here, in the present.
+func _can_unlock() -> bool:
+	return key_flag != "" and GameState.timeline == GameState.Timeline.PRESENT \
+			and GameState.get_flag(key_flag, false)
+
+
 ## Whether it stands open in the past once it was left open (past_open_known; open until he moves it).
 func _past_open_flag() -> String:
 	return "%s_open_past" % door_id
@@ -176,7 +193,7 @@ func _target_angle() -> float:
 
 
 func _on_flag_changed(flag_name: String, _value: Variant) -> void:
-	if flag_name in [_open_flag(), _moved_flag(), _past_open_flag(), present_ajar_flag]:
+	if flag_name in [_open_flag(), _moved_flag(), _past_open_flag(), present_ajar_flag, _key_unlocked_flag()]:
 		_swing()
 
 
