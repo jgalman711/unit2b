@@ -1,20 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/npc/wife.tscn" id="1_wife"]
+[ext_resource type="PackedScene" path="res://scenes/npc/killer.tscn" id="1_her"]
 [ext_resource type="Script" path="res://props/door_keypad.gd" id="2_keypad"]
-[ext_resource type="Script" path="res://props/hide_spot.gd" id="3_seat"]
-[ext_resource type="Script" path="res://props/ancient_mirror.gd" id="4_mirror"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_mirror"]
-albedo_color = Color(0.22, 0.42, 0.95, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="Mesh_mirror"]
-material = SubResource("Mat_mirror")
-size = Vector3(0.15, 0.02, 0.25)
-
-[sub_resource type="BoxShape3D" id="Shape_mirror"]
-size = Vector3(0.25, 0.1, 0.35)
+[ext_resource type="Script" path="res://props/stash.gd" id="3_stash"]
+[ext_resource type="Script" path="res://props/letter.gd" id="4_letter"]
+[ext_resource type="Resource" path="res://dialogue/letters/act3_purchase_order.tres" id="5_order"]
+[ext_resource type="Script" path="res://props/noise_maker.gd" id="6_noise"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_alarm.tres" id="7_alarm"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_tap.tres" id="8_tap"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_keypad"]
 albedo_color = Color(0.22, 0.42, 0.95, 1)
@@ -27,44 +20,176 @@ size = Vector3(0.09, 0.14, 0.03)
 [sub_resource type="BoxShape3D" id="Shape_keypad"]
 size = Vector3(0.2, 0.25, 0.1)
 
+[sub_resource type="StandardMaterial3D" id="Mat_drawer"]
+albedo_color = Color(0.22, 0.42, 0.95, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_drawer_front"]
+material = SubResource("Mat_drawer")
+size = Vector3(0.5, 0.15, 0.02)
+
+[sub_resource type="BoxShape3D" id="Shape_drawer"]
+size = Vector3(0.5, 0.16, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="Mat_tray"]
+albedo_color = Color(0.35, 0.27, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_tray"]
+material = SubResource("Mat_tray")
+size = Vector3(0.46, 0.02, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.93, 0.92, 0.88, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_paper"]
+material = SubResource("Mat_paper")
+size = Vector3(0.21, 0.003, 0.28)
+
+[sub_resource type="BoxShape3D" id="Shape_paper"]
+size = Vector3(0.3, 0.08, 0.3)
+
 [node name="Act3Present" type="Node3D"]
-editor_description = "Act 3's present (act3.gd): she is alive, in the kitchen, watching him."
+editor_description = "Act 3's present (act3.gd; the finale, user 2026-12-30): she hunts him through the unit; the front door's keypad, and the purchase order with its code in the TV console's drawer."
 
-[node name="Wife" parent="." instance=ExtResource("1_wife")]
-editor_description = "Behind the kitchen counter, where she stands at the start of Act 1 (user, 2026-12-23); seen from his place on the sofa through the kitchen opening."
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.55, 0, 1.15)
+[node name="Her" parent="." instance=ExtResource("1_her")]
+editor_description = "The wife, hunting him (act3.gd, Hunt): a placeholder, the killer's figure in her colour (act3.gd _dress); placed by the script."
 
-[node name="Seat" type="StaticBody3D" parent="."]
-editor_description = "Where he wakes on the sofa in Act 3: its right side, so he sees her in the kitchen (user, 2026-12-23). Not a hiding place: nothing points at it; E stands him up."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.5, 8.5)
-collision_layer = 0
-collision_mask = 0
-script = ExtResource("3_seat")
-hide_at = Vector3(6.5, 0, 8.5)
-eye = 1.15
-look_at = Vector3(6.55, 0, 1.15)
-leave_at = Vector3(6.5, 0, 7.75)
-hide_prompt = ""
-leave_text = "Stand up"
-needs_flag = "never"
-killer_opens = false
+[node name="Way" type="Node3D" parent="."]
+editor_description = "Her ways for the hunt (hunt.gd): Roam as in past_overlay.tscn's KillerWay; Hunt and ToFrontDoor are empty (she roams from the start)."
 
-[node name="Mirror" type="StaticBody3D" parent="."]
-editor_description = "The mirror, still on the nursery crib where she put it the day after, in plain sight (user, 2026-12-24). He wakes without it."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.02, 0.6)
-collision_layer = 2
-script = ExtResource("4_mirror")
-label = "Mirror"
-gone_flag = "mirror_taken"
+[node name="Hunt" type="Node3D" parent="Way"]
 
-[node name="Mesh" type="MeshInstance3D" parent="Mirror"]
-mesh = SubResource("Mesh_mirror")
+[node name="ToFrontDoor" type="Node3D" parent="Way"]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Mirror"]
-shape = SubResource("Shape_mirror")
+[node name="Roam" type="Node3D" parent="Way"]
+
+[node name="Hall" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 4.25)
+metadata/links = PackedStringArray("HallWest", "HallBath")
+
+[node name="HallWest" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 4.25)
+metadata/links = PackedStringArray("Foyer")
+
+[node name="HallBath" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 4.25)
+metadata/links = PackedStringArray("BathIn", "HallEast")
+
+[node name="BathIn" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 2.6)
+metadata/action = "look"
+metadata/face = Vector3(4.4, 0, 0.5)
+
+[node name="HallEast" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 4.2)
+metadata/links = PackedStringArray("KitchenWest")
+
+[node name="KitchenWest" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0, 4.2)
+metadata/links = PackedStringArray("IslandNorth", "KitchenIn")
+
+[node name="IslandNorth" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0, 1.95)
+metadata/links = PackedStringArray("ByFridge")
+metadata/action = "look"
+metadata/face = Vector3(6.9, 0, 0.4)
+
+[node name="ByFridge" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0, 1.95)
+metadata/links = PackedStringArray("IslandEast")
+
+[node name="IslandEast" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 0, 2.7)
+metadata/links = PackedStringArray("KitchenIn")
+
+[node name="KitchenIn" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 4.2)
+metadata/links = PackedStringArray("KitchenWay")
+metadata/action = "look"
+metadata/face = Vector3(6.9, 0, 2.7)
+
+[node name="KitchenWay" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 5.6)
+metadata/links = PackedStringArray("MasterDoor", "LivingEast")
+
+[node name="MasterDoor" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 5.5)
+metadata/links = PackedStringArray("MasterIn", "DiningNorth")
+
+[node name="MasterIn" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 4.3)
+metadata/links = PackedStringArray("BedFoot")
+
+[node name="BedFoot" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 4.3)
+metadata/links = PackedStringArray("ByWardrobe")
+metadata/action = "look"
+metadata/face = Vector3(9.5, 0, 3.0)
+
+[node name="ByWardrobe" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 2.1)
+metadata/action = "look"
+metadata/face = Vector3(9.5, 0, 2.0)
+
+[node name="DiningNorth" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0, 5.5)
+metadata/links = PackedStringArray("DiningEast")
+
+[node name="DiningEast" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0, 7.3)
+metadata/links = PackedStringArray("DiningSouth")
+metadata/action = "look"
+metadata/face = Vector3(12.5, 0, 7.0)
+
+[node name="DiningSouth" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0, 7.9)
+metadata/action = "look"
+metadata/face = Vector3(7.7, 0, 8.3)
+
+[node name="SofaEast" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0, 7.3)
+metadata/links = PackedStringArray("LivingEast")
+metadata/action = "look"
+metadata/face = Vector3(7.0, 0, 8.6)
+
+[node name="LivingEast" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 6.1)
+metadata/links = PackedStringArray("SofaFront")
+
+[node name="SofaFront" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 6.1)
+metadata/links = PackedStringArray("LivingNorthWest")
+metadata/action = "look"
+metadata/face = Vector3(5.6, 0, 8.5)
+
+[node name="LivingNorthWest" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 6.2)
+metadata/links = PackedStringArray("LivingWest")
+
+[node name="LivingWest" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 7.2)
+metadata/links = PackedStringArray("FoyerMid")
+
+[node name="FoyerMid" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 7.2)
+metadata/links = PackedStringArray("Foyer")
+metadata/action = "look"
+metadata/face = Vector3(0.4, 0, 5.9)
+
+[node name="Foyer" type="Marker3D" parent="Way/Roam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 5.4)
+
+[node name="ByDoor" type="Marker3D" parent="Way/Roam"]
+editor_description = "Right inside the front door, her back to it (user, 2026-12-30: she always comes back to the door and the living room; HuntData.guard_points)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 8.3)
+metadata/links = PackedStringArray("FoyerMid")
+metadata/action = "look"
+metadata/face = Vector3(2.6, 0, 6.6)
 
 [node name="Keypad" type="StaticBody3D" parent="."]
-editor_description = "The front door's keypad (user, 2026-12-24): she had it put in after the day after; the code is in her messages that day. Its code is set from Act3Data.door_code."
+editor_description = "The front door's keypad (user, 2026-12-24): she had it put in the morning after she ordered it; the code is on her purchase order in the TV console drawer (user, 2026-12-30). Its code is set from Act3Data.door_code."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.3, 8.9)
 collision_layer = 2
 script = ExtResource("2_keypad")
@@ -75,3 +200,69 @@ mesh = SubResource("Mesh_keypad")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Keypad"]
 shape = SubResource("Shape_keypad")
+
+[node name="Drawer" type="StaticBody3D" parent="."]
+editor_description = "The TV console's drawer, with her purchase order in it (Stash; user 2026-12-30: the order is hidden). Opening it makes a noise she hears."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.32, 5.22)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("3_stash")
+label = "Drawer"
+opened_flag = "console_drawer_open"
+noise = 5.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Drawer"]
+shape = SubResource("Shape_drawer")
+
+[node name="Front" type="MeshInstance3D" parent="Drawer"]
+mesh = SubResource("Mesh_drawer_front")
+
+[node name="Inside" type="Node3D" parent="Drawer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
+
+[node name="Tray" type="MeshInstance3D" parent="Drawer/Inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, -0.13)
+mesh = SubResource("Mesh_tray")
+
+[node name="PurchaseOrder" type="StaticBody3D" parent="Drawer/Inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, -0.13)
+editor_description = "Her purchase order for the keypad, two days ago: the code (Act3Data.door_code)."
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("4_letter")
+letter = ExtResource("5_order")
+prompt = "Read the purchase order"
+learns = "door_code_known"
+
+[node name="Mesh" type="MeshInstance3D" parent="Drawer/Inside/PurchaseOrder"]
+mesh = SubResource("Mesh_paper")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Drawer/Inside/PurchaseOrder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+shape = SubResource("Shape_paper")
+
+[node name="AlarmClock" type="StaticBody3D" parent="."]
+editor_description = "On the bedroom nightstand, on batteries (the power is out): set, it rings after a few seconds, which draws her there (NoiseMaker; user 2026-12-30)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.58, 0.6, 4.62)
+script = ExtResource("6_noise")
+caption = ExtResource("7_alarm")
+delay = 6.0
+duration = 12.0
+interval = 1.0
+radius = 10.0
+stand_offset = Vector3(-0.48, 0, -0.07)
+
+[node name="KitchenTap" type="StaticBody3D" parent="."]
+editor_description = "The kitchen tap: water runs at once, until she (or he) turns it off (NoiseMaker; user 2026-12-30)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.9, 0.3)
+script = ExtResource("6_noise")
+label = "Tap"
+start_prompt = "Turn on the tap"
+caption = ExtResource("8_tap")
+delay = 0.0
+duration = 0.0
+interval = 1.5
+radius = 8.0
+stand_offset = Vector3(0, 0, 0.7)
+size = Vector3(0.05, 0.25, 0.2)
+colour = Color(0.25, 0.45, 0.9, 1)

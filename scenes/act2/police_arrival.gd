@@ -112,7 +112,7 @@ func _ending() -> void:
 	wife.global_position = data.wife_at
 	wife.rotation = Vector3.ZERO
 	wife.look_at(Vector3(data.stand_at.x, data.wife_at.y, data.stand_at.z), Vector3.UP)
-	_set_arm(wife, 0.0)
+	set_arm(wife, 0.0)
 	wife.visible = true
 	_player.watch(killer.get_node("Figure/Head"))
 	await _fade(0.0)
@@ -122,7 +122,7 @@ func _ending() -> void:
 	await _swing(wife, 160.0, 95.0, 0.12)
 	Dialogue.play(data.stab_lines)
 	await _wait(0.4)
-	_set_arm(wife, 20.0)
+	set_arm(wife, 20.0)
 	await killer.fall(data.fall_time)
 	_player.watch(wife.get_node("Head"))
 	await _wait(data.stare_time)
@@ -155,7 +155,12 @@ func _ending() -> void:
 
 ## The wife in the cutscene (past_overlay.tscn), with a knife in her right hand.
 func _wife() -> Node3D:
-	var wife := _hunt.killer().get_parent().get_node("WifeReturns") as Node3D
+	return with_knife(_hunt.killer().get_parent().get_node("WifeReturns") as Node3D)
+
+
+## The placeholder wife (wife_figure.tscn) with a knife in her right hand; also
+## the binding's end (BindingScene).
+static func with_knife(wife: Node3D) -> Node3D:
 	var arm := wife.get_node("ArmR") as Node3D
 	if not arm.has_node("Knife"):
 		var knife := MeshInstance3D.new()
@@ -173,7 +178,7 @@ func _wife() -> Node3D:
 
 
 ## Her right arm, raised forward this many degrees.
-func _set_arm(wife: Node3D, degrees: float) -> void:
+static func set_arm(wife: Node3D, degrees: float) -> void:
 	var arm := wife.get_node("ArmR") as Node3D
 	var angle := deg_to_rad(degrees)
 	arm.rotation.x = angle
@@ -182,7 +187,7 @@ func _set_arm(wife: Node3D, degrees: float) -> void:
 
 func _swing(wife: Node3D, from: float, to: float, time: float) -> void:
 	var tween := create_tween()
-	tween.tween_method(func(degrees: float) -> void: _set_arm(wife, degrees), from, to, time)
+	tween.tween_method(func(degrees: float) -> void: set_arm(wife, degrees), from, to, time)
 	await tween.finished
 
 

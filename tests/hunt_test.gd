@@ -98,10 +98,10 @@ func _run() -> void:
 	check("[Metal scratches inside a lock.]" in said, "he picks it")
 	check(not said.any(func(t): return "knocks" in t), "no knock before that")
 
-	# Meanwhile in the present: still locked.
+	# Meanwhile in the present: everything was locked, so the killer came through its ceiling: ajar.
 	Engine.time_scale = 1.0
 	await travel()
-	check(gs.timeline == gs.Timeline.PRESENT and nursery.is_locked() and absf(nursery._slab.rotation.y) < 0.02, "in the present the nursery is still shut and locked")
+	check(gs.timeline == gs.Timeline.PRESENT and not nursery.is_locked(), "in the present the nursery stands ajar: the killer came through its ceiling")
 	await travel()
 	Engine.time_scale = 4.0
 
@@ -131,7 +131,7 @@ func _run() -> void:
 	var overlay = main.get_node("PresentOverlay")
 	check(overlay.get_node("Ransacked").is_visible_in_tree() and not main.get_node("PastOverlay/CultShelf").is_visible_in_tree(), "the nursery is ransacked")
 	check(not nursery.is_locked() and not nursery.is_open() and absf(nursery._slab.rotation.y - deg_to_rad(25.0)) < 0.02, "its door is unlocked now, and stands open by a gap")
-	check(overlay.get_node("Ransacked/Symbol").is_visible_in_tree() and not main.get_node("PastOverlay/Nursery").is_visible_in_tree(), "what is left of the cult's things is there")
+	check(not overlay.get_node("Ransacked/Symbol").is_visible_in_tree() and overlay.get_node("Ransacked/Shelf").is_visible_in_tree() and not main.get_node("PastOverlay/Nursery").is_visible_in_tree(), "the killer took the cult's things; the shelf is left")
 	await aim(Vector3(2.6, 0, 4.4), nursery.centre() + Vector3(0.1, 1.2, -0.05))
 	check(player._prompt == "Open nursery door", "he can open it (got '%s')" % player._prompt)
 	nursery.interact(player)

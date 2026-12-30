@@ -23,6 +23,9 @@ signal call_phone_toggled
 signal call_prompt_changed(text: String)
 ## A key the player has to press now, shown where the call's prompt is ("" = none).
 signal key_hint_changed(text: String)
+## Hidden, he holds his breath (Space, Act 3): how much he has left (0 to 1),
+## and whether he is holding it now.
+signal breath_changed(amount: float, holding: bool)
 ## Something the killer can hear, as far as `radius` metres, through walls.
 signal noise_made(at: Vector3, radius: float)
 signal siren_started

@@ -128,7 +128,7 @@ collision_layer = 0
 collision_mask = 0
 script = ExtResource("6_letter")
 letter = ExtResource("4_book")
-prompt = "Look at the book"
+prompt = "Read the book"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Book"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)

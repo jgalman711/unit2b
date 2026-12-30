@@ -3,10 +3,11 @@ extends Node3D
 ## locked the front door that night (the dining-room place was dropped, user
 ## 2026-12-21: her body is to change pose with his progress instead, not decided
 ## yet); then a balcony window stands open (entry_window.gd). If he locked both
-## of those too, nothing is forced: the killer came down through the bathroom
+## of those too, nothing is forced: the killer came down through the nursery
 ## ceiling (ceiling_hatch.gd; the window glass and the neighbor's note were
-## dropped, user 2026-12-28). Once he has screwed that panel shut that night, her
-## head lies tilted differently (`HEAD_TILT`), the first change in her body.
+## dropped, user 2026-12-28). Then her head lies tilted differently
+## (`HEAD_TILT`), the first change in her body, and the cult's things are gone
+## from the nursery (`OCCULT`: he took them; the shelf and the box stay).
 ##
 ## Once she has left the unit that night (`Wife.LEFT_FLAG`), she lies by the
 ## front door instead, the torn-open package beside her, and her phone lies where
@@ -17,7 +18,11 @@ extends Node3D
 @onready var _at_door: Node3D = $AtDoor
 @onready var _phone: WifePhone = $Phone
 
-## Her head on the sofa once the ceiling panel is shut (user, 2026-12-28): turned
+## What the killer takes from the nursery when he comes through the ceiling.
+const OCCULT := ["Page1", "Page2", "Page3", "Page4", "Symbol", "Candle1", "Candle2", "Candle3", "Candle4",
+		"Candle5", "Candle6", "Dress", "Bowl"]
+
+## Her head on the sofa once the killer came through the ceiling (user, 2026-12-28): turned
 ## about her neck (in the body's own space, degrees about x, y, z), the other way
 ## from before. Head, hair and the point looked at turn together.
 const NECK := Vector3(-0.1, 0.58, 0.03)
@@ -55,7 +60,10 @@ func _update() -> void:
 	var place := _place()
 	for each: Node3D in [_at_sofa, _at_door]:
 		_set_here(each, each == place)
-	_tilt_head(CeilingHatch.is_shut())
+	var through := CeilingHatch.locked_out()
+	_tilt_head(through)
+	for item: String in OCCULT:
+		_set_here(get_node("Ransacked/" + item), not through)
 	_set_here(_phone, _wife_left() and not WifePhone.is_taken(GameState.Timeline.PRESENT))
 
 
@@ -75,6 +83,5 @@ func _set_here(node: Node3D, here: bool) -> void:
 
 
 func _on_flag_changed(flag_name: String, _value: Variant) -> void:
-	if flag_name.ends_with("_locked") or flag_name in [Wife.LEFT_FLAG, WifePhone.TAKEN_FLAGS[GameState.Timeline.PRESENT],
-			CeilingHatch.SHUT_FLAG]:
+	if flag_name.ends_with("_locked") or flag_name in [Wife.LEFT_FLAG, WifePhone.TAKEN_FLAGS[GameState.Timeline.PRESENT]]:
 		_update()

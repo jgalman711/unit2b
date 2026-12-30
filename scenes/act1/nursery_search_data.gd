@@ -4,6 +4,9 @@ extends Resource
 
 ## The same as after the warning (first_trip_data.tres).
 @export var objective := ""
+## Under it once he has looked at the ceiling the killer came through
+## (CeilingHatch.ACT2_KNOWN; user, 2026-12-28).
+@export var catch_objective := ""
 
 @export_group("Her body")
 ## When he has seen her still dead (no line, user 2026-12-21); see Player.sees().

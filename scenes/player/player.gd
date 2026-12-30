@@ -33,6 +33,15 @@ const HIDDEN_LOOK := 75.0
 @export var stand_eye := 1.6
 @export var crouch_eye := 0.9
 
+@export_group("Breath")
+## Hidden, he can hold his breath (hold_breath, Space; Act 3: she listens
+## outside his hiding place, hunt.gd): this long, then he gasps for air, a noise
+## this far; he can hold it again once he has his breath back.
+@export var breath_time := 6.0
+@export var breath_back_time := 4.0
+@export var gasp_noise := 4.0
+@export var gasp_text := "You gasp for air."
+
 @export_group("Conversation")
 ## How fast the camera turns to the speaker; higher is faster.
 @export var talk_turn_speed := 6.0
@@ -52,6 +61,10 @@ var _at_ear := false
 var _ear_tween: Tween
 ## Where he is hiding; null = not hiding.
 var hiding: HideSpot = null
+var holding_breath := false
+## 1 = full, 0 = out.
+var breath := 1.0
+var _winded := false
 var sprinting := false
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -245,6 +258,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_interact_pause = maxf(0.0, _interact_pause - delta)
+	_update_breath(delta)
 	_set_ear_phone(on_call and not _phone_up)
 	var weight := 1.0 - exp(-talk_turn_speed * delta)
 	_camera.fov = lerpf(_camera.fov, _normal_fov if _talk_face == null else talk_fov, weight)
@@ -269,6 +283,25 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	_update_focus()
+
+
+func _update_breath(delta: float) -> void:
+	var was := breath
+	var was_holding := holding_breath
+	holding_breath = hiding != null and can_act() and not _winded and Input.is_action_pressed("hold_breath")
+	if holding_breath:
+		breath = maxf(0.0, breath - delta / breath_time)
+		if breath <= 0.0:
+			holding_breath = false
+			_winded = true
+			Events.noise_made.emit(global_position, gasp_noise)
+			Events.message_shown.emit(gasp_text)
+	else:
+		breath = minf(1.0, breath + delta / breath_back_time)
+		if breath >= 1.0:
+			_winded = false
+	if breath != was or holding_breath != was_holding:
+		Events.breath_changed.emit(breath, holding_breath)
 
 
 ## In the intro he has it too, but that one is the intro's own.

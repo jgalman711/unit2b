@@ -4,7 +4,8 @@ extends Control
 ## One with `pages` is read a page at a time: D or → turns to the next, A or ←
 ## back (shown beside the page, "← A" and "D →", faint where there is no more;
 ## user 2026-12-28); a click reads on too (on the last page it puts it down), and
-## E puts it down.
+## E puts it down. A `picture` with `pages` is the first page, a cover. Turning
+## to a page in `page_learns` teaches what it names.
 
 const PAPER_WIDTH := 820.0
 const PAPER_COLOUR := Color(0.91, 0.87, 0.77)
@@ -47,7 +48,7 @@ func _init() -> void:
 	_picture = TextureRect.new()
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(_picture)
+	_picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_paper = PanelContainer.new()
 	_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
@@ -61,6 +62,7 @@ func _init() -> void:
 	column.add_child(row)
 	_back = _turn_label("←  A")
 	row.add_child(_back)
+	row.add_child(_picture)
 	row.add_child(_paper)
 	_next = _turn_label("D  →")
 	row.add_child(_next)
@@ -104,7 +106,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _letter == null:
 		return
-	if _pages().size() > 1:
+	if _count() > 1:
 		if event.is_action_pressed("move_right") or (event is InputEventKey and event.pressed
 				and event.physical_keycode == KEY_RIGHT):
 			get_viewport().set_input_as_handled()
@@ -122,7 +124,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	# A click reads on; E puts it down.
-	if event is InputEventMouseButton and _page < _pages().size() - 1:
+	if event is InputEventMouseButton and _page < _count() - 1:
 		turn(1)
 	else:
 		close()
@@ -130,7 +132,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## To the next page (1) or back (-1), if there is one.
 func turn(by: int) -> void:
-	_page = clampi(_page + by, 0, _pages().size() - 1)
+	_page = clampi(_page + by, 0, _count() - 1)
 	_show_page()
 
 
@@ -138,9 +140,24 @@ func _pages() -> PackedStringArray:
 	return _letter.pages if not _letter.pages.is_empty() else PackedStringArray([_letter.text])
 
 
+## A picture before its pages: the cover.
+func _has_cover() -> bool:
+	return _letter.picture != null and not _letter.pages.is_empty()
+
+
+func _count() -> int:
+	return _pages().size() + (1 if _has_cover() else 0)
+
+
 func _show_page() -> void:
-	var count := _pages().size()
-	_text.text = _pages()[_page]
+	var count := _count()
+	var on_picture := _letter.picture != null and (_letter.pages.is_empty() or _page == 0)
+	_picture.visible = on_picture
+	_paper.visible = not on_picture
+	if not on_picture:
+		_text.text = _pages()[_page - (1 if _has_cover() else 0)]
+	if _letter.page_learns.has(_page + 1):
+		GameState.learn(_letter.page_learns[_page + 1])
 	_page_number.visible = count > 1
 	_page_number.text = "%d / %d" % [_page + 1, count]
 	# Kept in place on one page too, so the paper stays in the middle.
@@ -161,8 +178,6 @@ func close() -> void:
 func _open(letter: LetterText) -> void:
 	_letter = letter
 	_age = 0.0
-	_paper.visible = letter.picture == null
-	_picture.visible = letter.picture != null
 	_picture.texture = letter.picture
 	_page = 0
 	_show_page()

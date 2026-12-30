@@ -26,7 +26,15 @@ func begin(player: Player, face: Node3D) -> void:
 	_player = player
 	_face = face
 	Events.flag_changed.connect(_on_flag_changed)
+	Events.learned.connect(_on_learned)
 	Objectives.set_objective(data.objective)
+	if GameState.knows(CeilingHatch.ACT2_KNOWN):
+		Objectives.set_sub(data.catch_objective)
+
+
+func _on_learned(key: String) -> void:
+	if key == CeilingHatch.ACT2_KNOWN:
+		Objectives.set_sub(data.catch_objective)
 
 
 ## Only runs on in the past: that night stands still while he is away.

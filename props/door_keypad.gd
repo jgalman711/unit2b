@@ -11,6 +11,13 @@ const UNLOCKED_FLAG := "front_door_code_entered"
 @export var code := ""
 @export var open_prompt := "Enter the code"
 @export var unlocked_message := "The lock clicks."
+## Each key beeps: a noise she hears this far (Events.noise_made; set by
+## act3.gd; user 2026-12-30). 0 = silent.
+@export var beep_noise := 0.0
+## Beeps closer together than this make one noise.
+@export var beep_every := 0.6
+
+var _last_beep := -1000.0
 
 ## He has gone to it (tried to get out).
 signal used
@@ -27,6 +34,15 @@ func interact(_player: Node) -> void:
 		return
 	used.emit()
 	Events.code_lock_opened.emit(self)
+
+
+## A key pressed (CodeLockView).
+func beep() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if beep_noise <= 0.0 or now - _last_beep < beep_every:
+		return
+	_last_beep = now
+	Events.noise_made.emit(global_position, beep_noise)
 
 
 func fits(entered: String) -> bool:

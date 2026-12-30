@@ -1,32 +1,33 @@
 class_name CeilingHatch
 extends StaticBody3D
-## The bathroom's ceiling access panel (user, 2026-12-28; built by
-## condo_shell.gd from condo_layout.gd CEILING_HATCH). Its screws are loose.
+## The nursery's ceiling access panel, over the cabinet (user, 2026-12-28; built
+## by condo_shell.gd from condo_layout.gd CEILING_HATCH).
 ##
-## Once the front door and both balcony windows are locked that night, the
-## killer comes in through the ceiling instead: in the present the panel is
-## pushed up out of its frame, with dust on the floor under it and a shoe print
-## on the toilet lid where he stepped down (`came_through()`). Nothing is forced.
+## Locking the front door and both balcony windows that night does not save her:
+## the killer comes in through the ceiling instead (`came_through()`). Then in
+## the present the panel hangs down from its frame, with dust under it and a
+## shoe print on the cabinet he stepped down on; the nursery door stands ajar
+## (`NURSERY_UNLOCKED`, set in the present only), the cult's things are gone
+## from the nursery and her head lies tilted differently (present_overlay.gd).
+## Nothing he can do closes it.
 ##
-## In the past, with the screwdriver from a kitchen cabinet (KitchenCabinet), he can tighten
-## its screws: `SHUT_FLAG`. Then in the present it is shut, and she lies a little
-## differently (present_overlay.gd). Only that night: in the present nothing he
-## does to it changes anything.
+## Looking at it there he understands (`LOOK_LINES`): he has to catch the
+## killer. That ends Act 1 (`ACT2_KNOWN`) and adds the sub-objective "Find a way
+## to catch the killer" (NurserySearch).
 
-const SHUT_FLAG := "ceiling_hatch_shut"
-## Act 1 is over (user, 2026-12-28): he has screwed the panel shut that night and
-## come back to the present (her head tilted differently). From then on she is in
-## the nursery that night, at the crib, its door open (past_overlay.gd,
-## condo_layout.gd PAST_OPEN). Knowledge, so the past knows it too.
+## Act 2 has begun: he has looked at the ceiling the killer came through.
+## Knowledge, so the past knows it too.
 const ACT2_KNOWN := "act2_started"
-
-## The screws: how far they hang below the panel, loose and tightened.
-const SCREW_LOOSE_Y := -0.031
-const SCREW_TIGHT_Y := -0.024
+## Set in the present once the killer came through: the nursery door stands
+## ajar there (condo_layout.gd PRESENT_AJAR).
+const NURSERY_UNLOCKED := "nursery_unlocked"
+const LOOK_LINES := preload("res://dialogue/lines/act1_ceiling.tres")
+## Set that night when he comes down through it after the binding (BindingScene):
+## open in the past too.
+const DROPPED_FLAG := "ceiling_dropped"
 
 @onready var _panel: Node3D = $Panel
 @onready var _hole: Node3D = $Hole
-@onready var _screws: Node3D = $Screws
 @onready var _traces: Node3D = $Traces
 
 
@@ -34,48 +35,38 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	Events.flag_changed.connect(func(_flag: String, _value: Variant) -> void: _update())
-	Events.timeline_changed.connect(func(timeline: int) -> void:
-		_update()
-		if timeline == GameState.Timeline.PRESENT and is_shut():
+	Events.timeline_changed.connect(func(_timeline: int) -> void: _update())
+	Events.dialogue_finished.connect(func(id: String) -> void:
+		if id == LOOK_LINES.id:
 			GameState.learn(ACT2_KNOWN))
 	_update()
 
 
-static func is_shut() -> bool:
-	return GameState.get_flag(SHUT_FLAG, false)
+## Everything he can lock that night is locked, so the killer uses the ceiling.
+static func locked_out() -> bool:
+	return GameState.get_flag(Door.FRONT_LOCKED_FLAG, false) and EntryWindow.all_locked()
 
 
-## True in the present if the killer came down through it: everything else was
-## locked that night, and it was not screwed shut.
+## True in the present once the killer came down through it.
 static func came_through() -> bool:
-	return GameState.timeline == GameState.Timeline.PRESENT and GameState.get_flag(Door.FRONT_LOCKED_FLAG, false) \
-			and EntryWindow.all_locked() and not is_shut()
-
-
-func _can_tighten() -> bool:
-	return GameState.timeline == GameState.Timeline.PAST and not is_shut() and KitchenCabinet.has_screwdriver()
+	return GameState.timeline == GameState.Timeline.PRESENT and locked_out()
 
 
 func get_prompt() -> String:
-	if GameState.get_flag(LabelledProp.SILENT_FLAG, false) or came_through():
+	if GameState.get_flag(LabelledProp.SILENT_FLAG, false) or not came_through():
 		return ""
-	return "Tighten the screws" if _can_tighten() else "Ceiling panel"
+	return "Look at the ceiling"
 
 
 func interact(_player: Node) -> void:
-	if get_prompt() == "":
-		return
-	if _can_tighten():
-		GameState.set_flag(SHUT_FLAG, true)
-		return
-	Events.message_shown.emit("Screwed tight." if is_shut() else "The screws are loose.")
+	if get_prompt() != "":
+		Dialogue.play(LOOK_LINES)
 
 
 func _update() -> void:
-	var open := came_through()
+	var open: bool = came_through() or GameState.get_flag(DROPPED_FLAG, false)
 	_panel.visible = not open
-	_screws.visible = not open
 	_hole.visible = open
 	_traces.visible = open
-	for screw: Node3D in _screws.get_children():
-		screw.position.y = SCREW_TIGHT_Y if is_shut() else SCREW_LOOSE_Y
+	if came_through() and not GameState.get_flag(NURSERY_UNLOCKED, false):
+		GameState.set_flag(NURSERY_UNLOCKED, true)

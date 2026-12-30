@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/hunt.gd" id="1_script"]
+[ext_resource type="Resource" path="res://scenes/act3/act3_hunt_data.tres" id="2_data"]
+
+[node name="WifeHunt" type="Node"]
+editor_description = "Act 3: her hunt for him in the present (act3.gd sets its timeline). Act 2's hunt, without the police."
+script = ExtResource("1_script")
+data = ExtResource("2_data")

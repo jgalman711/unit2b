@@ -188,54 +188,43 @@ func _run() -> void:
 	player.place(Vector3(11.1, 0, 3.2), atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
 	await frames(10)
 	check(player._focused == latch and player._prompt == "Lock the balcony window", "he can lock that one too (got '%s')" % player._prompt)
+	var head = sofa.get_node("Figure/Head")
+	var head_before: Transform3D = head.transform
+	var ransacked = main.get_node("PresentOverlay/Ransacked")
+	check(ransacked.get_node("Candle1").visible and ransacked.get_node("Dress").visible and ransacked.get_node("Symbol").visible, "the cult's things lie about the present nursery")
 	player._focused.interact(player)
 	gs.set_timeline(gs.Timeline.PRESENT)
 	await frames(2)
 	check(not slider.is_broken() and not slider.is_open() and not bedroom.is_open() and slider.get_node("Panel/Pane").visible, "with both locked nothing is forced: both windows shut, the glass whole")
-	check(hatch.get_node("Hole").visible and not hatch.get_node("Panel").visible and hatch.get_node("Traces").visible and hatch.get_prompt() == "", "he came down through the bathroom ceiling: the panel pushed up, dust, a shoe print")
-	var head = sofa.get_node("Figure/Head")
-	var head_before: Transform3D = head.transform
-	check(sofa.is_visible_in_tree(), "she is still dead")
-
-	# The ceiling panel that night: loose screws; with the screwdriver he tightens them.
-	gs.set_timeline(gs.Timeline.PAST)
-	await frames(2)
-	check(hatch.get_node("Panel").visible and not hatch.get_node("Hole").visible and hatch.get_prompt() == "Ceiling panel", "that night the panel is in its place")
-	await aim(Vector3(4.3, 0, 2.6), hatch.global_position)
-	check(player._focused == hatch, "he can reach it from the bathroom floor (got '%s')" % player._prompt)
-	hatch.interact(player)
-	check(messages.back() == "The screws are loose." and not gs.get_flag("ceiling_hatch_shut"), "its screws are loose")
-	var cabinet = shell.get_node("Kitchen cabinet")
-	await aim(Vector3(7.0, 0, 1.7), cabinet.global_position)
-	check(player._focused == cabinet and player._prompt == "Open the cabinet", "a kitchen cabinet (got '%s')" % player._prompt)
-	player._focused.interact(player)
-	check(gs.get_flag("screwdriver_taken") and messages.back() == "A screwdriver." and cabinet.get_prompt() == "Kitchen cabinet", "he takes the screwdriver in it")
-	await aim(Vector3(4.3, 0, 2.6), hatch.global_position)
-	check(player._prompt == "Tighten the screws", "now he can tighten the screws (got '%s')" % player._prompt)
-	player._focused.interact(player)
-	check(gs.get_flag("ceiling_hatch_shut") and hatch.get_prompt() == "Ceiling panel", "the panel is screwed shut")
-	gs.set_timeline(gs.Timeline.PRESENT)
-	await frames(2)
-	check(hatch.get_node("Panel").visible and not hatch.get_node("Hole").visible and not hatch.get_node("Traces").visible, "in the present it is shut too")
+	check(hatch.get_node("Hole").visible and hatch.get_node("Hole/Hanging").visible and not hatch.get_node("Panel").visible and hatch.get_node("Traces").visible, "he came down through the nursery ceiling: the panel hangs down, dust, a shoe print on the cabinet")
 	check(sofa.is_visible_in_tree() and not head.transform.is_equal_approx(head_before), "she is still dead, her head tilted differently")
-	check(gs.knows("act2_started"), "that is the end of Act 1")
+	var gone := true
+	for item in ["Page1", "Symbol", "Candle1", "Candle6", "Dress", "Bowl"]:
+		gone = gone and not ransacked.get_node(item).visible
+	check(gone and ransacked.get_node("Shelf").visible, "the cult's things are gone from the nursery; the shelf stays")
 	var nursery = shell.get_node("nursery_door")
-	check(nursery.is_locked() and not nursery.is_open(), "the nursery is still locked in the present")
+	check(not nursery.is_locked() and nursery._target_angle() != 0.0, "the nursery door stands ajar in the present")
+	check(not gs.knows("act2_started"), "Act 1 is not over yet")
+	await aim(Vector3(1.7, 0, 2.2), hatch.global_position)
+	check(player._focused == hatch and player._prompt == "Look at the ceiling", "he can look at the ceiling from the nursery floor (got '%s')" % player._prompt)
+	player._focused.interact(player)
+	for i in 1500:
+		if gs.knows("act2_started"): break
+		await physics_frame
+	check(gs.knows("act2_started"), "once he has looked, Act 1 is over")
+	check(objectives.current == "Prevent the murder of your wife" and objectives.sub == "Find a way to catch the killer", "a sub-objective: find a way to catch the killer (got '%s' / '%s')" % [objectives.current, objectives.sub])
 
-	# Act 2 begins: that night she stands at the crib, the nursery door open.
+	# That night the panel is in its place; she stands still in the living room, the nursery locked.
 	gs.set_timeline(gs.Timeline.PAST)
 	await frames(2)
-	var crib: Vector3 = main.get_node("PastOverlay/AtCrib").global_position
-	check(wife.global_position.distance_to(crib) < 0.05, "she is in the nursery, at the crib")
+	check(hatch.get_node("Panel").visible and not hatch.get_node("Hole").visible and hatch.get_prompt() == "", "that night the panel is in its place, nothing to do with it")
+	var spot: Vector3 = main.get_node("PastOverlay/InLivingRoom").global_position
+	check(wife.global_position.distance_to(spot) < 0.05, "she stands in the living room")
 	check(wife.get_prompt() == "", "she says nothing")
-	check(nursery.is_open() and not nursery.is_locked(), "the nursery door stands open that night")
-	nursery.interact(player)
-	check(not nursery.is_open() and not nursery.is_locked(), "he can close it")
-	nursery.interact(player)
-	check(nursery.is_open(), "and open it again")
+	check(nursery.is_locked() and not nursery.is_open(), "the nursery is locked that night")
 	gs.set_timeline(gs.Timeline.PRESENT)
 	await frames(2)
-	check(nursery.is_locked() and not nursery.is_open(), "the present nursery stays locked")
+	check(not nursery.is_locked(), "the present nursery stays open")
 	gs.set_timeline(gs.Timeline.PAST)
 
 	# Past changes show in the present, not the other way round.

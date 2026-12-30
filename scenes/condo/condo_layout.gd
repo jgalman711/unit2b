@@ -60,19 +60,17 @@ const OPENINGS := [
 ]
 
 ## Doors that, in the present, are unlocked and stand ajar while a flag is true
-## (Door.present_ajar_flag). The nursery: once the killer has picked its lock that
-## night; he forgot to lock it again.
+## (Door.present_ajar_flag). The nursery: once he has locked everything that
+## night, the killer came down through its ceiling and left by its door
+## (CeilingHatch sets the flag in the present; user 2026-12-28). In the old,
+## unreachable Act 2: once the killer had picked its lock that night.
 const PRESENT_AJAR := {"nursery_door": "nursery_unlocked"}
 
-## Doors that, in the past, are unlocked and stand open once something is known
-## (Door.past_open_known). The nursery: Act 2 begins with her in there at the
-## crib, its door left open (user, 2026-12-28). Must match CeilingHatch.ACT2_KNOWN.
-const PAST_OPEN := {"nursery_door": "act2_started"}
+## Doors he can unlock that night with a key he has taken there: door id, the
+## key's flag (Door.key_flag). The nursery: she left its key in the kitchen once
+## Act 2 has begun (props/nursery_key.gd; user 2026-12-30).
+const KEY_DOORS := {"nursery_door": "nursery_key_taken"}
 
-## Doors he can unlock in the present with a key (Door.key_flag): the flag that
-## says he has it there. The nursery's: hidden that night in the tin box behind
-## the wardrobe, taken from it in the present (NurseryKey, user 2026-12-28).
-const KEY_DOORS := {"nursery_door": "nursery_key_taken_present"}
 
 ## The front door's peephole: height above the floor.
 const PEEPHOLE_HEIGHT := 1.5
@@ -163,8 +161,8 @@ const FURNITURE := [
 	{"name": "Crib", "rect": [0.3, 0.3, 0.9, 0.6], "h": 1.0, "kind": "structure"},
 	{"name": "Box", "rect": [0.15, 2.95, 0.5, 0.35], "h": 0.4, "kind": "interact",
 		"scene": "res://props/cult_box.tscn"},
-	# Against the south wall, beside the door: she leaves the nursery key on it
-	# that night in Act 2 (NurseryKey, user 2026-12-28).
+	# Against the south wall, beside the door, under the ceiling panel the killer
+	# comes down through (CEILING_HATCH; user 2026-12-28).
 	{"name": "Cabinet", "rect": [1.45, 3.05, 0.55, 0.45], "h": 0.85, "kind": "structure"},
 	{"name": "Nursery wardrobe", "rect": [2.85, 0.2, 0.5, 1.8], "h": 2.0, "kind": "hide"},
 	# Bathroom
@@ -175,9 +173,6 @@ const FURNITURE := [
 	{"name": "Counter", "rect": [5.5, 0.1, 2.8, 0.6], "h": 0.9, "kind": "structure"},
 	{"name": "Counter", "rect": [5.5, 0.7, 0.6, 0.8], "h": 0.9, "kind": "structure"},
 	{"name": "Fridge", "rect": [7.6, 0.8, 0.7, 0.7], "h": 1.8, "kind": "structure"},
-	# The cabinet door under the counter with the screwdriver in it (user, 2026-12-28).
-	{"name": "Kitchen cabinet", "rect": [6.75, 0.7, 0.5, 0.025], "base": 0.12, "h": 0.66, "kind": "interact",
-		"script": "res://props/kitchen_cabinet.gd"},
 	{"name": "Kitchen island", "rect": [6.3, 2.3, 1.2, 0.8], "h": 0.9, "kind": "hide"},
 	{"name": "Calendar", "rect": [6.65, 0.08, 0.5, 0.03], "base": 1.3, "h": 0.6, "kind": "interact",
 		"msg": "The calendar. Drawings made in the past show in the present. (M3)"},
@@ -185,10 +180,6 @@ const FURNITURE := [
 	{"name": "Dresser", "rect": [8.5, 0.4, 0.5, 1.0], "h": 0.8, "kind": "structure"},
 	{"name": "Ancient mirror", "rect": [11.41, 0.085, 0.3, 0.08], "base": 1.2, "h": 0.5, "kind": "interact",
 		"gone_flag": "mirror_taken", "script": "res://props/ancient_mirror.gd"},
-	# On the floor of the hidden space, under the mirror: where he hides the
-	# nursery key that night for the present (user, 2026-12-28).
-	{"name": "Tin box", "rect": [11.6, 0.1, 0.26, 0.18], "h": 0.12, "kind": "interact",
-		"script": "res://props/key_box.gd", "msg": "I can put items in here."},
 	{"name": "Master bed", "rect": [8.6, 2.38, 2.0, 1.5], "h": 0.55, "kind": "hide"},
 	{"name": "Nightstand", "rect": [11.42, 4.3, 0.45, 0.4], "h": 0.6, "kind": "interact",
 		"scene": "res://props/nightstand.tscn"},
@@ -287,10 +278,10 @@ const LIGHT_SWITCHES := [
 	["living room light", 2.881, 5.82, "e", [7]],
 	["dining light", 2.881, 5.68, "e", [8]],
 ]
-## The bathroom's ceiling access panel (user, 2026-12-28; props/ceiling_hatch.gd):
-## x, y of its middle, its side. Over the toilet's end, where the killer steps
-## down; clear of the bathroom light.
-const CEILING_HATCH := [3.95, 1.75, 0.6]
+## The nursery's ceiling access panel (user, 2026-12-28; props/ceiling_hatch.gd):
+## x, y of its middle, its side. Over the cabinet by the door, which the killer
+## steps down on and climbs back up from; clear of the nursery light.
+const CEILING_HATCH := [1.72, 3.0, 0.6]
 
 ## Which switches are on to begin with, by scene (user, 2026-12-27): on only
 ## where someone is or has just been, the rest dark. That night (intro, Act 1,

@@ -4,7 +4,7 @@ extends SliderDoor
 ## past he can lock each with its latch (window_latch.gd). In the present the one
 ## he came by stands open: one not locked, he just slid that one open, the
 ## living-room one if both are. With both locked he did not come by either:
-## nothing is forced (user, 2026-12-28), he came through the bathroom ceiling
+## nothing is forced (user, 2026-12-28), he came through the nursery ceiling
 ## (CeilingHatch).
 ## In the past he still breaks the living-room glass in Act 2
 ## (scenes/act2/break_in.gd, to be reworked), which sets broken_flag(): from then

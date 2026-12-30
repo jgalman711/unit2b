@@ -32,15 +32,19 @@ const CALL_START := 7
 const WAIT_START := 8
 ## Act 3: back in the present after that night, she alive (act3.gd).
 const ACT3_PART := 9
-## For testing (user, 2026-12-28): the new Act 2's opening. Act 1 is over (the
-## ceiling panel shut), she stands at the nursery crib that night, and he is
-## there, in the past. Act 2 has no part of its own yet: the nursery search (3)
-## runs on.
+## For testing (user, 2026-12-28): the new Act 2's opening. Act 1 is over (he
+## has seen the ceiling the killer came through), she stands still in the living
+## room that night, and he is there, in the past. Act 2 has no part of its own
+## yet: the nursery search (3) runs on.
 const ACT2_OPENING := 10
-## For testing (user, 2026-12-28): the same, but that night he has taken the
-## nursery key and hidden it in the tin box behind the wardrobe; he starts in the
-## present, in front of the wardrobe, to take it out and open the nursery.
-const ACT2_KEY_HIDDEN := 11
+## For testing (user, 2026-12-30): the same, a little later: that night the
+## nursery is open, he has read the binding in the cult's book and has the
+## salt, and stands in the nursery by her circle, ready to alter it (the
+## binding's cutscene follows, BindingScene).
+const ACT2_BINDING := 11
+## Where he stands then, and the point he looks at (on the circle).
+const BINDING_AT := Vector3(1.0, 0.0, 2.7)
+const BINDING_LOOK := Vector3(1.45, 0.0, 1.9)
 ## The checkpoint saved as each part starts (user, 2026-12-23).
 const CHECKPOINTS := {1: "homecoming", 2: "first_trip", BREAK_IN_PART: "power_cut"}
 ## Saved once the police are on their way, as soon as he is not being chased.
@@ -58,6 +62,7 @@ const NurserySearchScene := preload("res://scenes/act1/nursery_search.tscn")
 const BreakInScene := preload("res://scenes/act2/break_in.tscn")
 const HuntScene := preload("res://scenes/act2/hunt.tscn")
 const AftermathScene := preload("res://scenes/act2/aftermath.tscn")
+const BindingSceneScene := preload("res://scenes/act2/binding_scene.tscn")
 const CondoLayout := preload("res://scenes/condo/condo_layout.gd")
 const Act3Scene := preload("res://scenes/act3/act3.tscn")
 const Act3PresentOverlay := preload("res://scenes/act3/act3_present.tscn")
@@ -101,6 +106,8 @@ var _part := 0
 var _part_node: Node = null
 ## What he finds once she has left (Aftermath), beside the parts.
 var _aftermath: Aftermath = null
+## The binding's end (BindingScene), beside the parts; waits for the circle.
+var _binding: BindingScene = null
 ## The part the game started with.
 var _first_part := 0
 var _travelling := false
@@ -153,6 +160,7 @@ func _ready() -> void:
 	if start_part < 0:
 		chase_on = _configured_chase()
 	_first_part = start_part if start_part >= 0 else _configured_part()
+	_start_binding()
 	_begin(_first_part)
 
 
@@ -188,16 +196,16 @@ func _begin(part: int) -> void:
 			_start_part(BREAK_IN_PART)
 		ACT3_PART:
 			_start_act3()
-		ACT2_OPENING, ACT2_KEY_HIDDEN:
+		ACT2_OPENING, ACT2_BINDING:
 			_set_homecoming_done()
 			_set_first_trip_done()
 			_set_act1_ended()
-			if part == ACT2_KEY_HIDDEN:
-				GameState.set_flag(NurseryKey.TAKEN_FLAG, true)
-				GameState.set_flag(NurseryKey.HIDDEN_FLAG, true)
-				_enter(GameState.Timeline.PRESENT, _mirror_start)
-			else:
-				_enter(GameState.Timeline.PAST, _mirror_start)
+			if part == ACT2_BINDING:
+				_set_binding_ready()
+			_enter(GameState.Timeline.PAST, _mirror_start)
+			if part == ACT2_BINDING:
+				var to := BINDING_LOOK - (BINDING_AT + Vector3.UP * _player.stand_eye)
+				_player.place(BINDING_AT, atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
 			_start_part(LAST_PART)
 		_:
 			_set_homecoming_done()
@@ -226,7 +234,7 @@ static func _configured_part() -> int:
 		return ACT3_PART
 	if act == 2:
 		var part := int(config.get_value("start", "part", BREAK_IN_PART))
-		return part if part in [HUNT_PART, LOCKPICK_START, CALL_START, WAIT_START, ACT2_OPENING, ACT2_KEY_HIDDEN] \
+		return part if part in [HUNT_PART, LOCKPICK_START, CALL_START, WAIT_START, ACT2_OPENING, ACT2_BINDING] \
 				else BREAK_IN_PART
 	return clampi(int(config.get_value("start", "part", 1)), 1, LAST_PART)
 
@@ -291,6 +299,14 @@ func _start_part(part: int) -> void:
 
 
 ## Once she has left the unit that night, for the rest of the game.
+func _start_binding() -> void:
+	if _binding != null or not play_story:
+		return
+	_binding = BindingSceneScene.instantiate()
+	add_child(_binding)
+	_binding.begin(_player)
+
+
 func _start_aftermath() -> void:
 	if _aftermath != null or not play_story:
 		return
@@ -324,12 +340,12 @@ func _travel_to_act3() -> void:
 	_travelling = false
 
 
-## Act 3 has its own present and past: everything of the first two acts goes.
-## That day she has locked the front door; the nursery stays unlocked; he still
-## wakes without the mirror: she hid it in the nursery crib that day, and in the
-## present it is still there (act3_present, act3_past).
+## Act 3, the finale: everything of the first two acts goes. Only its present
+## is played (user, 2026-12-30: no mirror, no trips); act3_past.tscn, the old
+## day after, is still built but never visited. The front door is locked by its
+## keypad.
 func _start_act3() -> void:
-	for old: Node in [_part_node, _aftermath, _intro] + _overlays.values():
+	for old: Node in [_part_node, _aftermath, _intro, _binding] + _overlays.values():
 		if old != null and is_instance_valid(old) and not old.is_queued_for_deletion():
 			if old.get_parent() == self:
 				remove_child(old)
@@ -337,6 +353,7 @@ func _start_act3() -> void:
 	_part_node = null
 	_aftermath = null
 	_intro = null
+	_binding = null
 	Dialogue.stop()
 	Objectives.clear()
 	_player.watch(null)
@@ -365,7 +382,7 @@ func _start_act3() -> void:
 	_save(ACT3_CHECKPOINT)
 	_part_node = Act3Scene.instantiate()
 	add_child(_part_node)
-	(_part_node as Act3).begin(_player, _overlays[GameState.Timeline.PRESENT], _overlays[GameState.Timeline.PAST], $CondoShell)
+	(_part_node as Act3).begin(_player, _overlays[GameState.Timeline.PRESENT], $CondoShell, chase_on)
 
 
 ## What his homecoming leaves behind, for starting after it.
@@ -385,16 +402,23 @@ func _set_first_trip_done() -> void:
 
 
 ## How Act 1 ends now (user, 2026-12-28): the front door and both balcony
-## windows locked, the ceiling panel screwed shut with the screwdriver, and he has
-## seen her still dead with her head tilted: Act 2 has begun.
+## windows locked, and in the present he has seen her still dead and the ceiling
+## the killer came through: Act 2 has begun.
 func _set_act1_ended() -> void:
 	GameState.set_timeline(GameState.Timeline.PAST)
 	for window: String in [EntryWindow.LIVING, EntryWindow.BEDROOM]:
 		GameState.set_flag("%s_locked" % window, true)
-	GameState.set_flag(KitchenCabinet.TAKEN_FLAG, true)
-	GameState.set_flag(CeilingHatch.SHUT_FLAG, true)
 	GameState.learn(NurserySearch.STILL_DEAD)
 	GameState.learn(CeilingHatch.ACT2_KNOWN)
+
+
+## For ACT2_BINDING: that night the nursery open with its key, the box opened,
+## the binding read, the salt taken.
+func _set_binding_ready() -> void:
+	for flag: String in ["nursery_key_taken", "nursery_unlocked", "nursery_door_open", "box_opened", RitualCircle.SALT_FLAG]:
+		GameState.set_flag(flag, true)
+	for known: String in [CultBox.SIGN_KNOWN, "birthday_known", RitualCircle.BINDING_KNOWN]:
+		GameState.learn(known)
 
 
 ## What Act 1 leaves behind: everything locked, she has gone down to the delivery lounge, and the
@@ -441,7 +465,7 @@ func _set_phone_ready() -> void:
 func _travel() -> void:
 	if _travelling or (_part_node is Homecoming and not (_part_node as Homecoming).may_travel()):
 		return
-	if _part_node is Hunt and GameState.get_flag(PoliceArrival.ACT_DONE_FLAG, false):
+	if GameState.get_flag(PoliceArrival.ACT_DONE_FLAG, false):
 		_travel_to_act3()
 		return
 	_travelling = true
@@ -459,8 +483,6 @@ func _travel() -> void:
 		_enter(GameState.Timeline.PRESENT, _mirror_start)
 	_player.hide_mirror()
 	_player.controls_enabled = false
-	if _part_node is Act3:
-		(_part_node as Act3).on_arrived(GameState.timeline)
 	# The first two parts end when he uses the mirror, the trip only once he has changed
 	# something that night.
 	var part_over: bool = _part < LAST_PART and not (_part_node is FirstTrip and not GameState.get_flag(Door.FRONT_LOCKED_FLAG, false))
@@ -488,8 +510,9 @@ func _die() -> void:
 	_dying = true
 	_player.controls_enabled = false
 	Dialogue.stop()
-	var text := (_part_node as Hunt).data.caught_text if _part_node is Hunt else ""
-	var hold: float = (_part_node as Hunt).data.caught_time if _part_node is Hunt else 1.0
+	var hunt := get_tree().get_first_node_in_group(Hunt.GROUP) as Hunt
+	var text := hunt.data.caught_text if hunt != null else ""
+	var hold: float = hunt.data.caught_time if hunt != null else 1.0
 	await _eyes.darken(death_fade_time)
 	_death_text.text = text
 	_death_text.visible = true
@@ -603,10 +626,10 @@ func _set_active(node: Node3D, active: bool) -> void:
 	node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 
 
-## On that night until the killer cuts it; on again in Act 3, in both.
+## On that night until the killer cuts it. Act 3's present is dark too: the
+## wire he cut was never fixed (user, 2026-12-30).
 func _update_power() -> void:
-	_set_power(GameState.get_flag(Act3.ACT_FLAG, false)
-			or (GameState.timeline == GameState.Timeline.PAST and not GameState.get_flag(POWER_CUT_FLAG, false)))
+	_set_power(GameState.timeline == GameState.Timeline.PAST and not GameState.get_flag(POWER_CUT_FLAG, false))
 
 
 ## The unit's own lights, each also by its switch (LightSwitch); the building's

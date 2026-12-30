@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_data")
 objective = "Prevent the murder of your wife"
+catch_objective = "Find a way to catch the killer"
 notice_distance = 2.6
 notice_angle = 40.0
 touch_distance = 0.9

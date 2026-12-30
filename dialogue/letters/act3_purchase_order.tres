@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LetterText" format=3]
+
+[ext_resource type="Script" path="res://dialogue/letter_text.gd" id="1_letter"]
+
+[resource]
+script = ExtResource("1_letter")
+id = "act3_purchase_order"
+is_draft = true
+text = "PURCHASE ORDER   No. 2B-0418
+Ordered: Monday, 11:42 PM
+
+Deliver to: Unit 1302
+
+1 × Keypad deadbolt, front door
+     Installation: next morning, 8:00 AM
+     Paid in full
+
+Your door code: 0 9 1 7
+Keep this code private. Do not share it with anyone in your household."

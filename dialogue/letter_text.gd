@@ -9,5 +9,9 @@ extends Resource
 @export_multiline var text := ""
 ## More than one page (her diary in the box): read in turn in place of `text`.
 @export_multiline var pages: PackedStringArray = []
-## Shown instead of writing on paper, e.g. the cover of a book.
+## Shown instead of writing on paper, e.g. the cover of a book. With `pages`
+## too, it is the first page (the cult's book, user 2026-12-30).
 @export var picture: Texture2D
+## What he knows once he has turned to a page: page number as shown (1 = the
+## first) to the key for GameState.learn().
+@export var page_learns: Dictionary[int, String] = {}

@@ -16,6 +16,8 @@ const SUBTITLE_WIDTH := 1100.0
 
 var _objectives: VBoxContainer
 var _current: Label
+## Objectives.sub, under the current one; its child, so it fades with it.
+var _sub: Label
 var _current_tween: Tween
 var _objective_layer: CanvasLayer
 ## How visible the objective was when the game was paused.
@@ -31,6 +33,8 @@ var _subtitle_hint: Label
 var _dot: ColorRect
 ## "Saving..." while a checkpoint is saved.
 var _saving: Label
+var _breath: ColorRect
+var _breath_fill: ColorRect
 var _saving_tween: Tween
 
 
@@ -48,6 +52,9 @@ func _ready() -> void:
 	_objective_layer.add_child(_objectives)
 	_current = _make_label(28, Color.WHITE)
 	_objectives.add_child(_current)
+	_sub = _make_label(22, Color(1, 1, 1, 0.85))
+	_sub.position = Vector2(24, 38)
+	_current.add_child(_sub)
 
 	var dot := ColorRect.new()
 	dot.color = Color(1, 1, 1, 0.75)
@@ -83,6 +90,7 @@ func _ready() -> void:
 	_band(_call_prompt, 0.62, 0.0)
 	root.add_child(_call_prompt)
 
+	_build_breath(root)
 	_build_subtitle(root)
 	root.add_child(LetterView.new())
 	root.add_child(CodeLockView.new())
@@ -145,6 +153,33 @@ func _build_subtitle(root: Control) -> void:
 	column.add_child(_subtitle_hint)
 
 
+## Holding his breath: a thin bar under the hint, emptying; shown until it is
+## full again.
+func _build_breath(root: Control) -> void:
+	_breath = ColorRect.new()
+	_breath.color = Color(1, 1, 1, 0.15)
+	_breath.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_breath.anchor_left = 0.5
+	_breath.anchor_right = 0.5
+	_breath.anchor_top = 0.66
+	_breath.anchor_bottom = 0.66
+	_breath.offset_left = -90.0
+	_breath.offset_right = 90.0
+	_breath.offset_top = 0.0
+	_breath.offset_bottom = 4.0
+	_breath.visible = false
+	root.add_child(_breath)
+	_breath_fill = ColorRect.new()
+	_breath_fill.color = Color(0.95, 0.92, 0.85, 0.85)
+	_breath_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_breath_fill.size = Vector2(180, 4)
+	_breath.add_child(_breath_fill)
+	Events.breath_changed.connect(func(amount: float, holding: bool) -> void:
+		_breath.visible = holding or amount < 1.0
+		_breath_fill.size.x = 180.0 * amount)
+	Events.player_died.connect(func() -> void: _breath.visible = false)
+
+
 func _show_saving() -> void:
 	if _saving_tween != null:
 		_saving_tween.kill()
@@ -188,6 +223,7 @@ func _on_objective_changed() -> void:
 		tween.tween_property(done, "modulate:a", 0.0, FADE_TIME)
 		tween.tween_callback(done.queue_free)
 	_current.text = Objectives.current
+	_sub.text = "- " + Objectives.sub if Objectives.sub != "" and Objectives.current != "" else ""
 	_current.modulate.a = 1.0
 	if _current_tween:
 		_current_tween.kill()

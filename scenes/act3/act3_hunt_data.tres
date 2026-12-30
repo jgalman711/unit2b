@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="HuntData" format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/hunt_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_spot_opened.tres" id="2_open"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_linger.tres" id="3_linger"]
+[ext_resource type="Resource" path="res://dialogue/lines/act3_remember.tres" id="4_remember"]
+
+[resource]
+script = ExtResource("1_data")
+look_time = 2.5
+door_time = 0.7
+investigate_speed = 2.2
+investigate_time = 3.0
+open_time = 1.5
+search_radius = 3.0
+spots_per_noise = 2
+roam_open_chance = 0.35
+bump_distance = 0.6
+open_lines = ExtResource("2_open")
+sight_angle = 90.0
+sight_distance = 8.0
+light_sight_angle = 360.0
+light_sight_distance = 14.0
+touch_distance = 1.0
+notice_time = 0.3
+run_speed = 4.0
+catch_distance = 0.8
+look_around_time = 3.0
+guard_points = Array[String](["ByDoor", "SofaFront"])
+guard_every = 2
+guard_time = 6.0
+linger_lines = ExtResource("3_linger")
+linger_distance = 2.0
+linger_chance = 0.6
+linger_cooldown = 25.0
+linger_min = 3.0
+linger_max = 4.5
+breath_grace = 1.2
+first_breath_grace = 2.0
+breath_hint = "[Space]  Hold your breath"
+linger_open_chance = 0.25
+remember_prefix = "she_found_you_in:"
+remember_lines = ExtResource("4_remember")
+level_speed = Array[float]([1.0, 1.15, 1.3, 1.45])
+level_open_chance = Array[float]([0.35, 0.5, 0.6, 0.7])
+caught_text = "She found you."
+caught_time = 2.5

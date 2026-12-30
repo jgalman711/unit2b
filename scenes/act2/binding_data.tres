@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BindingData" format=3]
+
+[ext_resource type="Script" path="res://scenes/act2/binding_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://scenes/act2/ending_data.tres" id="2_ending"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_ceiling_sounds.tres" id="3_ceiling"]
+[ext_resource type="Resource" path="res://dialogue/lines/act2_circle_nothing.tres" id="4_nothing"]
+
+[resource]
+script = ExtResource("1_data")
+ending = ExtResource("2_ending")
+ceiling_lines = ExtResource("3_ceiling")
+nothing_lines = ExtResource("4_nothing")

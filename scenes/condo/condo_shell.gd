@@ -203,7 +203,6 @@ func _build_door(o: Array) -> void:
 	door.set("unlock_flag", o[7])
 	door.set("width", width)
 	door.set("present_ajar_flag", Layout.PRESENT_AJAR.get(o[0], ""))
-	door.set("past_open_known", Layout.PAST_OPEN.get(o[0], ""))
 	door.set("key_flag", Layout.KEY_DOORS.get(o[0], ""))
 	if o[5] == "front":
 		door.set("usable_flag", "front_door_usable")
@@ -540,10 +539,10 @@ func _build_corridor_doors() -> void:
 		number.shaded = true
 
 
-## The bathroom's ceiling panel (props/ceiling_hatch.gd): the panel in its
-## frame, its four screws, the dark hole it leaves when pushed up, and what the
-## killer left coming down (dust under it, a shoe print on the toilet lid).
-## Interact layer only: it blocks nothing.
+## The nursery's ceiling panel (props/ceiling_hatch.gd): the panel in its
+## frame, and, once the killer has come through it, the open hole with the panel
+## hanging down from one edge, dust under it and his shoe print on the cabinet he
+## stepped down on (`Traces`).
 func _build_ceiling_hatch() -> void:
 	var h: Array = Layout.CEILING_HATCH
 	var side: float = h[2]
@@ -554,9 +553,9 @@ func _build_ceiling_hatch() -> void:
 	hatch.collision_mask = 0
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(side, 0.04, side)
+	box.size = Vector3(side, 0.1, side)
 	shape.shape = box
-	shape.position.y = -0.02
+	shape.position.y = -0.05
 	hatch.add_child(shape)
 	var panel := Node3D.new()
 	panel.name = "Panel"
@@ -570,30 +569,24 @@ func _build_ceiling_hatch() -> void:
 	hole.name = "Hole"
 	hatch.add_child(hole)
 	_visual_box(hole, Vector3(0.0, -0.004, 0.0), Vector3(side - 0.02, 0.004, side - 0.02), "hole")
-	var screws := Node3D.new()
-	screws.name = "Screws"
-	hatch.add_child(screws)
-	var inset := side / 2.0 - 0.05
-	for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		var screw := MeshInstance3D.new()
-		var head := CylinderMesh.new()
-		head.top_radius = 0.009
-		head.bottom_radius = 0.009
-		head.height = 0.012
-		head.material = _material("steel")
-		screw.mesh = head
-		screw.position = Vector3(corner.x * inset, CeilingHatchScript.SCREW_LOOSE_Y, corner.y * inset)
-		screws.add_child(screw)
+	# The panel hanging from its north edge, nearly straight down.
+	var hanging := Node3D.new()
+	hanging.name = "Hanging"
+	hanging.position = Vector3(0.0, -0.01, -(side - 0.02) / 2.0)
+	hanging.rotation.x = deg_to_rad(80.0)
+	hole.add_child(hanging)
+	_visual_box(hanging, Vector3(0.0, -0.01, (side - 0.02) / 2.0), Vector3(side - 0.02, 0.02, side - 0.02), "ceiling")
 	var traces := Node3D.new()
 	traces.name = "Traces"
 	hatch.add_child(traces)
 	var floor_y := -Layout.WALL_HEIGHT + 0.002
-	_visual_box(traces, Vector3(0.05, floor_y, 0.05), Vector3(0.55, 0.002, 0.45), "dust")
-	for bit in [Vector3(-0.2, 0, 0.25), Vector3(0.3, 0, -0.1), Vector3(0.15, 0, 0.32)]:
+	_visual_box(traces, Vector3(-0.35, floor_y, -0.1), Vector3(0.4, 0.002, 0.45), "dust")
+	for bit in [Vector3(-0.5, 0, 0.0), Vector3(-0.3, 0, -0.3), Vector3(-0.2, 0, 0.15)]:
 		_visual_box(traces, bit + Vector3(0, floor_y + 0.004, 0), Vector3(0.03, 0.008, 0.025), "dust")
-	# On the toilet lid (FURNITURE "Toilet", 0.75 high), where he stepped down.
-	var toilet := Vector3(3.85, 0.752, 1.72)
-	_visual_box(traces, toilet - hatch.position, Vector3(0.1, 0.002, 0.26), "scrape")
+	# On top of the cabinet (FURNITURE "Cabinet", 0.85 high), where he stepped down.
+	var cabinet_top := Vector3(1.68, 0.852, 3.28)
+	_visual_box(traces, cabinet_top - hatch.position, Vector3(0.1, 0.002, 0.26), "scrape")
+	_visual_box(traces, cabinet_top - hatch.position + Vector3(0.05, 0.0, -0.12), Vector3(0.3, 0.002, 0.2), "dust")
 	hatch.set_script(CeilingHatchScript)
 	add_child(hatch)
 

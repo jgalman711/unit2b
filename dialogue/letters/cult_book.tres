@@ -8,4 +8,22 @@ script = ExtResource("1_letter")
 id = "cult_book"
 is_draft = true
 text = ""
+pages = PackedStringArray("THE RETURNING
+
+What death has taken, the circle may give back.
+
+Lay what was theirs in the middle. Light the six around it. Fill the bowl, and call them by their name every night until they answer.", "THE BINDING
+
+For the one who turns from us, and for the one we send after him.
+
+Break the circle of returning with salt. Close it again with the blood of the one who asks.
+
+Whoever of us steps into it is held there, and cannot raise his hand.", "THE PRICE
+
+What the circle gives back, it is paid for.
+
+None who have given us their name are ever let go.")
 picture = ExtResource("2_cover")
+page_learns = Dictionary[int, String]({
+3: "binding_known"
+})

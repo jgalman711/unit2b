@@ -173,7 +173,7 @@ func _run() -> void:
 	check(overlay.body_face() == overlay.get_node("AtDoor/WifeBody/Face"), "and that is where to look at her")
 	check(overlay.get_node("AtDoor/WifeBody").get_node_or_null("Phone") == null and overlay.get_node("Phone").is_visible_in_tree(), "her phone is not in her hand but where she left it")
 	check(overlay.get_node("AtDoor/Package").is_visible_in_tree(), "the torn-open package beside her")
-	check(nursery.is_locked() and absf(nursery._slab.rotation.y) < 0.02, "the nursery is still locked: nobody has picked its lock yet")
+	check(not nursery.is_locked(), "the nursery stands ajar: with everything locked the killer came through its ceiling")
 	check(main.get_node_or_null("Aftermath") != null, "what he finds there is followed")
 	player.place(Vector3(1.6, 0, 5.4), 0.0)
 	await frames(5)

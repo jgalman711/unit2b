@@ -1,69 +1,51 @@
 class_name Act3Data
 extends Resource
-## Act 3's story values (act3.gd).
+## Act 3's story values (act3.gd; the finale, user 2026-12-30). Lines are drafts.
 
 @export_group("Arriving")
-## In seconds: the light the present opens on, the first time after that night,
-## fading.
+## In seconds: the light the present opens on, fading.
 @export var light_time := 2.5
+## Shown as it starts.
+@export var objective := "Get out of the unit"
+## He wakes hidden in here (a HideSpot in condo_layout.gd HIDING).
+@export var start_spot := "Coat closet"
 
 @export_group("Her")
-## Talking to her the day after: one conversation (no options, user 2026-12-24)
-## in which he learns who she is, and lets slip that he wants to get away from
-## her (never said outright). When it is over she gets up and goes to the master
-## bedroom (pot_lines).
-@export var day_after_lines: DialogueSequence
-## Talking to her in the present: the first time he is glad she is alive; after
-## that, `present_again_lines`.
-@export var present_lines: DialogueSequence
-@export var present_again_lines: DialogueSequence
-## Once he has tried the front door, talking to her in the present he asks for
-## the code: the day after is in the past. Then his thought, said in passing, and
-## after it, unless he has the mirror already, his objective is to find it
-## (user 2026-12-24).
-@export var mirror_hint_lines: DialogueSequence
-@export var that_day_lines: DialogueSequence
-@export var find_mirror_text := "Find the mirror"
-## How fast she turns to keep him in sight (higher = faster).
-@export var watch_turn := 4.0
+## Where she stands as he wakes, close to his hiding place, and the point she
+## faces.
+@export var start_at := Vector3(2.3, 0.0, 6.3)
+@export var start_face := Vector3(0.4, 0.0, 5.9)
+## What she says there, before she moves on (in passing).
+@export var opening_lines: DialogueSequence
+## Said now and then while she searches (one line at a time, at random), not
+## while she runs after him.
+@export var calls: DialogueSequence
+@export var call_every_min := 9.0
+@export var call_every_max := 16.0
+## Her placeholder (the killer's figure, in her colour).
+@export var colour := Color(0.45, 0.25, 0.6)
 
-@export_group("The day after")
-## Trying the front door that day before he has talked to her: he will not go
-## without that (said in passing; he never finds it locked that day, though it is).
-@export var leave_first_lines: DialogueSequence
-## The same, after she has asked him to check the pot, until he has.
-@export var watch_pot_lines: DialogueSequence
-## As she gets up after their talk, on her way to the master bedroom (said in
-## passing): would he check the pot.
-@export var pot_lines: DialogueSequence
-## The pot on the kitchen counter, looked at.
-@export var pot_message := "It's simmering."
+@export_group("Escalation")
+## She hunts harder (Hunt.escalate()) the first time each of these happens: a
+## flag set (the drawer opened), the keypad used, the first chase.
+@export var escalate_flags: Array[String] = ["console_drawer_open"]
+@export var escalate_on_keypad := true
+@export var escalate_on_chase := true
+## From this level on she says nothing any more (no calls).
+@export var silent_from := 2
 
-@export_group("Peeking")
-## Once she is at the front door, he in a room with its door open: in seconds,
-## how long before she peeks in at him round the doorway (once a visit, only
-## while he is not looking there); how long he sees her before she pulls back;
-## how long she peeks unseen at most.
-@export var peek_delay := 2.5
-@export var peek_hold := 0.5
-@export var peek_max := 8.0
-## How far she leans to show her head in the doorway, in degrees.
-@export var peek_lean := 28.0
-
-@export_group("The code")
-## The front door's code in the present. Draft (user, 2026-12-24: placeholder);
-## it is also in her messages, dialogue/letters/wife_phone_day_after.tres: change
-## both together.
+@export_group("The way out")
+## The front door's code, on her purchase order (dialogue/letters/
+## act3_purchase_order.tres): change both together. Draft.
 @export var door_code := "0917"
+## Each key of the keypad beeps, a noise she hears this far (DoorKeypad).
+@export var keypad_noise := 5.0
 
 @export_group("The end")
-## In seconds: the front door open, the corridor before him, before the blow.
-@export var door_hold := 1.2
-## The blow from behind: the screen cuts to black with it.
-@export var hit_lines: DialogueSequence
+## In seconds: the front door open, the corridor before him, before black.
+@export var door_hold := 1.5
 ## In seconds: black before the end text.
-@export var black_hold := 2.5
-## Draft (user, 2026-12-23: the end is the blow; what shows after it is open).
+@export var black_hold := 2.0
+## Draft (user, 2026-12-30: he escapes through the front door; what comes after
+## is open).
 @export var end_text := "The End"
-## How far behind him she stands when it comes, in metres.
-@export var behind := 0.7

@@ -134,7 +134,7 @@ func _run() -> void:
 	await frames(5)
 	check(main.has_node("Act3") and main._overlays[gs.Timeline.PRESENT].name == "Act3Present" and gs.timeline == gs.Timeline.PRESENT, "back in the present, Act 3's")
 	check(not main.has_node("Hunt") and not main.has_node("PastOverlay"), "nothing of that night is left")
-	check(player.controls_enabled and player.hiding != null and player.hiding.leave_text == "Stand up", "he sits on the sofa")
+	check(player.controls_enabled and player.hiding != null and player.hiding.name == "Coat closet", "he wakes hidden in the coat closet")
 
 	print("\n%d failure(s)" % fails)
 	quit(1 if fails else 0)

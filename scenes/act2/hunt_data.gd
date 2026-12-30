@@ -38,6 +38,9 @@ extends Resource
 @export var sight_distance := 12.0
 ## With the flashlight on he sees it from any side.
 @export var light_sight_angle := 360.0
+## How far he sees it from; 0 = sight_distance (Act 3, in the dark: she sees him
+## farther by his light than without it).
+@export var light_sight_distance := 0.0
 ## Closer than this he notices the player whichever way he faces.
 @export var touch_distance := 1.0
 ## How long the player has to be in sight before he gives chase.
@@ -54,6 +57,52 @@ extends Resource
 ## walks (2.4), and if the player runs, faster than his sprint (4.4).
 @export var final_walk_speed := 2.6
 @export var final_run_speed := 5.0
+
+@export_group("Guarding")
+## Roam markers (names) she keeps coming back to (Act 3, user 2026-12-30: the
+## front door and the living room): after every `guard_every` other places,
+## one of these. Empty = none.
+@export var guard_points: Array[String] = []
+@export var guard_every := 2
+## Standing at one of them, instead of look_time.
+@export var guard_time := 6.0
+
+@export_group("Close calls")
+## Act 3 (user, 2026-12-30): passing close by the spot the player hides in, she
+## stops outside it, says one of these and listens; null = never.
+@export var linger_lines: DialogueSequence
+## How near its way out she has to come, and the chance she stops there.
+@export var linger_distance := 2.0
+@export var linger_chance := 0.6
+## Not at the same spot again for this long.
+@export var linger_cooldown := 25.0
+## How long she listens, at random between these; under the player's
+## breath_time.
+@export var linger_min := 3.0
+@export var linger_max := 4.5
+## After her line, he has this long to hold his breath; breathing after it, or
+## gasping, she has him.
+@export var breath_grace := 1.2
+## The first time (as the act opens), longer.
+@export var first_breath_grace := 3.0
+## Shown while she listens.
+@export var breath_hint := "[Space]  Hold your breath"
+## Done listening, the chance she pulls it open anyway.
+@export var linger_open_chance := 0.25
+
+@export_group("Remembering")
+## Caught in a hiding spot, she remembers it (knowledge, so it outlives the
+## death): from then on she always opens it when she passes near, and after
+## listening there. Empty = she does not remember.
+@export var remember_prefix := ""
+## Said as she opens a spot she found him in before.
+@export var remember_lines: DialogueSequence
+
+@export_group("Escalation")
+## By level (Hunt.escalate(); the last one for any higher): her walking speed
+## (times Killer.WALK_SPEED, also times investigate_speed) and roam_open_chance.
+@export var level_speed: Array[float] = [1.0]
+@export var level_open_chance: Array[float] = []
 
 @export_group("The neighbor")
 ## Picking the lock the first time, until 2A knocks at the front door.

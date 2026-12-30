@@ -80,6 +80,8 @@ func set_digit(wheel: int, digit: int) -> void:
 		return
 	_digits[wheel] = posmod(digit, 10)
 	_numbers[wheel].text = str(_digits[wheel])
+	if _lock.has_method("beep"):
+		_lock.beep()
 	var code := ""
 	for each in _digits:
 		code += str(each)
